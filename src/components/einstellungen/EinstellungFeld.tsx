@@ -27,6 +27,12 @@ const AUSWAHL_TEXTE: Record<string, string> = {
     unterwegs: "Unterwegs",
     service: "Wenn alle Ski fertig sind (Bindungen egal)",
     service_bindung: "Erst wenn alle Ski fertig und alle Bindungen geprüft sind",
+    datum: "03.12.2026 (Standard)",
+    datum_kurz: "03.12.",
+    wt_datum_kurz: "Do. 03.12.",
+    wt_datum: "Do. 03.12.2026",
+    wochentag_datum_kurz: "Donnerstag, 03.12.",
+    wochentag: "Donnerstag",
 };
 
 type EinstellungFeldProps = {
