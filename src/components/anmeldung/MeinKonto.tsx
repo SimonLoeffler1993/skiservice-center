@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 import { KeyRound, Link2, Link2Off, LockKeyhole, Trash2 } from "lucide-react";
 
@@ -122,18 +123,18 @@ export default function MeinKonto({ status, pflicht, hinweis }: { status: AuthSt
                         {benutzer.hat_passwort && (
                             <div className="space-y-1">
                                 <Label htmlFor="pw-alt">Aktuelles Passwort</Label>
-                                <Input id="pw-alt" type="password" autoComplete="current-password" required
+                                <Input id="pw-alt" type="password" maxLength={FELD.passwort} autoComplete="current-password" required
                                     value={pw.alt} onChange={(e) => setPw({ ...pw, alt: e.target.value })} />
                             </div>
                         )}
                         <div className="space-y-1">
                             <Label htmlFor="pw-neu">Neues Passwort</Label>
-                            <Input id="pw-neu" type="password" autoComplete="new-password" required
+                            <Input id="pw-neu" type="password" maxLength={FELD.passwort} autoComplete="new-password" required
                                 value={pw.neu} onChange={(e) => setPw({ ...pw, neu: e.target.value })} />
                         </div>
                         <div className="space-y-1">
                             <Label htmlFor="pw-wdh">Neues Passwort wiederholen</Label>
-                            <Input id="pw-wdh" type="password" autoComplete="new-password" required
+                            <Input id="pw-wdh" type="password" maxLength={FELD.passwort} autoComplete="new-password" required
                                 value={pw.wiederholung} onChange={(e) => setPw({ ...pw, wiederholung: e.target.value })} />
                         </div>
                         <Button type="submit" disabled={laeuft}>Passwort speichern</Button>
@@ -159,7 +160,7 @@ export default function MeinKonto({ status, pflicht, hinweis }: { status: AuthSt
                             {benutzer.hat_passwort && (
                                 <div className="space-y-1">
                                     <Label htmlFor="pin-pw">Passwort zur Bestätigung</Label>
-                                    <Input id="pin-pw" type="password" autoComplete="current-password" required
+                                    <Input id="pin-pw" type="password" maxLength={FELD.passwort} autoComplete="current-password" required
                                         value={pin.passwort} onChange={(e) => setPin({ ...pin, passwort: e.target.value })} />
                                 </div>
                             )}

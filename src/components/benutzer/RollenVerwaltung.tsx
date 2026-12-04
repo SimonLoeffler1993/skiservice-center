@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
@@ -74,11 +75,11 @@ function RolleDialog({ rolle, katalog, offen, onOffenChange, onGespeichert }: {
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="space-y-1">
                             <Label htmlFor="r-name">Name</Label>
-                            <Input id="r-name" required maxLength={100} value={name} disabled={system} onChange={(e) => setName(e.target.value)} />
+                            <Input id="r-name" required maxLength={FELD.rolleName} value={name} disabled={system} onChange={(e) => setName(e.target.value)} />
                         </div>
                         <div className="space-y-1">
                             <Label htmlFor="r-beschreibung">Beschreibung</Label>
-                            <Input id="r-beschreibung" maxLength={255} value={beschreibung} onChange={(e) => setBeschreibung(e.target.value)} />
+                            <Input id="r-beschreibung" maxLength={FELD.beschreibung} value={beschreibung} onChange={(e) => setBeschreibung(e.target.value)} />
                         </div>
                     </div>
                     <div className="space-y-3">

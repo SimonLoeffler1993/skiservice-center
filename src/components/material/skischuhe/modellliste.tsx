@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { schuhHerstellerOptions, schuModelleOptions, skiSchuheOptions } from "@/hooks/useSchuhMaterialOptions";
@@ -45,7 +46,7 @@ export default function SchuhModelleListe() {
                                     titel={`Modell ${modell.Modell} bearbeiten`}
                                     startwerte={{ Modell: modell.Modell, Hersteller_ID: String(modell.Hersteller_ID), Jugend: modell.Jugend }}
                                     felder={[
-                                        { name: "Modell", label: "Modell" },
+                                        { name: "Modell", label: "Modell", maxLaenge: FELD.modell },
                                         { name: "Hersteller_ID", label: "Hersteller", typ: "auswahl", optionen: (hersteller ?? []).map((h) => ({ wert: String(h.ID), text: h.Name })) },
                                         { name: "Jugend", label: "Jugendschuh", typ: "bool" },
                                     ]}

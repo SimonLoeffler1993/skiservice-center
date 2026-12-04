@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FELD, hoechstens } from "@/lib/feldlaengen";
 
 export const skiServicePreiseSchema = z.object({
   id: z.number().int(),
@@ -14,8 +15,8 @@ export type SkiServicePreiseListe = z.infer<typeof skiServicePreiseListeSchema>;
 
 
 export const CreateSkiservicePreisSchema = z.object({
-  Service: z.string().min(1, "Service name is required"),
-  Preis: z.number().min(0, "Price must be a positive number"),
+  Service: z.string().trim().min(1, "Bitte einen Namen angeben").max(FELD.skiservicePreisService, hoechstens(FELD.skiservicePreisService)),
+  Preis: z.number({ error: "Bitte einen Preis angeben" }).int("Nur ganze Euro").min(0, "Der Preis darf nicht negativ sein"),
   Bindung: z.boolean().optional(),
 });
 

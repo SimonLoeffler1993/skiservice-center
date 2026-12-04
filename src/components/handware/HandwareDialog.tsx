@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,7 @@ export default function HandwareDialog({ trigger, artikel, kategorien, onSpeiche
 
                     <div className="space-y-1">
                         <Label htmlFor="hw-name">Name *</Label>
-                        <Input id="hw-name" value={werte.Name} onChange={(e) => setze("Name", e.target.value)} maxLength={100} autoFocus />
+                        <Input id="hw-name" value={werte.Name} onChange={(e) => setze("Name", e.target.value)} maxLength={FELD.handwareName} autoFocus />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
@@ -130,7 +131,7 @@ export default function HandwareDialog({ trigger, artikel, kategorien, onSpeiche
                             placeholder="optional, z. B. Wachs"
                             value={werte.Kategorie}
                             onChange={(e) => setze("Kategorie", e.target.value)}
-                            maxLength={50}
+                            maxLength={FELD.handwareKategorie}
                         />
                         <datalist id="hw-kategorien">
                             {kategorien.map((k) => <option key={k} value={k} />)}
@@ -143,7 +144,7 @@ export default function HandwareDialog({ trigger, artikel, kategorien, onSpeiche
                             placeholder="optional"
                             value={werte.Beschreibung}
                             onChange={(e) => setze("Beschreibung", e.target.value)}
-                            maxLength={500}
+                            maxLength={FELD.handwareBeschreibung}
                         />
                     </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -45,20 +46,20 @@ export default function EinrichtungFormular() {
             )}
             <div className="space-y-1">
                 <Label htmlFor="e-benutzername">Benutzername</Label>
-                <Input id="e-benutzername" autoComplete="username" autoCapitalize="none" pattern="[A-Za-z0-9._@\-]{2,50}"
+                <Input id="e-benutzername" maxLength={FELD.benutzername} autoComplete="username" autoCapitalize="none" pattern="[A-Za-z0-9._@\-]{2,50}"
                     title="2 bis 50 Zeichen: Buchstaben, Ziffern, . _ @ -" required autoFocus {...feld("benutzername")} />
             </div>
             <div className="space-y-1">
                 <Label htmlFor="e-anzeigename">Name</Label>
-                <Input id="e-anzeigename" placeholder="z.B. Simon" required {...feld("anzeigename")} />
+                <Input id="e-anzeigename" placeholder="z.B. Simon" required maxLength={FELD.anzeigename} {...feld("anzeigename")} />
             </div>
             <div className="space-y-1">
                 <Label htmlFor="e-passwort">Passwort</Label>
-                <Input id="e-passwort" type="password" autoComplete="new-password" required {...feld("passwort")} />
+                <Input id="e-passwort" type="password" maxLength={FELD.passwort} autoComplete="new-password" required {...feld("passwort")} />
             </div>
             <div className="space-y-1">
                 <Label htmlFor="e-wiederholung">Passwort wiederholen</Label>
-                <Input id="e-wiederholung" type="password" autoComplete="new-password" required {...feld("wiederholung")} />
+                <Input id="e-wiederholung" type="password" maxLength={FELD.passwort} autoComplete="new-password" required {...feld("wiederholung")} />
             </div>
             <Button type="submit" className="w-full" disabled={laeuft}>
                 {laeuft ? "Wird eingerichtet…" : "Admin anlegen und anmelden"}

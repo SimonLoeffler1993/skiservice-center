@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export default function TestMail({ schluessel, hatAenderungen }: TestMailProps) 
         <div className="flex flex-col gap-2 rounded-md border border-dashed p-3">
             <p className="text-sm font-medium">Zur Probe an mich selbst senden</p>
             <div className="flex flex-col gap-2 sm:flex-row">
-                <Input type="email" placeholder="Meine E-Mail Adresse" value={empfaenger} onChange={(e) => setEmpfaenger(e.target.value)} />
+                <Input type="email" maxLength={FELD.email} placeholder="Meine E-Mail Adresse" value={empfaenger} onChange={(e) => setEmpfaenger(e.target.value)} />
                 <Button type="button" variant="secondary" disabled={isPending || hatAenderungen || !empfaenger} onClick={testen}>
                     {isPending ? "Sende..." : "Test-Mail senden"}
                 </Button>

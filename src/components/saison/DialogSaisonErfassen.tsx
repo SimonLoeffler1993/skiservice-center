@@ -1,5 +1,6 @@
 "use client"
 
+import { FELD } from "@/lib/feldlaengen";
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -71,6 +72,7 @@ export function DialogSaisonErfassen() {
                             name="saison"
                             defaultValue={getAktuelleSaisonString()}
                             required
+                            maxLength={FELD.saisonName}
                         />
                     </div>
                     <div className="flex items-center gap-2">

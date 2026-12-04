@@ -20,6 +20,8 @@ export type Feld = {
     // Leer erlaubt
     optional?: boolean;
     platzhalter?: string;
+    // Höchstlänge bei Textfeldern, siehe lib/feldlaengen.ts
+    maxLaenge?: number;
 };
 
 export type FeldWerte = Record<string, string | boolean>;
@@ -122,6 +124,7 @@ export default function FeldDialog({ titel, felder, startwerte, onSpeichern }: F
                                         inputMode={feld.typ === "zahl" ? "decimal" : undefined}
                                         value={String(wert ?? "")}
                                         placeholder={feld.platzhalter}
+                                        maxLength={feld.typ === "zahl" ? undefined : feld.maxLaenge}
                                         onChange={(e) => setWerte({ ...werte, [feld.name]: e.target.value })}
                                     />
                                 )}

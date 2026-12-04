@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { startTransition, Suspense, use, useState, useTransition } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -42,7 +43,7 @@ export default function SkiArtForm() {
                     <form onSubmit={anlegen} className="space-y-4">
                         <div className="space-y-2">
                             <label htmlFor="skiart" className="text-sm font-medium">Bezeichnung</label>
-                            <Input id="skiart" value={name} onChange={(e) => setName(e.target.value)} placeholder="z.B. Race, Park, Skitour" maxLength={100} />
+                            <Input id="skiart" value={name} onChange={(e) => setName(e.target.value)} placeholder="z.B. Race, Park, Skitour" maxLength={FELD.skiArt} />
                         </div>
                         <div className="flex items-center justify-end gap-2 pt-2">
                             {meldung && (
@@ -92,7 +93,7 @@ function SkiArtListe() {
                                 <FeldDialog
                                     titel={`Skiart ${art.Art} bearbeiten`}
                                     startwerte={{ Art: art.Art }}
-                                    felder={[{ name: "Art", label: "Bezeichnung" }]}
+                                    felder={[{ name: "Art", label: "Bezeichnung", maxLaenge: FELD.skiArt }]}
                                     onSpeichern={async (werte) => {
                                         const antwort = await aendereSkiArt(art.ID, String(werte.Art))
                                         if (!antwort.success) return antwort.error

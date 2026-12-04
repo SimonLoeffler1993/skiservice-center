@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Search } from "lucide-react";
@@ -46,7 +47,7 @@ export default function HandwareListe() {
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <div className="relative">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input className="pl-8 sm:w-64" placeholder="Name oder Kategorie suchen" value={suche} onChange={(e) => setSuche(e.target.value)} />
+                        <Input className="pl-8 sm:w-64" placeholder="Name oder Kategorie suchen" maxLength={FELD.suche} value={suche} onChange={(e) => setSuche(e.target.value)} />
                     </div>
                     <HandwareDialog
                         kategorien={kategorien}

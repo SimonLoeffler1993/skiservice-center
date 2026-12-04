@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 import { KeyRound, LogIn } from "lucide-react";
 
@@ -57,12 +58,12 @@ export default function AnmeldeFormular({ status, zurueck, fehler: anfangsFehler
             <form onSubmit={absenden} className="space-y-3">
                 <div className="space-y-1">
                     <Label htmlFor="benutzername">Benutzername</Label>
-                    <Input id="benutzername" autoComplete="username" autoCapitalize="none" value={benutzername}
+                    <Input id="benutzername" maxLength={FELD.benutzername} autoComplete="username" autoCapitalize="none" value={benutzername}
                         onChange={(e) => setBenutzername(e.target.value)} required autoFocus />
                 </div>
                 <div className="space-y-1">
                     <Label htmlFor="passwort">Passwort</Label>
-                    <Input id="passwort" type="password" autoComplete="current-password" value={passwort}
+                    <Input id="passwort" type="password" maxLength={FELD.passwort} autoComplete="current-password" value={passwort}
                         onChange={(e) => setPasswort(e.target.value)} required />
                 </div>
                 <Button type="submit" className="w-full" disabled={laeuft || !benutzername || !passwort}>

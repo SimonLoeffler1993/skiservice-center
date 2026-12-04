@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, KeyRound, LogOut, MonitorSmartphone, Pencil, Plus, Trash2 } from "lucide-react";
@@ -138,7 +139,7 @@ function SchluesselTab() {
             >
                 <div className="space-y-1">
                     <Label htmlFor="s-name">Name</Label>
-                    <Input id="s-name" name="name" required maxLength={100} placeholder="z.B. Scanner Werkstatt" />
+                    <Input id="s-name" name="name" required maxLength={FELD.geraetName} placeholder="z.B. Scanner Werkstatt" />
                 </div>
                 <div className="space-y-1">
                     <Label>Für</Label>
@@ -238,7 +239,7 @@ function SitzungenTab() {
             >
                 <div className="space-y-1">
                     <Label htmlFor="g-name">Name</Label>
-                    <Input id="g-name" name="name" maxLength={100} defaultValue={bearbeiten?.name} required />
+                    <Input id="g-name" name="name" maxLength={FELD.geraetName} defaultValue={bearbeiten?.name} required />
                 </div>
                 <div className="space-y-1">
                     <Label htmlFor="g-timeout">Bediener abmelden nach Minuten ohne Aktivität</Label>
