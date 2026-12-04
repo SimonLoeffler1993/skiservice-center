@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -52,6 +53,7 @@ export default function SaisonverleihPreisForm() {
                     type="text"
                     id="bezeichnung"
                     {...register("Bezeichnung")}
+                    maxLength={FELD.verleihPreisBezeichnung}
                     placeholder="Bezeichnung eingeben"
                 />
                 {errors.Bezeichnung && <p className="text-red-500">{errors.Bezeichnung.message}</p>}

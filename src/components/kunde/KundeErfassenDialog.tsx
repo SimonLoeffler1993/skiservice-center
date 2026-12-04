@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useEffect, useId, useState, useTransition, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -162,13 +163,13 @@ export default function KundeErfassenDialog({ kunde, vorname = "", nachname = ""
                         <legend className="mb-2 font-semibold">Name und Adresse</legend>
                         <div className="grid grid-cols-6 gap-3">
                             <Feld id="ke-vorname" label="Vorname" fehler={errors.Vorname?.message} className="col-span-6 sm:col-span-3">
-                                <Input id="ke-vorname" autoComplete="off" autoCapitalize="words" {...register("Vorname")} />
+                                <Input id="ke-vorname" autoComplete="off" autoCapitalize="words" maxLength={FELD.kundeName} {...register("Vorname")} />
                             </Feld>
                             <Feld id="ke-nachname" label="Nachname" fehler={errors.Nachname?.message} className="col-span-6 sm:col-span-3">
-                                <Input id="ke-nachname" autoComplete="off" autoCapitalize="words" {...register("Nachname")} />
+                                <Input id="ke-nachname" autoComplete="off" autoCapitalize="words" maxLength={FELD.kundeName} {...register("Nachname")} />
                             </Feld>
                             <Feld id="ke-strasse" label="Straße und Hausnummer" fehler={errors.Strasse?.message} className="col-span-6">
-                                <Input id="ke-strasse" autoComplete="off" {...register("Strasse")} />
+                                <Input id="ke-strasse" autoComplete="off" maxLength={FELD.kundeStrasse} {...register("Strasse")} />
                             </Feld>
                             <Feld id="ke-plz" label="PLZ" fehler={errors.Plz?.message} className="col-span-2">
                                 <Input id="ke-plz" inputMode="numeric" pattern="[0-9]*" maxLength={5} autoComplete="off" {...register("Plz")} />
@@ -193,13 +194,13 @@ export default function KundeErfassenDialog({ kunde, vorname = "", nachname = ""
                         {errors.Tel?.message && <p className="text-sm text-destructive">{errors.Tel.message}</p>}
                         <div className="grid grid-cols-6 gap-3">
                             <Feld id="ke-tel" label="Telefon" className="col-span-3">
-                                <Input id="ke-tel" type="tel" autoComplete="off" {...register("Tel")} />
+                                <Input id="ke-tel" type="tel" autoComplete="off" maxLength={FELD.kundeTelefon} {...register("Tel")} />
                             </Feld>
                             <Feld id="ke-handy" label="Handy" fehler={errors.Handy?.message} className="col-span-3">
-                                <Input id="ke-handy" type="tel" autoComplete="off" {...register("Handy")} />
+                                <Input id="ke-handy" type="tel" autoComplete="off" maxLength={FELD.kundeTelefon} {...register("Handy")} />
                             </Feld>
                             <Feld id="ke-email" label="E-Mail" fehler={errors.Email?.message} className="col-span-6">
-                                <Input id="ke-email" type="email" autoComplete="off" autoCapitalize="none" {...register("Email")} />
+                                <Input id="ke-email" type="email" autoComplete="off" autoCapitalize="none" maxLength={FELD.kundeEmail} {...register("Email")} />
                             </Feld>
                         </div>
                     </fieldset>

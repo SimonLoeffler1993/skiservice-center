@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export default function EinstellungTest({ art, hatAenderungen }: EinstellungTest
                     <Input
                         type="email"
                         placeholder="Empfänger für Test-Mail"
+                        maxLength={FELD.email}
                         value={empfaenger}
                         onChange={(e) => setEmpfaenger(e.target.value)}
                     />

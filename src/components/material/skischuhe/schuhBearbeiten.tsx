@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { Schuh, SchuhModellArray } from "@/types/materialtypes";
 import { aendereSchuhMaterial } from "@/lib/materialbearbeitenactions";
 import FeldDialog, { FeldWerte, zahlAus } from "../bearbeiten/FeldDialog";
@@ -43,12 +44,12 @@ export function useSchuhBearbeiten(schuh: Schuh, modelle: SchuhModellArray, onGe
                     optionen: modelle.map((m) => ({ wert: String(m.ID), text: `${m.Hersteller.Name} ${m.Modell}${m.Jugend ? " (Jugend)" : ""}` })),
                 },
                 {
-                    name: "SchuhNr", label: "Schuh-Nr.", optional: true,
+                    name: "SchuhNr", label: "Schuh-Nr.", optional: true, maxLaenge: FELD.schuhNr,
                     hinweis: `Eigene Nummer, z.B. Inventur-Aufkleber. Leer = interne Nummer ${schuh.ID}.`,
                 },
                 { name: "Groese", label: "Größe (MP)", typ: "zahl" },
                 { name: "Sohle", label: "Sohlenlänge (mm)", typ: "zahl", optional: true },
-                { name: "Saison", label: "Saison" },
+                { name: "Saison", label: "Saison", maxLaenge: FELD.materialSaison },
                 { name: "EK", label: "EK (€)", typ: "zahl" },
                 { name: "VK", label: "VK (€)", typ: "zahl" },
             ]}

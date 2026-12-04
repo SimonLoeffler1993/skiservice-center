@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { startTransition, use } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useSkiModellContext } from "@/context/skimodell-context"
@@ -46,7 +47,7 @@ export default function SkiModellliste() {
                                     titel={`Modell ${modell.Modell} bearbeiten`}
                                     startwerte={{ Modell: modell.Modell, Hersteller_ID: String(modell.Hersteller_ID), Art_ID: String(modell.Art_ID) }}
                                     felder={[
-                                        { name: "Modell", label: "Modell" },
+                                        { name: "Modell", label: "Modell", maxLaenge: FELD.modell },
                                         { name: "Hersteller_ID", label: "Hersteller", typ: "auswahl", optionen: hersteller.map((h) => ({ wert: String(h.ID), text: h.Name })) },
                                         { name: "Art_ID", label: "Art", typ: "auswahl", optionen: arten.map((a) => ({ wert: String(a.ID), text: a.Art })) },
                                     ]}

@@ -1,0 +1,90 @@
+"use client";
+
+import { useState, useTransition, type ReactNode } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { Button } from "@/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FELD } from "@/lib/feldlaengen";
+import { AendereSkiservicePreis, AendereSkiservicePreisSchema, SkiServicePreise } from "@/types/skiservicepreisetypes";
+
+type SkiservicePreisDialogProps = {
+    trigger: ReactNode;
+    service: SkiServicePreise;
+    // Gibt eine Fehlermeldung zurück oder null bei Erfolg
+    onSpeichern: (daten: AendereSkiservicePreis) => Promise<string | null>;
+};
+
+// Name und Preis eines vorhandenen Service ändern
+export default function SkiservicePreisDialog({ trigger, service, onSpeichern }: SkiservicePreisDialogProps) {
+    const [offen, setOffen] = useState(false);
+    const [fehler, setFehler] = useState<string | null>(null);
+    const [isPending, startTransition] = useTransition();
+    const { register, reset, handleSubmit, formState: { errors } } = useForm<AendereSkiservicePreis>({
+        resolver: zodResolver(AendereSkiservicePreisSchema),
+        defaultValues: { Service: service.Service, Preis: service.Preis },
+    });
+
+    function oeffnen(neu: boolean) {
+        if (neu) {
+            reset({ Service: service.Service, Preis: service.Preis });
+            setFehler(null);
+        }
+        setOffen(neu);
+    }
+
+    function speichern(daten: AendereSkiservicePreis) {
+        startTransition(async () => {
+            const ergebnis = await onSpeichern(daten);
+            if (ergebnis) {
+                setFehler(ergebnis);
+                return;
+            }
+            setOffen(false);
+        });
+    }
+
+    return (
+        <Dialog open={offen} onOpenChange={oeffnen}>
+            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            <DialogContent>
+                <form onSubmit={handleSubmit(speichern)} className="space-y-4">
+                    <DialogHeader>
+                        <DialogTitle>{service.Service} bearbeiten</DialogTitle>
+                        <DialogDescription>Gilt für neue Skis. Bestehende Aufträge behalten Name und Preis.</DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-1">
+                        <Label htmlFor="sp-name">Service Name</Label>
+                        <Input id="sp-name" {...register("Service")} maxLength={FELD.skiservicePreisService} autoFocus aria-invalid={!!errors.Service} />
+                        {errors.Service && <p className="text-sm text-destructive">{errors.Service.message}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="sp-preis">Preis (€)</Label>
+                        <Input id="sp-preis" type="number" min={0} step={1} {...register("Preis", { valueAsNumber: true })} aria-invalid={!!errors.Preis} />
+                        {errors.Preis && <p className="text-sm text-destructive">{errors.Preis.message}</p>}
+                    </div>
+
+                    {fehler && <p className="text-sm text-destructive">{fehler}</p>}
+
+                    <DialogFooter>
+                        <Button type="submit" disabled={isPending}>
+                            {isPending ? "Wird gespeichert..." : "Speichern"}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

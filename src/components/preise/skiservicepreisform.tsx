@@ -1,7 +1,8 @@
 "use client";
 import { createSkiservicePreis } from "@/lib/skiservicepreiseactions";
 import { CreateSkiservicePreis, CreateSkiservicePreisSchema } from "@/types/skiservicepreisetypes";
-import { zodResolver } from "@hookform/resolvers/zod/dist/zod.js";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FELD } from "@/lib/feldlaengen";
 import { useQueryClient } from "@tanstack/react-query";
 import { startTransition, useActionState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -27,7 +28,6 @@ export default function SkiservicePreisForm() {
     }, [state, reset ,queryClient])
 
     function onSubmit(data: CreateSkiservicePreis) {
-        console.log("Skiservice Preis Data: ", data)
         startTransition(() => {
             action(data)
         })
@@ -44,9 +44,11 @@ export default function SkiservicePreisForm() {
                         type="text"
                         id="serviceName"
                         {...register("Service")}
+                        maxLength={FELD.skiservicePreisService}
                         className="rounded-lg border p-2 text-sm"
                         placeholder="Enter service name"
                     />
+                    {errors.Service && <p className="text-sm text-red-600">{errors.Service.message}</p>}
                 </div>
 
                 <div className="grid gap-2">
@@ -60,6 +62,7 @@ export default function SkiservicePreisForm() {
                         className="rounded-lg border p-2 text-sm"
                         placeholder="Enter price"
                     />
+                    {errors.Preis && <p className="text-sm text-red-600">{errors.Preis.message}</p>}
                 </div>
 
                 <button

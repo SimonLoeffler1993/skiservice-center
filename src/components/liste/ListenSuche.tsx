@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
@@ -59,7 +60,7 @@ export default function ListenSuche({ suche, zuruecksetzen = NICHTS }: ListenSuc
                 onChange={(event) => setText(event.target.value)}
                 placeholder="Kunde suchen..."
                 aria-label="Nach Kundenname suchen"
-                maxLength={100}
+                maxLength={FELD.suche}
                 className="h-10 bg-background pl-9 pr-9 [&::-webkit-search-cancel-button]:appearance-none"
             />
             {text && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -94,7 +95,7 @@ export default function SkiServiceDialog({ skiID, service, abzugStandard, onGeae
                         <Input
                             id="service-bezeichnung"
                             list="service-vorschlaege"
-                            maxLength={200}
+                            maxLength={FELD.skiServiceRepariert}
                             placeholder="z.B. Kanten schleifen und wachsen"
                             value={bezeichnung}
                             onChange={(e) => setBezeichnung(e.target.value)}

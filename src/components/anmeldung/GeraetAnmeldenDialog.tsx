@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 import { KeyRound, MonitorSmartphone } from "lucide-react";
 
@@ -73,13 +74,13 @@ export default function GeraetAnmeldenDialog({ offen, onOffen, oidcText }: {
                     )}
                     <div className="space-y-1">
                         <Label htmlFor="geraet-name">Gerätename (optional)</Label>
-                        <Input id="geraet-name" maxLength={100} placeholder="z.B. Tablet Werkstatt" value={name}
+                        <Input id="geraet-name" maxLength={FELD.geraetName} placeholder="z.B. Tablet Werkstatt" value={name}
                             onChange={(e) => setName(e.target.value)} />
                     </div>
                     {mitPasswort ? (
                         <div className="space-y-1">
                             <Label htmlFor="geraet-passwort">Dein Passwort zur Bestätigung</Label>
-                            <Input id="geraet-passwort" type="password" autoComplete="current-password" required
+                            <Input id="geraet-passwort" type="password" autoComplete="current-password" required maxLength={FELD.passwort}
                                 value={passwort} onChange={(e) => setPasswort(e.target.value)} />
                         </div>
                     ) : (

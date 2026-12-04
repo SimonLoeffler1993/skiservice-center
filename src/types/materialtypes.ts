@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { FELD, hoechstens } from "@/lib/feldlaengen";
 import { BindungsdatenEingabe, BindungsdatenReadSchema, BindungsdatenSchema } from "./bindungsdatentypes";
 
 // Skischema
@@ -21,7 +22,7 @@ export const HerstellerSchema = z.object({
 export type Hersteller = z.infer<typeof HerstellerSchema>;
 
 export const HerstellerCreateSchema = z.object({
-  Name: z.string().min(1, "Darf nicht leer sein").max(100, "Darf nicht länger als 100 Zeichen sein"),
+  Name: z.string().min(1, "Darf nicht leer sein").max(FELD.herstellerName, hoechstens(FELD.herstellerName)),
 });
 export type HerstellerCreate = z.infer<typeof HerstellerCreateSchema>;
 
@@ -30,9 +31,9 @@ export type SkiHerstellerArray = z.infer<typeof SkiHerstellerArraySchema>;
 
 // Modell Schema
 export const SkiModellCreateSchema = z.object({
-  Modell: z.string().min(1, "Darf nicht leer sein").max(100, "Darf nicht länger als 100 Zeichen sein"),
-  Art_ID: z.number().min(1, "Darf nicht leer sein").max(100, "Darf nicht länger als 100 Zeichen sein"),
-  Hersteller_ID: z.number().min(1, "Darf nicht leer sein").max(100, "Darf nicht länger als 100 Zeichen sein"),
+  Modell: z.string().min(1, "Darf nicht leer sein").max(FELD.modell, hoechstens(FELD.modell)),
+  Art_ID: z.number().min(1, "Darf nicht leer sein"),
+  Hersteller_ID: z.number().min(1, "Darf nicht leer sein"),
 });
 export type SkiModellCreate = z.infer<typeof SkiModellCreateSchema>;
 
@@ -56,8 +57,8 @@ export const SkiCreateSchema = z.object({
   Laenge: z.number().min(1, "Darf nicht leer sein").max(250, "Maximal 250cm"),
   VK: z.number(),
   EK: z.number(),
-  Saison: z.string(),
-  SkiNr: z.string().min(1, "Darf nicht leer sein").max(100, "Darf nicht länger als 100 Zeichen sein"),
+  Saison: z.string().max(FELD.materialSaison, hoechstens(FELD.materialSaison)),
+  SkiNr: z.string().min(1, "Darf nicht leer sein").max(FELD.skiNr, hoechstens(FELD.skiNr)),
 });
 export type SkiCreate = z.infer<typeof SkiCreateSchema>;
 
@@ -100,7 +101,7 @@ export const SchuhModellArraySchema = z.array(SchuhModellSchema);
 export type SchuhModellArray = z.infer<typeof SchuhModellArraySchema>;
 
 export const SchuhModellCreateSchema = z.object({
-  Modell: z.string(),
+  Modell: z.string().max(FELD.modell, hoechstens(FELD.modell)),
   Jugend: z.boolean(),
   Hersteller_ID: z.number(),
 })
@@ -113,11 +114,11 @@ export type SchuhModellCreate = z.infer<typeof SchuhModellCreateSchema>;
 export const CreateSchuhSchema = z.object({
   Modell_ID: z.number(),
   // Eigene Nummer, z.B. Inventur-Aufkleber. Leer = interne ID
-  SchuhNr: z.string().max(50, "Höchstens 50 Zeichen").optional(),
+  SchuhNr: z.string().max(FELD.schuhNr, hoechstens(FELD.schuhNr)).optional(),
   Groese: z.number(),
   // Sohlenlänge in mm, optional
   Sohle: z.number({ error: "Bitte eine Zahl eingeben" }).int("Bitte ganze mm eingeben").min(150, "Mindestens 150 mm").max(400, "Höchstens 400 mm").optional(),
-  Saison: z.string(),
+  Saison: z.string().max(FELD.materialSaison, hoechstens(FELD.materialSaison)),
   VK: z.number(),
   EK: z.number(),
 });
@@ -156,7 +157,7 @@ export const SkistockSchema = z.object({
 })
 
 export const SkistockCreateSchema = z.object({
-  Bezeichnung: z.string().min(1, "Darf nicht leer sein").max(100, "Darf nicht länger als 100 Zeichen sein"),
+  Bezeichnung: z.string().min(1, "Darf nicht leer sein").max(FELD.stockBezeichnung, hoechstens(FELD.stockBezeichnung)),
 })
 
 export type SkistockCreate = z.infer<typeof SkistockCreateSchema>;
@@ -173,14 +174,14 @@ export const MaterialSchema = z.object({
   Preis: z.number().positive('Bitte wählen oder geben Sie einen Preis ein'),
   // Gewählter Preis aus der Preisliste, null bei individuellem Preis
   Preis_ID: z.number().nullable(),
-  skinr: z.string(),
+  skinr: z.string().max(FELD.skiNr, hoechstens(FELD.skiNr)),
   stockbez_ID: z.number(),
   stocklaenge: z.number(),
   // Interne ID des Schuhs (aus der Nummernprüfung)
   schuhnr: z.number().optional(),
   // Eingegebene bzw. angezeigte Schuh-Nr.
-  schuhAnzeige: z.string().optional(),
-  SkiFahrerName: z.string(),
+  schuhAnzeige: z.string().max(FELD.schuhNr, hoechstens(FELD.schuhNr)).optional(),
+  SkiFahrerName: z.string().max(FELD.skiFahrerName, hoechstens(FELD.skiFahrerName)),
   // Optionale Bindungsdaten, Formularwerte (werden beim Hinzufügen umgewandelt)
   bindungAktiv: z.boolean(),
   bindungsEingabe: z.custom<BindungsdatenEingabe>().optional(),

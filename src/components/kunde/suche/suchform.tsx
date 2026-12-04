@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useActionState, startTransition, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -69,11 +70,11 @@ export default function KundeSuchForm({ onKundeSelected, nurAuswahl = false }: K
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto_auto_auto] sm:items-end">
                     <div className="space-y-1.5">
                         <Label htmlFor="vorname">Vorname</Label>
-                        <Input id="vorname" className="h-10" autoComplete="off" {...register("Vorname")} />
+                        <Input id="vorname" className="h-10" autoComplete="off" maxLength={FELD.kundeName} {...register("Vorname")} />
                     </div>
                     <div className="space-y-1.5">
                         <Label htmlFor="nachname">Nachname</Label>
-                        <Input id="nachname" className="h-10" autoComplete="off" autoFocus {...register("Nachname")} />
+                        <Input id="nachname" className="h-10" autoComplete="off" autoFocus maxLength={FELD.kundeName} {...register("Nachname")} />
                     </div>
                     <Button type="submit" className="h-10 w-full sm:w-auto" disabled={isPending}>
                         {isPending ? "Suche…" : "Suchen"}

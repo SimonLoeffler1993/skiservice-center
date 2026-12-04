@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition } from "react";
 import { Pencil } from "lucide-react";
 
@@ -98,7 +99,7 @@ export default function VerleihBearbeitenDialog({ verleih, bezahlt }: VerleihBea
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="verleih-bemerkung">Bemerkung</Label>
-                        <Textarea id="verleih-bemerkung" rows={3} value={bemerkung} onChange={(e) => setBemerkung(e.target.value)} />
+                        <Textarea id="verleih-bemerkung" rows={3} maxLength={FELD.verleihBemerkung} value={bemerkung} onChange={(e) => setBemerkung(e.target.value)} />
                     </div>
                     {fehler && <p className="text-sm text-destructive">{fehler}</p>}
                 </div>

@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { FELD } from "@/lib/feldlaengen";
 import SkischuheListe from "./schuheliste";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -95,7 +96,7 @@ export default function SkischuhForm() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="schuhnr">Schuh-Nr. (optional)</Label>
-                                <Input id="schuhnr" type="text" placeholder="automatisch" {...register("SchuhNr")} />
+                                <Input id="schuhnr" type="text" placeholder="automatisch" {...register("SchuhNr")} maxLength={FELD.schuhNr} />
                                 <p className="text-xs text-muted-foreground">Eigene Nummer, z.B. Inventur-Aufkleber. Leer = fortlaufende Nummer.</p>
                                 {errors.SchuhNr && (
                                     <p className="text-sm text-red-500">{errors.SchuhNr.message}</p>
@@ -104,7 +105,7 @@ export default function SkischuhForm() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="saison">Saison</Label>
-                                <Input id="saison" type="text" placeholder="25/26" {...register("Saison")} />
+                                <Input id="saison" type="text" placeholder="25/26" {...register("Saison")} maxLength={FELD.materialSaison} />
                                 {errors.Saison && (
                                     <p className="text-sm text-red-500">{errors.Saison.message}</p>
                                 )}

@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -76,7 +77,7 @@ export default function SkiForm() {
 
                             <div className="space-y-1 md:col-span-2">
                                 <Label htmlFor="skinr">Ski Nr</Label>
-                                <Input {...register("SkiNr")} id="skinr" type="text" placeholder="z.B. SKI-2025-0001" />
+                                <Input {...register("SkiNr")} maxLength={FELD.skiNr} id="skinr" type="text" placeholder="z.B. SKI-2025-0001" />
                                 {errors.SkiNr?.message && (
                                     <p className="text-sm text-red-500">{errors.SkiNr.message}</p>
                                 )}
@@ -92,7 +93,7 @@ export default function SkiForm() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="saison">Saison</Label>
-                                <Input {...register("Saison")} id="saison" type="text" placeholder="z.B. 25/26" />
+                                <Input {...register("Saison")} maxLength={FELD.materialSaison} id="saison" type="text" placeholder="z.B. 25/26" />
                                 {errors.Saison?.message && (
                                     <p className="text-sm text-red-500">{errors.Saison.message}</p>
                                 )}

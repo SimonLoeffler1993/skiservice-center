@@ -1,5 +1,6 @@
 "use client"
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -59,7 +60,7 @@ export default function SkiStoeckeListe() {
                                             <FeldDialog
                                                 titel={`Stock ${stock.Bezeichnung} bearbeiten`}
                                                 startwerte={{ Bezeichnung: stock.Bezeichnung }}
-                                                felder={[{ name: "Bezeichnung", label: "Bezeichnung" }]}
+                                                felder={[{ name: "Bezeichnung", label: "Bezeichnung", maxLaenge: FELD.stockBezeichnung }]}
                                                 onSpeichern={async (werte) => {
                                                     const antwort = await aendereStockMaterial(stock.ID, String(werte.Bezeichnung))
                                                     if (!antwort.success) return antwort.error

@@ -1,3 +1,4 @@
+import { FELD, hoechstens } from "@/lib/feldlaengen";
 import { z } from "zod";
 
 export const skiSuchKundeSchema = z.object({
@@ -65,14 +66,14 @@ export type Person = z.infer<typeof kundeSchema>;
 // Neuen Kunden im Center erfassen (gleiche Regeln wie API und Kundendialog)
 export const kundeErfassenSchema = z
     .object({
-        Vorname: z.string().trim().max(100, "Höchstens 100 Zeichen"),
-        Nachname: z.string().trim().max(100, "Höchstens 100 Zeichen"),
-        Strasse: z.string().trim().max(250, "Höchstens 250 Zeichen"),
+        Vorname: z.string().trim().max(FELD.kundeName, hoechstens(FELD.kundeName)),
+        Nachname: z.string().trim().max(FELD.kundeName, hoechstens(FELD.kundeName)),
+        Strasse: z.string().trim().max(FELD.kundeStrasse, hoechstens(FELD.kundeStrasse)),
         Plz: z.string().trim().regex(/^(\d{5})?$/, "Bitte 5 Ziffern eingeben"),
         Ort: z.string().trim(),
-        Tel: z.string().trim().max(50, "Höchstens 50 Zeichen"),
-        Handy: z.string().trim().max(50, "Höchstens 50 Zeichen"),
-        Email: z.email("Ungültige E-Mail-Adresse").or(z.literal("")),
+        Tel: z.string().trim().max(FELD.kundeTelefon, hoechstens(FELD.kundeTelefon)),
+        Handy: z.string().trim().max(FELD.kundeTelefon, hoechstens(FELD.kundeTelefon)),
+        Email: z.email("Ungültige E-Mail-Adresse").max(FELD.kundeEmail, hoechstens(FELD.kundeEmail)).or(z.literal("")),
     })
     .refine((d) => d.Vorname !== "" || d.Nachname !== "", {
         message: "Mindestens Vorname oder Nachname angeben.",

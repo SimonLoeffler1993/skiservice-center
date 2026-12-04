@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -78,17 +79,17 @@ export default function BenutzerDialog({ trigger, benutzer, onAnlegen, onAendern
                         <div className="space-y-1">
                             <Label htmlFor="b-name">Benutzername</Label>
                             <Input id="b-name" autoCapitalize="none" pattern="[A-Za-z0-9._@\-]{2,50}" title="2 bis 50 Zeichen: Buchstaben, Ziffern, . _ @ -"
-                                required value={werte.benutzername} onChange={(e) => setWerte({ ...werte, benutzername: e.target.value })} />
+                                required maxLength={FELD.benutzername} value={werte.benutzername} onChange={(e) => setWerte({ ...werte, benutzername: e.target.value })} />
                         </div>
                     )}
                     <div className="space-y-1">
                         <Label htmlFor="b-anzeige">Name (auf Kachel und im Verlauf)</Label>
-                        <Input id="b-anzeige" required maxLength={100} value={werte.anzeigename}
+                        <Input id="b-anzeige" required maxLength={FELD.anzeigename} value={werte.anzeigename}
                             onChange={(e) => setWerte({ ...werte, anzeigename: e.target.value })} />
                     </div>
                     <div className="space-y-1">
                         <Label htmlFor="b-email">E-Mail (optional)</Label>
-                        <Input id="b-email" type="email" maxLength={255} value={werte.email}
+                        <Input id="b-email" type="email" maxLength={FELD.email} value={werte.email}
                             onChange={(e) => setWerte({ ...werte, email: e.target.value })} />
                     </div>
                     <fieldset className="space-y-2 rounded-md border p-3">
@@ -114,7 +115,7 @@ export default function BenutzerDialog({ trigger, benutzer, onAnlegen, onAendern
                     {neu && (
                         <div className="space-y-1">
                             <Label htmlFor="b-pw">Startpasswort</Label>
-                            <Input id="b-pw" type="text" autoComplete="off" required value={werte.passwort}
+                            <Input id="b-pw" type="text" autoComplete="off" required maxLength={FELD.passwort} value={werte.passwort}
                                 onChange={(e) => setWerte({ ...werte, passwort: e.target.value })} />
                         </div>
                     )}
