@@ -45,8 +45,7 @@ export const FELD = {
     benutzername: 50,
     anzeigename: 100,
     email: 255,
-    // API: Anmeldung 256, Gerät anmelden 200 – das kleinere gilt überall
-    passwort: 200,
+    passwort: 256,
     rolleName: 100,
     beschreibung: 255,
     oidcGruppe: 255,
