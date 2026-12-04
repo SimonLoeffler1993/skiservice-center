@@ -21,3 +21,8 @@ export const CreateSkiservicePreisSchema = z.object({
 });
 
 export type CreateSkiservicePreis = z.infer<typeof CreateSkiservicePreisSchema>;
+
+// Nachträglich ändern: nur Name und Preis, der Bindungsservice wird im Tab Bindung festgelegt
+export const AendereSkiservicePreisSchema = CreateSkiservicePreisSchema.omit({ Bindung: true });
+
+export type AendereSkiservicePreis = z.infer<typeof AendereSkiservicePreisSchema>;

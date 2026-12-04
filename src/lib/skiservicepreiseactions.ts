@@ -1,7 +1,7 @@
 "use server"
 
-import { anfrage, apiFetch } from "@/lib/apianfrage";
-import { skiServicePreiseListeSchema, SkiServicePreiseListe, CreateSkiservicePreis, skiServicePreiseSchema, SkiServicePreise } from "@/types/skiservicepreisetypes";
+import { anfrage, apiFetch, LoeschenSchema } from "@/lib/apianfrage";
+import { skiServicePreiseListeSchema, SkiServicePreiseListe, CreateSkiservicePreis, AendereSkiservicePreis, skiServicePreiseSchema, SkiServicePreise } from "@/types/skiservicepreisetypes";
 import { config } from "./config";
 import { ApiAntwort } from "@/types/actiontypes";
 import { toApiAntwort } from "./helfer";
@@ -34,4 +34,13 @@ export async function createSkiservicePreis(previousState: unknown, data: Create
 
 export async function setzeBindungsserviceAction(previousState: unknown, serviceId: number): Promise<ApiAntwort<SkiServicePreise>> {
     return anfrage(`/skiservice/bindungsservice?bindungsserviceid=${serviceId}`, "POST", skiServicePreiseSchema, "Fehler beim Setzen des Bindungsservices.");
+}
+
+
+export async function aendereSkiservicePreis(id: number, daten: AendereSkiservicePreis): Promise<ApiAntwort<SkiServicePreise>> {
+    return anfrage(`/skiservice/preise/${id}`, "PATCH", skiServicePreiseSchema, "Service konnte nicht geändert werden.", daten);
+}
+
+export async function loescheSkiservicePreis(id: number): Promise<ApiAntwort<{ success: boolean }>> {
+    return anfrage(`/skiservice/preise/${id}`, "DELETE", LoeschenSchema, "Service konnte nicht gelöscht werden.");
 }
