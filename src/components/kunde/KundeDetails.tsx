@@ -15,6 +15,7 @@ import { kundeHistorieOptions, kundeOptions } from "@/hooks/useKundeOptions";
 import { mailProtokollOptions } from "@/hooks/useMailProtokollOptions";
 import { SaisonsNamen } from "@/types/saison";
 import KundeForm from "./KundeForm";
+import KundenberichtDialog from "./KundenberichtDialog";
 
 type KundeDetailsProps = {
     kundeID: number;
@@ -66,7 +67,12 @@ export default function KundeDetails({ kundeID, saisons }: KundeDetailsProps) {
                                 {historie.data.unlesbar} {historie.data.unlesbar === 1 ? "alter Eintrag konnte" : "alte Einträge konnten"} nicht gelesen werden und {historie.data.unlesbar === 1 ? "fehlt" : "fehlen"} hier.
                             </p>
                         )}
-                        <TabsContent value="skiservice" className="mt-4">
+                        <TabsContent value="skiservice" className="mt-4 space-y-4">
+                            {historie.data.auftraege.length > 0 && (
+                                <div className="flex justify-end">
+                                    <KundenberichtDialog kundeID={kundeID} />
+                                </div>
+                            )}
                             <NachSaison
                                 eintraege={historie.data.auftraege}
                                 // Die Saison steht beim Auftrag als Text
