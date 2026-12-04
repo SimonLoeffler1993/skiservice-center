@@ -5,7 +5,7 @@
 
 export const FELD = {
     // Preise
-    skiservicePreisService: 50,
+    skiservicePreisService: 100,
     verleihPreisBezeichnung: 50,
 
     // Skiservice
@@ -24,7 +24,7 @@ export const FELD = {
     herstellerName: 100,
     skiArt: 100,
     modell: 100,
-    materialSaison: 20,
+    materialSaison: 50,
     stockBezeichnung: 100,
 
     // Kunde
