@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 
 import { ModellArray, Ski } from "@/types/materialtypes";
@@ -45,13 +46,13 @@ export function useSkiBearbeiten(ski: Ski, modelle: ModellArray, onGeaendert: ()
                     optionen: modelle.map((m) => ({ wert: String(m.ID), text: `${m.Hersteller.Name} ${m.Modell}` })),
                 },
                 {
-                    name: "SkiNr", label: "Ski-Nr.",
+                    name: "SkiNr", label: "Ski-Nr.", maxLaenge: FELD.skiNr,
                     hinweis: ski.ImVerleih
                         ? "Bestehende Verleihe werden auf die neue Nummer umgestellt. Bereits gedruckte Etiketten zeigen noch die alte Nummer."
                         : undefined,
                 },
                 { name: "Laenge", label: "Länge (cm)", typ: "zahl" },
-                { name: "Saison", label: "Saison" },
+                { name: "Saison", label: "Saison", maxLaenge: FELD.materialSaison },
                 { name: "EK", label: "EK (€)", typ: "zahl" },
                 { name: "VK", label: "VK (€)", typ: "zahl" },
             ]}

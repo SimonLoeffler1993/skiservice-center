@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { FELD } from "@/lib/feldlaengen";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEffect, useState, useTransition } from "react";
@@ -81,6 +82,7 @@ export default function SaisonMaterialSchuh({
                     type="text"
                                         id="interneSchuhNummer"
                     value={value}
+                    maxLength={FELD.schuhNr}
                     onChange={handleSchuhNrChange}
                     className={`min-w-0 ${error ? 'border-red-500' : ''}`}
                 />

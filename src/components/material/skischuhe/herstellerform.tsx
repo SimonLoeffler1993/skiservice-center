@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -47,6 +48,7 @@ export default function SchuhHerstellerForm() {
                                 id="name"
                                 placeholder="z.B. Salomon, Atomic, Fischer"
                                 {...register("Name")}
+                                maxLength={FELD.herstellerName}
                                 className={errors.Name ? "ring-1 ring-red-500" : ""}
                             />
                             <p className="text-xs text-muted-foreground">Bitte den vollständigen Herstellernamen eingeben.</p>

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { FELD } from "@/lib/feldlaengen";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Search } from "lucide-react";
@@ -74,6 +75,7 @@ export default function SaisonMaterialSki({
                     type="text" 
                     id="skiNr" 
                     value={value} 
+                    maxLength={FELD.skiNr}
                     onChange={handleSkiNrChange}
                     className={error ? 'border-red-500' : ''}
                 />

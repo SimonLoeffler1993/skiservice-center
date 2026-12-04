@@ -1,7 +1,8 @@
 import { z } from 'zod'
+import { FELD, hoechstens } from '@/lib/feldlaengen'
 
 export const CreateSaisonverleihPreisSchema = z.object({
-  Bezeichnung: z.string().max(50),
+  Bezeichnung: z.string().max(FELD.verleihPreisBezeichnung, hoechstens(FELD.verleihPreisBezeichnung)),
   Preis: z.number(),
   vonL: z.number().int().nullable(),
   bisL: z.number().int().nullable(),

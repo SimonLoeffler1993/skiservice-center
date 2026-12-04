@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {  useForm } from "react-hook-form"
 import { Input } from "@/components/ui/input"
@@ -50,6 +51,7 @@ export default function SkiHerstellerForm() {
                                 id="name"
                                 aria-invalid={!!errors.Name}
                                 {...register("Name")}
+                                maxLength={FELD.herstellerName}
                                 placeholder="z.B. Elan, Atomic, Salomon"
                                 className={errors.Name ? "ring-1 ring-red-500" : ""}
                             />

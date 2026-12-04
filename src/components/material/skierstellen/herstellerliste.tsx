@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { startTransition, use } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useSkiHerstellerContext } from "@/context/skihersteller-context"
@@ -47,7 +48,7 @@ export default function Herstellerliste() {
                                     <FeldDialog
                                         titel={`Hersteller ${hersteller.Name} bearbeiten`}
                                         startwerte={{ Name: hersteller.Name }}
-                                        felder={[{ name: "Name", label: "Name" }]}
+                                        felder={[{ name: "Name", label: "Name", maxLaenge: FELD.herstellerName }]}
                                         onSpeichern={async (werte) => {
                                             const antwort = await aendereHersteller("skihersteller", hersteller.ID, String(werte.Name));
                                             if (!antwort.success) return antwort.error;

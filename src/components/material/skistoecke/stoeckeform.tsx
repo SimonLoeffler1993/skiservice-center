@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FELD } from "@/lib/feldlaengen";
 import SkiStoeckeListe from "./stoeckeliste";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,7 +48,7 @@ export default function SkiStoeckeForm() {
                     <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
                         <div className="space-y-2">
                             <Label htmlFor="bezeichnung">Bezeichnung</Label>
-                            <Input {...register("Bezeichnung")} id="bezeichnung" placeholder="z. B. Elan Hotrod" />
+                            <Input {...register("Bezeichnung")} maxLength={FELD.stockBezeichnung} id="bezeichnung" placeholder="z. B. Elan Hotrod" />
                             {errors.Bezeichnung && (
                                 <p className="text-sm text-red-600">{errors.Bezeichnung.message}</p>
                             )}

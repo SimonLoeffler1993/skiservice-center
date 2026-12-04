@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Pencil, Plus, Trash2, UsersRound } from "lucide-react";
@@ -65,11 +66,11 @@ function GruppeDialog({ gruppe, rollen, oidcAktiv, onSchliessen, onGespeichert }
                     </DialogHeader>
                     <div className="space-y-1">
                         <Label htmlFor="g-name">Name</Label>
-                        <Input id="g-name" required maxLength={100} value={name} disabled={gast} onChange={(e) => setName(e.target.value)} />
+                        <Input id="g-name" required maxLength={FELD.rolleName} value={name} disabled={gast} onChange={(e) => setName(e.target.value)} />
                     </div>
                     <div className="space-y-1">
                         <Label htmlFor="g-beschreibung">Beschreibung</Label>
-                        <Input id="g-beschreibung" maxLength={255} value={beschreibung} onChange={(e) => setBeschreibung(e.target.value)} />
+                        <Input id="g-beschreibung" maxLength={FELD.beschreibung} value={beschreibung} onChange={(e) => setBeschreibung(e.target.value)} />
                     </div>
                     {gast ? (
                         <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
@@ -85,7 +86,7 @@ function GruppeDialog({ gruppe, rollen, oidcAktiv, onSchliessen, onGespeichert }
                     ) : (
                     <div className="space-y-1">
                         <Label htmlFor="g-oidc">OIDC-Gruppe</Label>
-                        <Input id="g-oidc" maxLength={255} placeholder="z.B. ski-werkstatt" value={oidcGruppe} onChange={(e) => setOidcGruppe(e.target.value)} />
+                        <Input id="g-oidc" maxLength={FELD.oidcGruppe} placeholder="z.B. ski-werkstatt" value={oidcGruppe} onChange={(e) => setOidcGruppe(e.target.value)} />
                         <p className="text-xs text-muted-foreground">
                             Name der Gruppe beim Anmelde-Anbieter (bei Microsoft die Object-ID). Wer sich über OIDC anmeldet und in dieser
                             Gruppe ist, wird automatisch Mitglied und freigegeben; fehlt die Gruppe beim nächsten Login, endet die Mitgliedschaft.

@@ -1,5 +1,6 @@
 "use client"
 
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useSkiHerstellerContext } from "@/context/skihersteller-context"
 import { Suspense, use, useEffect, useRef } from "react"
@@ -73,7 +74,7 @@ export default function SkiModellForm() {
 
                             <div className="flex flex-col gap-2">
                                 <label className="text-sm font-medium" htmlFor="modellname">Modellname</label>
-                                <input {...register("Modell")} id="modellname" className="h-10 rounded-md border bg-background px-3 text-sm" />
+                                <input {...register("Modell")} maxLength={FELD.modell} id="modellname" className="h-10 rounded-md border bg-background px-3 text-sm" />
                                 {errors.Modell?.message && (
                                     <p className="text-sm text-red-500">{errors.Modell.message}</p>
                                 )}

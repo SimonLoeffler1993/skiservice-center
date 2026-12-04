@@ -1,5 +1,6 @@
 "use client"
 
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label";
@@ -95,7 +96,7 @@ export default function SchuhModellForm() {
 
                             <div className="flex flex-col gap-2">
                                 <Label htmlFor="modellname">Modellname</Label>
-                                <Input {...register("Modell")} id="modellname" placeholder="z. B. Speed Pro 130" />
+                                <Input {...register("Modell")} maxLength={FELD.modell} id="modellname" placeholder="z. B. Speed Pro 130" />
                                 {errors.Modell?.message && (
                                     <p className="text-sm text-red-500">{errors.Modell.message}</p>
                                 )}

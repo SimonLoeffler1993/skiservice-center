@@ -1,4 +1,5 @@
 "use client"
+import { FELD } from "@/lib/feldlaengen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { schuhHerstellerOptions, schuModelleOptions, skiSchuheOptions } from "@/hooks/useSchuhMaterialOptions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -46,7 +47,7 @@ export default function SchuhHerstellerListe() {
                                     <FeldDialog
                                         titel={`Hersteller ${hersteller.Name} bearbeiten`}
                                         startwerte={{ Name: hersteller.Name }}
-                                        felder={[{ name: "Name", label: "Name" }]}
+                                        felder={[{ name: "Name", label: "Name", maxLaenge: FELD.herstellerName }]}
                                         onSpeichern={async (werte) => {
                                             const antwort = await aendereHersteller("schuhhersteller", hersteller.ID, String(werte.Name))
                                             if (!antwort.success) return antwort.error

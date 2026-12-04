@@ -11,6 +11,8 @@ export const EinstellungSchema = z.object({
     beschreibung: z.string(),
     typ: EinstellungTypSchema,
     optionen: z.array(z.string()),
+    // Höchstlänge bei Textwerten (z.B. Kürzel 10), null = unbegrenzt
+    max_laenge: z.number().int().nullish(),
     // Bei Passwörtern immer null
     wert: z.union([z.string(), z.number(), z.boolean(), z.null()]),
     gesetzt: z.boolean(),

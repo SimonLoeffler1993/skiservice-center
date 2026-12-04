@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
@@ -70,7 +71,7 @@ export default function BindungsdatenFelder({ idPrefix, wert, onChange, kundeId,
                         value={daten.Fahrer}
                         onChange={(e) => aendern("Fahrer", e.target.value)}
                         placeholder="Name"
-                        maxLength={100}
+                        maxLength={FELD.fahrer}
                         disabled={deaktiviert}
                     />
                 </div>

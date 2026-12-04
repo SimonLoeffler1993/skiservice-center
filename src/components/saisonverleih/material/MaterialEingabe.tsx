@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { Suspense, useCallback, useRef, useState } from 'react';
 import { useForm, SubmitHandler, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -205,6 +206,7 @@ export default function MaterialEingabe({ onSpeichern, kundeId, vorgabe, preisGe
                             <input
                                 type="text"
                                 id="skifahrerName"
+                                maxLength={FELD.skiFahrerName}
                                 {...register('SkiFahrerName', { onChange: (e) => fahrerNameGeaendert(e.target.value) })}
                                 className={`w-full px-3 py-2 border ${
                                     errors.SkiFahrerName ? 'border-red-500' : 'border-gray-300'

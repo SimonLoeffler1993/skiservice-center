@@ -121,6 +121,7 @@ export default function EinstellungFeld({ einstellung, control, register, setVal
                     // Beträge mit Cent, z.B. 7,50
                     step={einstellung.typ === "dezimal" ? "0.01" : undefined}
                     min={einstellung.typ === "dezimal" ? 0 : undefined}
+                    maxLength={einstellung.typ === "text" ? einstellung.max_laenge ?? undefined : undefined}
                     {...register(einstellung.schluessel)}
                 />
             )}

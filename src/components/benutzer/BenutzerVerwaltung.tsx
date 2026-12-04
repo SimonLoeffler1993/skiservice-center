@@ -1,5 +1,6 @@
 "use client";
 
+import { FELD } from "@/lib/feldlaengen";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, KeyRound, Link2Off, LockOpen, MoreHorizontal, Pencil, Plus, Trash2, UserCheck, UserX, Users } from "lucide-react";
@@ -223,7 +224,7 @@ export default function BenutzerVerwaltung() {
             >
                 <div className="space-y-1">
                     <Label htmlFor="r-pw">Neues Passwort</Label>
-                    <Input id="r-pw" name="passwort" type="text" autoComplete="off" required />
+                    <Input id="r-pw" name="passwort" type="text" autoComplete="off" required maxLength={FELD.passwort} />
                 </div>
             </EingabeDialog>
 
