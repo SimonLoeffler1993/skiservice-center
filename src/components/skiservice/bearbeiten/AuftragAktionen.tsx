@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import LoeschenDialog from "@/components/bearbeiten/LoeschenDialog";
+import { gemerkteListenUrl } from "@/components/liste/gemerkteListe";
 import { useBenutzer } from "@/context/benutzer-context";
 import BezahltUmschalten from "@/components/bearbeiten/BezahltUmschalten";
 import { aendereAuftrag, loescheAuftrag, setzeAuftragBezahlt } from "@/lib/bearbeitenactions";
@@ -132,7 +133,7 @@ export default function AuftragAktionen({ auftrag, children }: AuftragAktionenPr
                         const antwort = await loescheAuftrag(auftrag.id);
                         if (!antwort.success) return antwort.error;
                         queryClient.invalidateQueries({ queryKey: ["skiserviceList"] });
-                        router.push("/skiservice/anzeigen");
+                        router.push(gemerkteListenUrl("/skiservice/anzeigen"));
                         return null;
                     }}
                 />

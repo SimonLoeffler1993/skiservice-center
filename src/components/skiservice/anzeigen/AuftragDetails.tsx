@@ -9,6 +9,7 @@ import MailProtokollListe from "@/components/mail/MailProtokollListe";
 import VerlaufListe from "@/components/verlauf/VerlaufListe";
 import ButtonQuittungZuweisen from "@/components/quittung/ButtonQuittungZuweisen";
 import QuittungKurzInfo from "@/components/quittung/QuittungKurzInfo";
+import { useGemerkteListenUrl } from "@/components/liste/gemerkteListe";
 import { auftragDetailsOptions } from "@/hooks/useAuftragDetailsOptions";
 import AuftragAbgeholtButton from "../bearbeiten/AuftragAbgeholtButton";
 import AuftragAktionen, { AlleFertigButton } from "../bearbeiten/AuftragAktionen";
@@ -28,6 +29,8 @@ type SkiserviceAuftragDetailsProps = {
 
 export default function SkiserviceAnzeigenAuftragDetails({ skiserviceAuftragID, hervorheben }: SkiserviceAuftragDetailsProps) {
     const { data: skiserviceData, isPending, error } = useQuery(auftragDetailsOptions(skiserviceAuftragID))
+    // Zurück zur Liste mit den zuletzt gesetzten Filtern
+    const zurueckHref = useGemerkteListenUrl("/skiservice/anzeigen");
 
     if (error) {
         return <div className="text-destructive">Fehler beim Laden: {error.message}</div>
@@ -51,7 +54,7 @@ export default function SkiserviceAnzeigenAuftragDetails({ skiserviceAuftragID, 
     return (
         <div className="space-y-4">
             <DetailKopf
-                zurueckHref="/skiservice/anzeigen"
+                zurueckHref={zurueckHref}
                 zurueckText="Services"
                 titel={auftrag.name ?? `Auftrag #${auftrag.id}`}
                 unterzeile={

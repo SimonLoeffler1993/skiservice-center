@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
 import LoeschenDialog from "@/components/bearbeiten/LoeschenDialog";
+import { gemerkteListenUrl } from "@/components/liste/gemerkteListe";
 import { useBenutzer } from "@/context/benutzer-context";
 import BezahltUmschalten from "@/components/bearbeiten/BezahltUmschalten";
 import { loescheVerleih, setzeVerleihBezahlt } from "@/lib/bearbeitenactions";
@@ -58,7 +59,7 @@ export default function VerleihAktionen({ verleih, children }: VerleihAktionenPr
                         const antwort = await loescheVerleih(verleih.ID);
                         if (!antwort.success) return antwort.error;
                         queryClient.invalidateQueries({ queryKey: ["saisonverleihList"] });
-                        router.push("/saisonverleih/anzeigen");
+                        router.push(gemerkteListenUrl("/saisonverleih/anzeigen"));
                         return null;
                     }}
                 />

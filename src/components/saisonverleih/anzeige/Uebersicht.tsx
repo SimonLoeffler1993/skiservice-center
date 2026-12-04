@@ -9,6 +9,7 @@ import MailProtokollListe from "@/components/mail/MailProtokollListe";
 import VerlaufListe from "@/components/verlauf/VerlaufListe";
 import ButtonQuittungZuweisen from "@/components/quittung/ButtonQuittungZuweisen";
 import QuittungKurzInfo from "@/components/quittung/QuittungKurzInfo";
+import { useGemerkteListenUrl } from "@/components/liste/gemerkteListe";
 import { saisonverleihDetailsOptions } from "@/hooks/useSaisonverleihDetailOptions";
 import VerleihAktionen, { istVerleihBezahlt } from "../bearbeiten/VerleihAktionen";
 import SaisonverleihCardBezahlt from "../liste/SaisonverleihCardBezahlt";
@@ -30,6 +31,8 @@ type SaisonVeliAnzeigeUebersichtProps = {
 
 export default function SaisonVerleiAnzeigeUebersicht({ saisonverleihID, hervorheben }: SaisonVeliAnzeigeUebersichtProps) {
     const { data: verleih, isPending, error } = useQuery(saisonverleihDetailsOptions(saisonverleihID));
+    // Zurück zur Liste mit den zuletzt gesetzten Filtern
+    const zurueckHref = useGemerkteListenUrl("/saisonverleih/anzeigen");
 
     if (error) {
         return <div className="text-destructive">Fehler beim Laden: {error.message}</div>;
@@ -45,7 +48,7 @@ export default function SaisonVerleiAnzeigeUebersicht({ saisonverleihID, hervorh
     return (
         <div className="space-y-4">
             <DetailKopf
-                zurueckHref="/saisonverleih/anzeigen"
+                zurueckHref={zurueckHref}
                 zurueckText="Verleihe"
                 titel={verleih.Name}
                 unterzeile={
