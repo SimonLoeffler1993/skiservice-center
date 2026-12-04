@@ -3,10 +3,10 @@
 # ============================================
 
 # IMPORTANT: Node.js Version Maintenance
-# Wurde auf 24.22.1 geädnert - Simon
+# Wurde auf 24.23.0 geändert - Simon
 # This Dockerfile uses Node.js 24.13.0-slim, which was the latest LTS version at the time of writing.
 # To ensure security and compatibility, regularly update the NODE_VERSION ARG to the latest LTS version.
-ARG NODE_VERSION=24.22.1-slim
+ARG NODE_VERSION=24.23.0-slim
 
 FROM node:${NODE_VERSION} AS dependencies
 
@@ -73,6 +73,15 @@ RUN if [ -f package-lock.json ]; then \
 # ============================================
 
 FROM node:${NODE_VERSION} AS runner
+
+# Sicherheitsupdates des Basis-Images einspielen und npm/corepack entfernen:
+# Zur Laufzeit nicht gebraucht, bringt sonst die CVEs seiner eigenen
+# Abhängigkeiten (tar, glob, minimatch, undici, …) ins Image
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 # Set working directory
 WORKDIR /app
