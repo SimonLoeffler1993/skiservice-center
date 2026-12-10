@@ -65,6 +65,7 @@ export default function ServiceErstellenTab() {
             }
             skis.push({
                 service: eintrag.service,
+                dienstleistung_id: eintrag.dienstleistung_id,
                 preis: eintrag.preis,
                 bindung_check: eintrag.bindung_check,
                 bindung_preis: eintrag.bindung_preis,

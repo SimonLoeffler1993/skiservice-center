@@ -31,6 +31,8 @@ type SkiFormDialogProps = {
 
 type FormWerte = {
     service: string;
+    // Gewählte Leistung, null = (noch) keine Zuordnung
+    dienstleistung_id: number | null;
     preis: number;
     komentar: string;
     bindung_check: boolean;
@@ -50,6 +52,7 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
 
     const standardWerte: FormWerte = {
         service: ski?.service ?? "",
+        dienstleistung_id: ski?.dienstleistung_id ?? null,
         preis: ski?.preis ?? 0,
         komentar: ski?.komentar ?? "",
         bindung_check: ski?.bindung_check ?? false,
@@ -57,6 +60,7 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
     };
     const { register, control, handleSubmit, reset, setValue, watch } = useForm<FormWerte>({ defaultValues: standardWerte });
     const service = watch("service");
+    const dienstleistungId = watch("dienstleistung_id");
     const bindungCheck = watch("bindung_check");
 
     function onSubmit(werte: FormWerte) {
@@ -75,6 +79,7 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
         };
         const daten: SkiDaten = {
             service: werte.service,
+            dienstleistung_id: werte.dienstleistung_id ?? undefined,
             preis: werte.preis,
             komentar: werte.komentar || null,
             bindung_check: werte.bindung_check,
@@ -128,10 +133,11 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                     <div className="space-y-2">
                         <Label>Service</Label>
                         <Select
-                            value={String(servicePreise.find((p) => p.Service === service)?.id ?? "")}
+                            value={String(servicePreise.find((p) => p.id === dienstleistungId)?.id ?? "")}
                             onValueChange={(id) => {
                                 const preis = servicePreise.find((p) => String(p.id) === id);
                                 if (!preis) return;
+                                setValue("dienstleistung_id", preis.id);
                                 setValue("service", preis.Service);
                                 setValue("preis", preis.Preis);
                             }}
@@ -147,6 +153,11 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                                 ))}
                             </SelectContent>
                         </Select>
+                        {ski && dienstleistungId == null && (
+                            <p className="text-xs text-muted-foreground">
+                                Keine Leistung zugeordnet (z.B. für die Artikelnummer der Fremdkasse). Leistung auswählen, um sie zuzuordnen.
+                            </p>
+                        )}
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor={`ski-preis-${ski?.id ?? "neu"}`}>Preis (€)</Label>
