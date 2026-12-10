@@ -28,7 +28,7 @@ function datumZeit(wert?: string | null) {
     return new Date(wert).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-const BEREICHE = { scanner: "Hardware-Scanner", terminal: "Kundenterminal" } as const;
+const BEREICHE = { scanner: "Hardware-Scanner", terminal: "Kundenterminal", posconnector: "POS-Connector" } as const;
 
 function SchluesselTab() {
     const { data, isLoading } = useQuery(geraeteschluesselOptions);
@@ -61,8 +61,9 @@ function SchluesselTab() {
                 <div>
                     <CardTitle>Geräteschlüssel</CardTitle>
                     <CardDescription>
-                        Hardware-Scanner und Kundenterminal melden sich mit einem eigenen Schlüssel an.
-                        Scanner: auf der Konfigurationsseite des Scanners bzw. im Webflasher eintragen. Terminal: Umgebungsvariable GERAETE_SCHLUESSEL.
+                        Hardware-Scanner, Kundenterminal und POS-Connector melden sich mit einem eigenen Schlüssel an.
+                        Scanner und POS-Connector: auf ihrer Konfigurationsseite eintragen (Scanner auch im Webflasher). Terminal: Umgebungsvariable GERAETE_SCHLUESSEL.
+                        Nur ein POS-Connector-Schlüssel darf Vorgänge nach dem Übergeben an die Fremdkasse bezahlt setzen.
                     </CardDescription>
                 </div>
                 <Button onClick={() => setNeuOffen(true)}><Plus /> Neuer Schlüssel</Button>
@@ -129,7 +130,7 @@ function SchluesselTab() {
                 aktionText="Erzeugen"
                 onAbsenden={async (daten) => {
                     const name = String(daten.get("name") ?? "").trim();
-                    const antwort = await legeGeraeteschluesselAn(name, (daten.get("bereich") as "scanner" | "terminal") ?? "scanner");
+                    const antwort = await legeGeraeteschluesselAn(name, (daten.get("bereich") as keyof typeof BEREICHE) ?? "scanner");
                     if (!antwort.success) return antwort.error;
                     setErzeugt({ name, schluessel: antwort.data.schluessel });
                     setKopiert(false);
@@ -148,6 +149,7 @@ function SchluesselTab() {
                         <SelectContent>
                             <SelectItem value="scanner">Hardware-Scanner</SelectItem>
                             <SelectItem value="terminal">Kundenterminal</SelectItem>
+                            <SelectItem value="posconnector">POS-Connector</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>

@@ -26,19 +26,19 @@ type SkiservicePreisDialogProps = {
     onSpeichern: (daten: AendereSkiservicePreis) => Promise<string | null>;
 };
 
-// Name und Preis eines vorhandenen Service ändern
+// Name, Preis und Artikelnummer der Fremdkasse eines vorhandenen Service ändern
 export default function SkiservicePreisDialog({ trigger, service, onSpeichern }: SkiservicePreisDialogProps) {
     const [offen, setOffen] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const { register, reset, handleSubmit, formState: { errors } } = useForm<AendereSkiservicePreis>({
         resolver: zodResolver(AendereSkiservicePreisSchema),
-        defaultValues: { Service: service.Service, Preis: service.Preis },
+        defaultValues: { Service: service.Service, Preis: service.Preis, Artikelnummer: service.Artikelnummer ?? "" },
     });
 
     function oeffnen(neu: boolean) {
         if (neu) {
-            reset({ Service: service.Service, Preis: service.Preis });
+            reset({ Service: service.Service, Preis: service.Preis, Artikelnummer: service.Artikelnummer ?? "" });
             setFehler(null);
         }
         setOffen(neu);
@@ -74,6 +74,14 @@ export default function SkiservicePreisDialog({ trigger, service, onSpeichern }:
                         <Label htmlFor="sp-preis">Preis (€)</Label>
                         <Input id="sp-preis" type="number" min={0} step={1} {...register("Preis", { valueAsNumber: true })} aria-invalid={!!errors.Preis} />
                         {errors.Preis && <p className="text-sm text-destructive">{errors.Preis.message}</p>}
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="sp-artikelnummer">Artikelnummer Fremdkasse</Label>
+                        <Input id="sp-artikelnummer" {...register("Artikelnummer")} maxLength={FELD.artikelnummer} placeholder="leer = keine Zuordnung" aria-invalid={!!errors.Artikelnummer} />
+                        <p className="text-xs text-muted-foreground">
+                            Gibt der POS-Connector in der Fremdkasse ein.{service.Bindung ? " Gilt für jeden beauftragten Bindungscheck." : ""}
+                        </p>
+                        {errors.Artikelnummer && <p className="text-sm text-destructive">{errors.Artikelnummer.message}</p>}
                     </div>
 
                     {fehler && <p className="text-sm text-destructive">{fehler}</p>}

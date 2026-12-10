@@ -12,6 +12,7 @@ export const SkiSaisonverleihPreisSchema = z.object({
     bisL: z.number().int().nullable().optional(),
     SkiArt_ID: z.number().int().nullable().optional(),
     inaktiv: z.number().int().default(0),
+    Artikelnummer: z.string().nullable().optional(),
 });
 
 export const SaisonverleihPreiseSchema = z.object({

@@ -58,7 +58,7 @@ export type GruppeDaten = { name?: string; beschreibung?: string | null; oidc_gr
 export const GeraeteschluesselSchema = z.object({
     id: z.number(),
     name: z.string(),
-    bereich: z.enum(["scanner", "terminal"]),
+    bereich: z.enum(["scanner", "terminal", "posconnector"]),
     praefix: z.string(),
     aktiv: z.boolean(),
     erstellt_am: z.string(),

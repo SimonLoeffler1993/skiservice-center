@@ -42,6 +42,9 @@ export default function SkiservicePreiseListe() {
                             {service.Bindung && (
                                 <p className="text-sm text-muted-foreground">Bindungsservice</p>
                             )}
+                            {service.Artikelnummer && (
+                                <p className="text-sm text-muted-foreground">Art.-Nr. Fremdkasse: {service.Artikelnummer}</p>
+                            )}
                         </div>
                         <span className="inline-flex shrink-0 gap-1">
                             <SkiservicePreisDialog

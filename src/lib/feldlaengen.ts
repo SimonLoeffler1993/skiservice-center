@@ -7,6 +7,8 @@ export const FELD = {
     // Preise
     skiservicePreisService: 100,
     verleihPreisBezeichnung: 50,
+    // Artikelnummer der Fremdkasse (POS-Connector)
+    artikelnummer: 64,
 
     // Skiservice
     skiServiceRepariert: 200,

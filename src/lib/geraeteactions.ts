@@ -12,7 +12,7 @@ export async function holeGeraeteschluessel(): Promise<ApiAntwort<Geraeteschlues
     return anfrage("/geraete/schluessel", "GET", z.array(GeraeteschluesselSchema), "Geräteschlüssel konnten nicht geladen werden.");
 }
 
-export async function legeGeraeteschluesselAn(name: string, bereich: "scanner" | "terminal"): Promise<ApiAntwort<z.infer<typeof GeraeteschluesselErzeugtSchema>>> {
+export async function legeGeraeteschluesselAn(name: string, bereich: "scanner" | "terminal" | "posconnector"): Promise<ApiAntwort<z.infer<typeof GeraeteschluesselErzeugtSchema>>> {
     return anfrage("/geraete/schluessel", "POST", GeraeteschluesselErzeugtSchema, "Geräteschlüssel konnte nicht erzeugt werden.", { name, bereich });
 }
 
