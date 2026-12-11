@@ -47,7 +47,10 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
     const queryClient = useQueryClient();
     const { data: preise } = useQuery(skiservicesPreiseOptions);
 
-    const servicePreise = preise?.success ? preise.data.filter((p) => !p.Bindung) : [];
+    // Archivierte Leistungen sind nicht mehr wählbar, außer der Ski hat sie schon
+    const servicePreise = preise?.success
+        ? preise.data.filter((p) => !p.Bindung && (!p.Archiviert || p.id === ski?.dienstleistung_id))
+        : [];
     const bindungPreis = preise?.success ? preise.data.find((p) => p.Bindung)?.Preis ?? 0 : 0;
 
     const standardWerte: FormWerte = {
@@ -149,7 +152,7 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                             </SelectTrigger>
                             <SelectContent>
                                 {servicePreise.map((p) => (
-                                    <SelectItem key={p.id} value={String(p.id)}>{p.Service}</SelectItem>
+                                    <SelectItem key={p.id} value={String(p.id)}>{p.Service}{p.Archiviert ? " (archiviert)" : ""}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>

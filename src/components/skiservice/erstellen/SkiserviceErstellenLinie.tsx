@@ -65,7 +65,7 @@ export default function ServiceErstellenLinie({ index, register, control, onRemo
         setValue(`skiservices.${index}.preis`, selected.Preis, { shouldValidate: true });
     };
 
-    const serviceAuswahl = skiservicePreise.data.filter((s) => !s.Bindung);
+    const serviceAuswahl = skiservicePreise.data.filter((s) => !s.Bindung && !s.Archiviert);
     // Über die gespeicherte Leistung, der Name nur als Rückfall für Zeilen ohne ID
     const gewaehlteServiceId = dienstleistungId ?? serviceAuswahl.find((s) => s.Service === service)?.id;
 
