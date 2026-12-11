@@ -62,7 +62,7 @@ export const MENUE_GRUPPEN: MenueGruppe[] = [
             { titel: "Handware", recht: "preise.verwalten", href: "/verwalten/handware", icon: ShoppingBag, kachelTitel: "Handware", beschreibung: "Artikel für den Verkauf in der Kasse." },
             { titel: "Quittungen", href: "/verwalten/quittungen", icon: Receipt, kachelTitel: "Quittungen", beschreibung: "Alle Quittungen einer Saison." },
             { titel: "Vorlagen", recht: "vorlagen.verwalten", href: "/verwalten/vorlagen", icon: Mail, kachelTitel: "Vorlagen", beschreibung: "Texte der E-Mails an die Kunden." },
-            { titel: "Hardware-Scanner", recht: "geraete.verwalten", href: "/verwalten/scanner", icon: ScanLine, kachelTitel: "Hardware-Scanner", beschreibung: "Alle Scanner mit Firmware und Verbindungsstatus, Firmware aktualisieren." },
+            { titel: "Hardware-Scanner", recht: "geraete.verwalten", href: "/verwalten/scanner", icon: ScanLine, kachelTitel: "Hardware-Scanner", beschreibung: "Scanner und POS-Connectoren mit Firmware und Verbindungsstatus, Connectoren registrieren, Firmware aktualisieren." },
             { titel: "Benutzer", recht: "benutzer.verwalten", href: "/verwalten/benutzer", icon: UserCog, kachelTitel: "Benutzer", beschreibung: "Benutzer, Gruppen und Rollen mit ihren Rechten, Freigaben für die OIDC-Anmeldung." },
             { titel: "Geräte", recht: "geraete.verwalten", href: "/verwalten/geraete", icon: KeyRound, kachelTitel: "Geräte", beschreibung: "Geräteschlüssel für Scanner und Kundenterminal, angemeldete Tablets und Kassen." },
             { titel: "Einstellungen", recht: "einstellungen.verwalten", href: "/verwalten/einstellungen", icon: Settings, kachelTitel: "Einstellungen", beschreibung: "Firma, Drucker, E-Mail, Lexware und Scanner." },

@@ -21,10 +21,17 @@ type ScannerUpdateDialogProps = {
     deaktiviertGrund?: string;
     // Gibt eine Fehlermeldung zurück oder null bei Erfolg
     onStarten: () => Promise<string | null>;
+    // Erklärung im Dialog, Standard: Text für den Hardware-Scanner
+    beschreibung?: string;
 };
 
+const SCANNER_TEXT =
+    "Der Scanner prüft bei seiner nächsten Meldung (spätestens nach 30 Sekunden) selbst, ob es eine neue Firmware gibt, " +
+    "lädt sie herunter und startet neu. Das dauert wenige Minuten: so lange blinkt er weiß und nimmt keine Scans an. " +
+    "Bitte nicht ausstecken.";
+
 // Bestätigung vor dem Anstoßen: während des Updates nimmt der Scanner keine Scans an
-export default function ScannerUpdateDialog({ name, deaktiviert, deaktiviertGrund, onStarten }: ScannerUpdateDialogProps) {
+export default function ScannerUpdateDialog({ name, deaktiviert, deaktiviertGrund, onStarten, beschreibung = SCANNER_TEXT }: ScannerUpdateDialogProps) {
     const [offen, setOffen] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -48,11 +55,7 @@ export default function ScannerUpdateDialog({ name, deaktiviert, deaktiviertGrun
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Firmware von {name} aktualisieren</DialogTitle>
-                    <DialogDescription>
-                        Der Scanner prüft bei seiner nächsten Meldung (spätestens nach 30 Sekunden) selbst, ob es eine neue Firmware gibt,
-                        lädt sie herunter und startet neu. Das dauert wenige Minuten: so lange blinkt er weiß und nimmt keine Scans an.
-                        Bitte nicht ausstecken.
-                    </DialogDescription>
+                    <DialogDescription>{beschreibung}</DialogDescription>
                 </DialogHeader>
                 {fehler && <p className="text-sm text-destructive">{fehler}</p>}
                 <DialogFooter>

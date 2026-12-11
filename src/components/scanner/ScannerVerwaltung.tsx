@@ -14,33 +14,7 @@ import { starteScannerUpdate } from "@/lib/skiscanneractions";
 import { cn } from "@/lib/utils";
 import { ScannerGeraet } from "@/types/skiscanner";
 import ScannerUpdateDialog from "./ScannerUpdateDialog";
-
-// So lange darf der Scanner nach dem Anstoßen brauchen (er meldet sich alle 30 s)
-const REAKTION_MS = 2 * 60_000;
-
-type UpdateStand = { text: string; art: "laeuft" | "ok" | "fehler"; laeuft: boolean };
-
-// Stand des Updates: erst die Anforderung aus dem Center, danach das, was der Scanner selbst meldet
-function updateStand(geraet: ScannerGeraet): UpdateStand | null {
-    if (geraet.update_angefordert) {
-        const wartet = Date.now() - new Date(geraet.update_angefordert).getTime() < REAKTION_MS;
-        return wartet
-            ? { text: "Angefordert, wartet auf den Scanner…", art: "laeuft", laeuft: true }
-            : { text: "Keine Reaktion vom Scanner", art: "fehler", laeuft: false };
-    }
-    switch (geraet.update_status) {
-        case "pruefe":
-            return { text: "Prüft auf neue Firmware…", art: "laeuft", laeuft: geraet.verbunden };
-        case "laedt":
-            return { text: "Lädt und installiert, startet danach neu…", art: "laeuft", laeuft: geraet.verbunden };
-        case "aktuell":
-            return { text: "Geprüft: bereits aktuell", art: "ok", laeuft: false };
-        case "fehlgeschlagen":
-            return { text: `Fehlgeschlagen${geraet.update_fehler ? `: ${geraet.update_fehler}` : ""}`, art: "fehler", laeuft: false };
-        default:
-            return null;
-    }
-}
+import { UpdateStand, updateStand, updateStandKlasse } from "./updateStand";
 
 function Verbindung({ geraet }: { geraet: ScannerGeraet }) {
     if (!geraet.verbunden) return <StatusBadge farbe="grau" text={`getrennt, zuletzt ${vorWann(geraet.zuletzt)}`} />;
@@ -104,7 +78,7 @@ export default function ScannerVerwaltung() {
                         </TableHeader>
                         <TableBody>
                             {geraete.map((geraet) => {
-                                const stand = updateStand(geraet);
+                                const stand = updateStand(geraet, { auf: "den Scanner", von: "vom Scanner" });
                                 const grund = gesperrtWeil(geraet, stand);
                                 return (
                                     <TableRow key={geraet.name}>
@@ -142,10 +116,7 @@ export default function ScannerVerwaltung() {
                                                     onStarten={() => starten(geraet.name)}
                                                 />
                                                 {stand && (
-                                                    <p className={cn(
-                                                        "max-w-xs whitespace-normal text-xs",
-                                                        stand.art === "fehler" ? "text-destructive" : stand.art === "ok" ? "text-green-700 dark:text-green-400" : "text-muted-foreground",
-                                                    )}>
+                                                    <p className={cn("max-w-xs whitespace-normal text-xs", updateStandKlasse(stand))}>
                                                         {stand.text}
                                                     </p>
                                                 )}

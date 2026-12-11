@@ -9,5 +9,7 @@ export function getConfig() {
         backendUrl: process.env.BACKEND_URL ?? 'http://localhost:8000',
         // Webflasher der Hardware-Scanner (GitHub Pages), mit WEBFLASHER_URL überschreibbar
         webflasherUrl: process.env.WEBFLASHER_URL || 'https://simonloeffler1993.github.io/scanner_project/',
+        // Firmware-Ordner der POS-Connectoren (GitHub Pages, manifest.json), mit POSCONNECTOR_FIRMWARE_URL überschreibbar
+        posconnectorFirmwareUrl: process.env.POSCONNECTOR_FIRMWARE_URL || 'https://simonloeffler1993.github.io/pos-conector/firmware',
     };
 }
