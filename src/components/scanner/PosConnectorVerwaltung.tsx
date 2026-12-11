@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Link2, MoreHorizontal, ShieldCheck, Trash2 } from "lucide-react";
+import { Ban, ExternalLink, Link2, MoreHorizontal, ShieldCheck, Trash2 } from "lucide-react";
 
 import { StatusBadge, vorWann } from "@/components/skiservice/fertigstellen/HardwareScannerStatus";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { useBackendUrl } from "@/context/backend-context";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { neuestePosConnectorFirmwareOptions, posConnectorGeraeteOptions } from "@/hooks/usePosConnectorOptions";
@@ -211,9 +212,18 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
     );
 }
 
+// Webflasher der POS-Connectoren mit vorbelegter Server-Adresse. Sie steht hinter #, damit sie nicht an den
+// Webserver des Webflashers geht; WLAN-Passwort und Geräteschlüssel nimmt der Webflasher bewusst nicht aus dem Link.
+function posWebflasherUrl(basis: string, server: string): string {
+    const parameter = new URLSearchParams();
+    if (server.trim()) parameter.set("server", server.trim());
+    return `${basis.trim().replace(/#.*$/, "")}#${parameter.toString()}`;
+}
+
 // POS-Connectoren (Leser + Tipper an einer Fremdkasse): Registrierung, Verbindung, Firmware und Update
-export default function PosConnectorVerwaltung() {
+export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUrl: string }) {
     const queryClient = useQueryClient();
+    const backendUrl = useBackendUrl();
     const { data: geraete, isLoading, error } = useQuery(posConnectorGeraeteOptions);
     const { data: neueste } = useQuery(neuestePosConnectorFirmwareOptions);
 
@@ -229,7 +239,15 @@ export default function PosConnectorVerwaltung() {
     return (
         <Card>
             <CardHeader className="space-y-1">
-                <CardTitle>POS-Connectoren{geraete ? ` (${geraete.length})` : ""}</CardTitle>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle>POS-Connectoren{geraete ? ` (${geraete.length})` : ""}</CardTitle>
+                    <Button asChild variant="outline" size="sm">
+                        <a href={posWebflasherUrl(webflasherUrl, backendUrl)} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="mr-1 h-4 w-4" />
+                            Webflasher
+                        </a>
+                    </Button>
+                </div>
                 <CardDescription>
                     Geben Skiservice- und Verleih-Etiketten in eine Fremdkasse ein. Nur registrierte Connectoren bekommen dafür Daten.
                     {" "}{neueste ? <>Neueste Firmware: <span className="font-mono">{neueste}</span></> : "Neueste Firmware-Version nicht abrufbar."}
