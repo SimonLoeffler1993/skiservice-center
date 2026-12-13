@@ -158,7 +158,9 @@ export default function SkischuhForm() {
                                     <Input
                                         id="ek"
                                         type="number"
-                                        placeholder="150"
+                                        inputMode="decimal"
+                                        step="0.01"
+                                        placeholder="149.99"
                                         className="pr-8"
                                         {...register("EK", { valueAsNumber: true })}
                                     />
@@ -177,7 +179,9 @@ export default function SkischuhForm() {
                                     <Input
                                         id="vk"
                                         type="number"
-                                        placeholder="299"
+                                        inputMode="decimal"
+                                        step="0.01"
+                                        placeholder="299.99"
                                         className="pr-8"
                                         {...register("VK", { valueAsNumber: true })}
                                     />
