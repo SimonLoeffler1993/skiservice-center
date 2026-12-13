@@ -9,6 +9,7 @@ import type { Bindungsdaten } from "@/types/bindungsdatentypes";
 // Ski wie ihn die API beim Anlegen erwartet
 export type SkiAnlegen = {
     service: string;
+    dienstleistung_id?: number;
     preis: number;
     bindung_check: boolean;
     bindung_preis: number;

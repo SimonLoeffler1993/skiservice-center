@@ -34,6 +34,11 @@ export default function ServiceErstellenLinie({ index, register, control, onRemo
     });
 
     // Gewählter Service, damit das Dropdown auch nach dem Duplizieren den Service anzeigt
+    const dienstleistungId = useWatch({
+        control,
+        name: `skiservices.${index}.dienstleistung_id`,
+    });
+
     const service = useWatch({
         control,
         name: `skiservices.${index}.service`,
@@ -56,11 +61,13 @@ export default function ServiceErstellenLinie({ index, register, control, onRemo
 
         if (!selected) return;
         setValue(`skiservices.${index}.service`, selected.Service, { shouldValidate: true });
+        setValue(`skiservices.${index}.dienstleistung_id`, selected.id);
         setValue(`skiservices.${index}.preis`, selected.Preis, { shouldValidate: true });
     };
 
-    const serviceAuswahl = skiservicePreise.data.filter((s) => !s.Bindung);
-    const gewaehlteServiceId = serviceAuswahl.find((s) => s.Service === service)?.id;
+    const serviceAuswahl = skiservicePreise.data.filter((s) => !s.Bindung && !s.Archiviert);
+    // Über die gespeicherte Leistung, der Name nur als Rückfall für Zeilen ohne ID
+    const gewaehlteServiceId = dienstleistungId ?? serviceAuswahl.find((s) => s.Service === service)?.id;
 
     // Mobil: Zeile 1 Kopieren | Service | Löschen, Zeile 2 Preis | Bindung
     // Ab md: alles in einer Zeile

@@ -7,7 +7,7 @@ import { aendereSkiMaterial } from "@/lib/materialbearbeitenactions";
 import FeldDialog, { FeldWerte, zahlAus } from "./bearbeiten/FeldDialog";
 
 export const formatMaterialEUR = (n: number) =>
-    new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n)
+    new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR" }).format(n)
 
 // Bearbeiten-Dialog eines Skis, geteilt von Kachel und Tabellenzeile
 export function useSkiBearbeiten(ski: Ski, modelle: ModellArray, onGeaendert: () => void) {

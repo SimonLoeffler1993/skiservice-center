@@ -10,37 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { neuesteFirmwareOptions, scannerGeraeteOptions } from "@/hooks/useScannerGeraeteOptions";
-import { starteScannerUpdate } from "@/lib/skiscanneractions";
+import { loescheScanner, starteScannerUpdate } from "@/lib/skiscanneractions";
 import { cn } from "@/lib/utils";
 import { ScannerGeraet } from "@/types/skiscanner";
+import GeraetLoeschen from "./GeraetLoeschen";
 import ScannerUpdateDialog from "./ScannerUpdateDialog";
-
-// So lange darf der Scanner nach dem Anstoßen brauchen (er meldet sich alle 30 s)
-const REAKTION_MS = 2 * 60_000;
-
-type UpdateStand = { text: string; art: "laeuft" | "ok" | "fehler"; laeuft: boolean };
-
-// Stand des Updates: erst die Anforderung aus dem Center, danach das, was der Scanner selbst meldet
-function updateStand(geraet: ScannerGeraet): UpdateStand | null {
-    if (geraet.update_angefordert) {
-        const wartet = Date.now() - new Date(geraet.update_angefordert).getTime() < REAKTION_MS;
-        return wartet
-            ? { text: "Angefordert, wartet auf den Scanner…", art: "laeuft", laeuft: true }
-            : { text: "Keine Reaktion vom Scanner", art: "fehler", laeuft: false };
-    }
-    switch (geraet.update_status) {
-        case "pruefe":
-            return { text: "Prüft auf neue Firmware…", art: "laeuft", laeuft: geraet.verbunden };
-        case "laedt":
-            return { text: "Lädt und installiert, startet danach neu…", art: "laeuft", laeuft: geraet.verbunden };
-        case "aktuell":
-            return { text: "Geprüft: bereits aktuell", art: "ok", laeuft: false };
-        case "fehlgeschlagen":
-            return { text: `Fehlgeschlagen${geraet.update_fehler ? `: ${geraet.update_fehler}` : ""}`, art: "fehler", laeuft: false };
-        default:
-            return null;
-    }
-}
+import { UpdateStand, updateStand, updateStandKlasse } from "./updateStand";
 
 function Verbindung({ geraet }: { geraet: ScannerGeraet }) {
     if (!geraet.verbunden) return <StatusBadge farbe="grau" text={`getrennt, zuletzt ${vorWann(geraet.zuletzt)}`} />;
@@ -68,6 +43,13 @@ export default function ScannerVerwaltung() {
         const antwort = await starteScannerUpdate(name);
         if (!antwort.success) return antwort.error;
         queryClient.invalidateQueries({ queryKey: scannerGeraeteOptions.queryKey });
+        return null;
+    }
+
+    async function loeschen(name: string): Promise<string | null> {
+        const antwort = await loescheScanner(name);
+        if (!antwort.success) return antwort.error;
+        await queryClient.invalidateQueries({ queryKey: scannerGeraeteOptions.queryKey });
         return null;
     }
 
@@ -99,13 +81,15 @@ export default function ScannerVerwaltung() {
                                 <TableHead className="hidden md:table-cell">IP-Adresse</TableHead>
                                 <TableHead className="hidden sm:table-cell">Schlüssel</TableHead>
                                 <TableHead>Firmware</TableHead>
-                                <TableHead className="text-right">Update</TableHead>
+                                <TableHead className="text-right">Aktionen</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {geraete.map((geraet) => {
-                                const stand = updateStand(geraet);
+                                const stand = updateStand(geraet, { auf: "den Scanner", von: "vom Scanner" });
                                 const grund = gesperrtWeil(geraet, stand);
+                                // Nur ausblenden, wenn die neueste Version bekannt ist
+                                const aktuell = !!neueste && geraet.firmware === neueste;
                                 return (
                                     <TableRow key={geraet.name}>
                                         <TableCell className="font-medium">{geraet.name}</TableCell>
@@ -135,21 +119,25 @@ export default function ScannerVerwaltung() {
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex flex-col items-end gap-1">
-                                                <ScannerUpdateDialog
-                                                    name={geraet.name}
-                                                    deaktiviert={grund !== undefined}
-                                                    deaktiviertGrund={grund}
-                                                    onStarten={() => starten(geraet.name)}
-                                                />
+                                                {!geraet.verbunden && (
+                                                    <GeraetLoeschen name={geraet.name} onLoeschen={() => loeschen(geraet.name)}>
+                                                        <p>Der Scanner verschwindet aus der Liste. Wird er wieder eingeschaltet, erscheint er von selbst neu.</p>
+                                                    </GeraetLoeschen>
+                                                )}
+                                                {!aktuell && (
+                                                    <ScannerUpdateDialog
+                                                        name={geraet.name}
+                                                        deaktiviert={grund !== undefined}
+                                                        deaktiviertGrund={grund}
+                                                        onStarten={() => starten(geraet.name)}
+                                                    />
+                                                )}
                                                 {stand && (
-                                                    <p className={cn(
-                                                        "max-w-xs whitespace-normal text-xs",
-                                                        stand.art === "fehler" ? "text-destructive" : stand.art === "ok" ? "text-green-700 dark:text-green-400" : "text-muted-foreground",
-                                                    )}>
+                                                    <p className={cn("max-w-xs whitespace-normal text-xs", updateStandKlasse(stand))}>
                                                         {stand.text}
                                                     </p>
                                                 )}
-                                                {geraet.verbunden && !geraet.update_faehig && (
+                                                {!aktuell && geraet.verbunden && !geraet.update_faehig && (
                                                     <p className="max-w-xs whitespace-normal text-xs text-muted-foreground">
                                                         Ältere Firmware: einmalig über den Webflasher oder die Konfigurationsseite des Scanners aktualisieren.
                                                     </p>

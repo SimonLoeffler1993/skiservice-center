@@ -21,6 +21,8 @@ export const SkiSchema = z.object({
     bindung_status: z.boolean().default(false),
     gepueft: z.iso.date().nullable().optional(), // ISO date string "YYYY-MM-DD"
     bindungsdaten: BindungsdatenReadSchema.nullish(),
+    // Gewählte Leistung aus der Preisliste, fehlt bei alten Ski ohne Zuordnung
+    dienstleistung_id: z.number().int().nullish(),
 });
 
 // Filter der Serviceliste, URL-Werte statt Wie (bearbeitung = 0/leer, fertig = 1, abgeholt = 2)
@@ -81,6 +83,8 @@ export type AuftragListe = z.infer<typeof AuftragListeSchema>;
 
 export const SkiserviceEintragSchema = z.object({
     service: z.string(),
+    // ID der gewählten Leistung (feste Zuordnung, z.B. für die Artikelnummer der Fremdkasse)
+    dienstleistung_id: z.number().int().optional(),
     preis: z.number(),
     bindung_check: z.boolean(),
     bindung_preis: z.number()

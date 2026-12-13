@@ -1,5 +1,6 @@
 "use client";
 
+import FremdkasseSenden from "@/components/fremdkasse/FremdkasseSenden";
 import { ListenNummer, ListenTabelle, ListenZeile } from "@/components/liste/ListenTabelle";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn, euro } from "@/lib/utils";
@@ -24,6 +25,7 @@ export default function SaisonverleihTabelle({ verleihe }: { verleihe: Saisonver
                     <TableHead>Status</TableHead>
                     <TableHead className="hidden md:table-cell">Bezahlung</TableHead>
                     <TableHead className="hidden text-right sm:table-cell">Betrag</TableHead>
+                    <TableHead className="w-0 p-0" />
                     <TableHead className="w-8" />
                 </TableRow>
             </TableHeader>
@@ -50,6 +52,9 @@ export default function SaisonverleihTabelle({ verleihe }: { verleihe: Saisonver
                                 </div>
                             </TableCell>
                             <TableCell className="hidden text-right font-semibold tabular-nums sm:table-cell">{euro.format(gesamt)}</TableCell>
+                            <TableCell className="w-0 p-0">
+                                <FremdkasseSenden art="verleih" id={verleih.ID} name={verleih.Name} bezahlt={verleih.Bezahlt === 1 || verleih.QuittungID != null} kompakt />
+                            </TableCell>
                         </ListenZeile>
                     );
                 })}

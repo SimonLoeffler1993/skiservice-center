@@ -23,6 +23,7 @@ export default function SaisonverleihPreisForm() {
             bisL: null,
             SkiArt_ID: null,
             inaktiv: false,
+            Artikelnummer: "",
         }
     });
 
@@ -92,6 +93,18 @@ export default function SaisonverleihPreisForm() {
                     />
                     {errors.bisL && <p className="text-red-500">{errors.bisL.message}</p>}
                 </div>
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="artikelnummer">Artikelnummer Fremdkasse (optional)</Label>
+                <Input
+                    type="text"
+                    id="artikelnummer"
+                    {...register("Artikelnummer")}
+                    maxLength={FELD.artikelnummer}
+                    placeholder="leer = keine Zuordnung"
+                />
+                {errors.Artikelnummer && <p className="text-red-500">{errors.Artikelnummer.message}</p>}
             </div>
 
             <Button type="submit" disabled={isPending}>

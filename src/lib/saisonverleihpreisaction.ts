@@ -1,11 +1,11 @@
 "use server"
 
-import { apiFetch } from "@/lib/apianfrage";
+import { anfrage, apiFetch } from "@/lib/apianfrage";
 import { config } from "./config";
 import { ApiAntwort } from "@/types/actiontypes";
 import { toApiAntwort } from "./helfer";
 
-import { CreateSaisonverleihPreis, SaisonverleihPreise, saisonverleihPreiseSchema } from "@/types/saisonverleihpreisetypes";
+import { AendereSaisonverleihPreis, CreateSaisonverleihPreis, SaisonverleihPreise, saisonverleihPreiseSchema } from "@/types/saisonverleihpreisetypes";
 
 
 export async function createSaisonverleihPreis(previousState: unknown, data: CreateSaisonverleihPreis): Promise<ApiAntwort<SaisonverleihPreise>> {
@@ -31,4 +31,9 @@ export async function createSaisonverleihPreis(previousState: unknown, data: Cre
         console.error("Backend nicht erreichbar:", error);
         return { success: false, error: "Backend nicht erreichbar" };
     }
+}
+
+// Nur die Artikelnummer der Fremdkasse, Bezeichnung und Preis bleiben (bestehende Verleihe verweisen darauf)
+export async function aendereSaisonverleihPreis(id: number, daten: AendereSaisonverleihPreis): Promise<ApiAntwort<SaisonverleihPreise>> {
+    return anfrage(`/saisonverleih/preise/${id}`, "PATCH", saisonverleihPreiseSchema, "Artikelnummer konnte nicht gespeichert werden.", daten);
 }

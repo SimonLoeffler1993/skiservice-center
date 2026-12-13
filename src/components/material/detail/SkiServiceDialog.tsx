@@ -37,7 +37,7 @@ export default function SkiServiceDialog({ skiID, service, abzugStandard, onGeae
     const [isPending, startTransition] = useTransition();
     // Vorschläge aus der Skiservice-Preisliste, eigener Text bleibt möglich
     const preise = useQuery({ ...skiservicesPreiseOptions, enabled: offen });
-    const vorschlaege = preise.data?.success ? preise.data.data.map((preis) => preis.Service) : [];
+    const vorschlaege = preise.data?.success ? preise.data.data.filter((preis) => !preis.Archiviert).map((preis) => preis.Service) : [];
 
     function oeffnen(wert: boolean) {
         setOffen(wert);

@@ -13,6 +13,8 @@ import { MailStatus, MailStatusSchema } from "@/types/skiscanner";
 
 export type SkiDaten = {
     service: string;
+    // Gewählte Leistung, weglassen = Zuordnung bleibt
+    dienstleistung_id?: number;
     preis: number;
     komentar?: string | null;
     bindung_check: boolean;

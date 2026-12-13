@@ -2,7 +2,7 @@
 
 import { ApiAntwort } from "@/types/actiontypes";
 import { FirmwareManifestSchema, ScannerGeraet, ScannerGeraetListeSchema, ScannerGeraetSchema } from "@/types/skiscanner";
-import { anfrage } from "./apianfrage";
+import { anfrage, LoeschenSchema } from "./apianfrage";
 import { getConfig } from "./config";
 
 export async function holeScannerGeraete(): Promise<ApiAntwort<ScannerGeraet[]>> {
@@ -14,6 +14,14 @@ export async function starteScannerUpdate(name: string): Promise<ApiAntwort<Scan
     return anfrage(
         `/scanner/skiscanner/geraete/${encodeURIComponent(name)}/update`, "POST", ScannerGeraetSchema,
         "Das Firmware-Update konnte nicht angestoßen werden.",
+    );
+}
+
+// Löscht einen getrennten Scanner aus der Liste. Meldet er sich wieder, erscheint er neu
+export async function loescheScanner(name: string): Promise<ApiAntwort<{ success: boolean }>> {
+    return anfrage(
+        `/scanner/skiscanner/geraete/${encodeURIComponent(name)}`, "DELETE", LoeschenSchema,
+        "Der Scanner konnte nicht gelöscht werden.",
     );
 }
 

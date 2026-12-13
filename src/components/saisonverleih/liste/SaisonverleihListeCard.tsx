@@ -1,5 +1,6 @@
 import { BadgeCheck, Package } from "lucide-react";
 
+import FremdkasseSenden from "@/components/fremdkasse/FremdkasseSenden";
 import { ListenKarte } from "@/components/liste/ListenTeile";
 import { euro } from "@/lib/utils";
 import { SaisonverleihRead } from "@/types/saisonverleihtypes";
@@ -11,14 +12,19 @@ import { verleihUebersicht } from "./verleihUebersicht";
 
 type SaisonverleihListeCardProps = {
     saisonverleih: SaisonverleihRead;
+    // Knopf "An Fremdkasse senden" neben der Karte
+    senden?: boolean;
 }
 
 // Verleih in der Liste: Nummer und Status, Kunde, Art und Material, Bezahlung und Betrag
-export default function SaisonverleihListeCard({ saisonverleih: verleih }: SaisonverleihListeCardProps) {
+export default function SaisonverleihListeCard({ saisonverleih: verleih, senden = false }: SaisonverleihListeCardProps) {
     const { kunde, gesamt, anzahl, geprueft, zeigeBindung, zeigeBenachrichtigt, materialText } = verleihUebersicht(verleih);
 
     return (
-        <ListenKarte href={`/saisonverleih/anzeigen/${verleih.ID}`}>
+        <ListenKarte
+            href={`/saisonverleih/anzeigen/${verleih.ID}`}
+            aktion={senden && <FremdkasseSenden art="verleih" id={verleih.ID} name={verleih.Name} bezahlt={verleih.Bezahlt === 1 || verleih.QuittungID != null} kompakt />}
+        >
             <div className="flex items-start justify-between gap-2">
                 <p className="text-lg font-bold tracking-tight">{verleih.Name}</p>
                 <SaisonverleihCardStatus status={verleih.Status} />

@@ -1,7 +1,7 @@
 "use server"
 
 import { anfrage, apiFetch, LoeschenSchema } from "@/lib/apianfrage";
-import { skiServicePreiseListeSchema, SkiServicePreiseListe, CreateSkiservicePreis, AendereSkiservicePreis, skiServicePreiseSchema, SkiServicePreise } from "@/types/skiservicepreisetypes";
+import { skiServicePreiseListeSchema, SkiServicePreiseListe, CreateSkiservicePreis, AendereSkiservicePreis, skiServicePreiseSchema, SkiServicePreise, skiServicePreisVerwendungSchema, SkiServicePreisVerwendung } from "@/types/skiservicepreisetypes";
 import { config } from "./config";
 import { ApiAntwort } from "@/types/actiontypes";
 import { toApiAntwort } from "./helfer";
@@ -43,4 +43,13 @@ export async function aendereSkiservicePreis(id: number, daten: AendereSkiservic
 
 export async function loescheSkiservicePreis(id: number): Promise<ApiAntwort<{ success: boolean }>> {
     return anfrage(`/skiservice/preise/${id}`, "DELETE", LoeschenSchema, "Service konnte nicht gelöscht werden.");
+}
+
+export async function getSkiservicePreisVerwendung(id: number): Promise<ApiAntwort<SkiServicePreisVerwendung>> {
+    return anfrage(`/skiservice/preise/${id}/verwendung`, "GET", skiServicePreisVerwendungSchema, "Verwendung des Service konnte nicht geprüft werden.");
+}
+
+export async function setzeSkiservicePreisArchiviert(id: number, archiviert: boolean): Promise<ApiAntwort<SkiServicePreise>> {
+    return anfrage(`/skiservice/preise/${id}/archiviert`, "PATCH", skiServicePreiseSchema,
+        archiviert ? "Service konnte nicht archiviert werden." : "Service konnte nicht wiederhergestellt werden.", { Archiviert: archiviert });
 }

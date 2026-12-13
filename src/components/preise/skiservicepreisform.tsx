@@ -15,6 +15,7 @@ export default function SkiservicePreisForm() {
             Service: "",
             Preis: 0,
             Bindung: false,
+            Artikelnummer: "",
         }
     });
     const [state, action, isPending] = useActionState(createSkiservicePreis, null)
@@ -63,6 +64,21 @@ export default function SkiservicePreisForm() {
                         placeholder="Enter price"
                     />
                     {errors.Preis && <p className="text-sm text-red-600">{errors.Preis.message}</p>}
+                </div>
+
+                <div className="grid gap-2">
+                    <label htmlFor="artikelnummer" className="text-sm font-medium">
+                        Artikelnummer Fremdkasse (optional)
+                    </label>
+                    <input
+                        type="text"
+                        id="artikelnummer"
+                        {...register("Artikelnummer")}
+                        maxLength={FELD.artikelnummer}
+                        className="rounded-lg border p-2 text-sm"
+                        placeholder="leer = keine Zuordnung"
+                    />
+                    {errors.Artikelnummer && <p className="text-sm text-red-600">{errors.Artikelnummer.message}</p>}
                 </div>
 
                 <button

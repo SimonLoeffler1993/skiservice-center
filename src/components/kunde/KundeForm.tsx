@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { History, Mail, MapPin, Phone, RefreshCw, Smartphone, X, type LucideIcon } from "lucide-react";
+import { Check, Copy, History, Mail, MapPin, Phone, RefreshCw, Smartphone, X, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { holeKunde } from "@/lib/kundeactions";
 import { cn } from "@/lib/utils";
+import { kopiereText } from "@/lib/zwischenablage";
 import { Kunde } from "@/types/skikundentypes";
 import KundeErfassenDialog from "./KundeErfassenDialog";
 
@@ -26,16 +27,48 @@ function initialen(kunde: Kunde) {
     return (teile[0] ?? "?").slice(0, 2).toUpperCase();
 }
 
-function KontaktZeile({ icon: Icon, href, text, titel }: { icon: LucideIcon; href: string; text: string; titel: string }) {
+type Kontakt = { icon: LucideIcon; href: string; text: string; titel: string; kopierbar?: boolean };
+
+function KopierenKnopf({ text, titel }: { text: string; titel: string }) {
+    const [ergebnis, setErgebnis] = useState<"kopiert" | "fehler" | null>(null);
+
+    // Rückmeldung nach kurzer Zeit wieder ausblenden
+    useEffect(() => {
+        if (!ergebnis) return;
+        const timer = setTimeout(() => setErgebnis(null), 2000);
+        return () => clearTimeout(timer);
+    }, [ergebnis]);
+
+    async function kopieren() {
+        setErgebnis((await kopiereText(text)) ? "kopiert" : "fehler");
+    }
+
     return (
-        <a
-            href={href}
-            title={titel}
-            className="flex min-h-10 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted"
-        >
-            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{text}</span>
-        </a>
+        <div className="flex shrink-0 items-center gap-1">
+            <Button type="button" variant="ghost" size="icon" onClick={kopieren} title={`${titel} kopieren`} aria-label={`${titel} kopieren`}>
+                {ergebnis === "kopiert" ? <Check className="h-4 w-4 text-green-700" /> : <Copy className="h-4 w-4 text-muted-foreground" />}
+            </Button>
+            <span role="status" className={cn("text-xs", ergebnis === "fehler" ? "text-destructive" : "text-green-700")}>
+                {ergebnis === "kopiert" && "Kopiert"}
+                {ergebnis === "fehler" && "Kopieren nicht möglich"}
+            </span>
+        </div>
+    );
+}
+
+function KontaktZeile({ icon: Icon, href, text, titel, kopierbar }: Kontakt) {
+    return (
+        <div className="flex items-center gap-1">
+            <a
+                href={href}
+                title={titel}
+                className={cn("flex min-h-10 min-w-0 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted", !kopierbar && "flex-1")}
+            >
+                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="truncate">{text}</span>
+            </a>
+            {kopierbar && <KopierenKnopf text={text} titel={titel} />}
+        </div>
     );
 }
 
@@ -63,8 +96,8 @@ export default function KundeForm({ kunde, onClose, onGeaendert, kundenseite, cl
     const kontakte = [
         kunde.Tel?.trim() && { icon: Phone, href: `tel:${kunde.Tel.replace(/\s/g, "")}`, text: kunde.Tel, titel: "Telefon" },
         kunde.Handy?.trim() && { icon: Smartphone, href: `tel:${kunde.Handy.replace(/\s/g, "")}`, text: kunde.Handy, titel: "Handy" },
-        kunde.Email?.trim() && { icon: Mail, href: `mailto:${kunde.Email}`, text: kunde.Email, titel: "E-Mail" },
-    ].filter(Boolean) as { icon: LucideIcon; href: string; text: string; titel: string }[];
+        kunde.Email?.trim() && { icon: Mail, href: `mailto:${kunde.Email}`, text: kunde.Email.trim(), titel: "E-Mail", kopierbar: true },
+    ].filter(Boolean) as Kontakt[];
 
     return (
         // @container: Anschrift und Kontakt nebeneinander, sobald die Karte breit genug ist

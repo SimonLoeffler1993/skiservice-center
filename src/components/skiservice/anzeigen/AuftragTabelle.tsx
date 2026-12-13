@@ -1,5 +1,6 @@
 "use client";
 
+import FremdkasseSenden from "@/components/fremdkasse/FremdkasseSenden";
 import { ListenNummer, ListenTabelle, ListenZeile } from "@/components/liste/ListenTabelle";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { euro } from "@/lib/utils";
@@ -23,6 +24,7 @@ export default function AuftragTabelle({ auftraege }: { auftraege: Auftrag[] }) 
                     <TableHead>Status</TableHead>
                     <TableHead className="hidden md:table-cell">Bezahlung</TableHead>
                     <TableHead className="hidden text-right sm:table-cell">Betrag</TableHead>
+                    <TableHead className="w-0 p-0" />
                     <TableHead className="w-8" />
                 </TableRow>
             </TableHeader>
@@ -49,6 +51,9 @@ export default function AuftragTabelle({ auftraege }: { auftraege: Auftrag[] }) 
                                 </div>
                             </TableCell>
                             <TableCell className="hidden text-right font-semibold tabular-nums sm:table-cell">{euro.format(gesamt)}</TableCell>
+                            <TableCell className="w-0 p-0">
+                                <FremdkasseSenden art="service" id={auftrag.id} name={nummer} bezahlt={auftrag.bezahlt === "ja" || auftrag.quittung_id != null} kompakt />
+                            </TableCell>
                         </ListenZeile>
                     );
                 })}
