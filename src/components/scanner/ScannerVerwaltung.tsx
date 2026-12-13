@@ -88,6 +88,8 @@ export default function ScannerVerwaltung() {
                             {geraete.map((geraet) => {
                                 const stand = updateStand(geraet, { auf: "den Scanner", von: "vom Scanner" });
                                 const grund = gesperrtWeil(geraet, stand);
+                                // Nur ausblenden, wenn die neueste Version bekannt ist
+                                const aktuell = !!neueste && geraet.firmware === neueste;
                                 return (
                                     <TableRow key={geraet.name}>
                                         <TableCell className="font-medium">{geraet.name}</TableCell>
@@ -122,18 +124,20 @@ export default function ScannerVerwaltung() {
                                                         <p>Der Scanner verschwindet aus der Liste. Wird er wieder eingeschaltet, erscheint er von selbst neu.</p>
                                                     </GeraetLoeschen>
                                                 )}
-                                                <ScannerUpdateDialog
-                                                    name={geraet.name}
-                                                    deaktiviert={grund !== undefined}
-                                                    deaktiviertGrund={grund}
-                                                    onStarten={() => starten(geraet.name)}
-                                                />
+                                                {!aktuell && (
+                                                    <ScannerUpdateDialog
+                                                        name={geraet.name}
+                                                        deaktiviert={grund !== undefined}
+                                                        deaktiviertGrund={grund}
+                                                        onStarten={() => starten(geraet.name)}
+                                                    />
+                                                )}
                                                 {stand && (
                                                     <p className={cn("max-w-xs whitespace-normal text-xs", updateStandKlasse(stand))}>
                                                         {stand.text}
                                                     </p>
                                                 )}
-                                                {geraet.verbunden && !geraet.update_faehig && (
+                                                {!aktuell && geraet.verbunden && !geraet.update_faehig && (
                                                     <p className="max-w-xs whitespace-normal text-xs text-muted-foreground">
                                                         Ältere Firmware: einmalig über den Webflasher oder die Konfigurationsseite des Scanners aktualisieren.
                                                     </p>

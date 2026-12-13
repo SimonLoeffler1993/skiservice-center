@@ -242,6 +242,8 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                             {geraete.map((geraet) => {
                                 const stand = updateStand(geraet, { auf: "den Leser", von: "vom Leser" }, "Lädt und installiert (erst Tipper, dann Leser)…");
                                 const grund = updateGesperrtWeil(geraet, stand);
+                                // Leser und Tipper werden zusammen aktualisiert: erst wenn beide aktuell sind, gibt es nichts zu tun
+                                const aktuell = !!neueste && geraet.firmware === neueste && geraet.tipper_firmware === neueste;
                                 const id = geraet.registrierung_id;
                                 return (
                                     <TableRow key={geraet.kennung}>
@@ -296,17 +298,19 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                                                         <p>Wird er wieder eingeschaltet, erscheint er neu und muss registriert werden.</p>
                                                     </GeraetLoeschen>
                                                 )}
-                                                <ScannerUpdateDialog
-                                                    name={geraet.name}
-                                                    deaktiviert={grund !== undefined}
-                                                    deaktiviertGrund={grund}
-                                                    beschreibung={UPDATE_TEXT}
-                                                    onStarten={() => ausfuehren(startePosConnectorUpdate(geraet.kennung))}
-                                                />
+                                                {!aktuell && (
+                                                    <ScannerUpdateDialog
+                                                        name={geraet.name}
+                                                        deaktiviert={grund !== undefined}
+                                                        deaktiviertGrund={grund}
+                                                        beschreibung={UPDATE_TEXT}
+                                                        onStarten={() => ausfuehren(startePosConnectorUpdate(geraet.kennung))}
+                                                    />
+                                                )}
                                                 {stand && (
                                                     <p className={cn("max-w-xs whitespace-normal text-xs", updateStandKlasse(stand))}>{stand.text}</p>
                                                 )}
-                                                {geraet.verbunden && !geraet.update_faehig && (
+                                                {!aktuell && geraet.verbunden && !geraet.update_faehig && (
                                                     <p className="max-w-xs whitespace-normal text-xs text-muted-foreground">
                                                         Ältere Firmware: einmalig über die Web-Oberfläche des Lesers aktualisieren.
                                                     </p>
