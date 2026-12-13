@@ -44,8 +44,9 @@ function Verbindung({ geraet }: { geraet: PosConnectorGeraet }) {
     if (!geraet.verbunden) {
         return <StatusBadge farbe="grau" text={geraet.zuletzt ? `getrennt, zuletzt ${vorWann(geraet.zuletzt)}` : "länger nicht gemeldet"} />;
     }
-    if (!geraet.usb_scanner) return <StatusBadge farbe="orange" text="Handscanner fehlt" />;
     if (!geraet.tipper) return <StatusBadge farbe="orange" text="Tipper nicht bereit" />;
+    // Nur ein Hinweis: Registrieren und Aktualisieren geht auch ohne Handscanner
+    if (!geraet.usb_scanner) return <StatusBadge farbe="orange" text="verbunden, kein Handscanner" />;
     return <StatusBadge farbe="gruen" text="verbunden" />;
 }
 
@@ -142,7 +143,7 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
     const registrierbar = geraet.registriert === "nein" || geraet.registriert === "abgelaufen";
     const grund = !geraet.verbunden
         ? "Der POS-Connector muss verbunden sein, damit er das Token bekommt."
-        : !geraet.chip_id ? "Diese Firmware kann sich noch nicht registrieren, bitte zuerst aktualisieren." : undefined;
+        : !geraet.chip_id ? "Ältere Firmware: bitte zuerst den Leser aktualisieren (Web-Oberfläche oder Webflasher), danach registrieren." : undefined;
 
     return (
         <div className="flex flex-col items-start gap-1">
@@ -171,11 +172,12 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
                 )}
             </div>
             {registrierbar && (
-                <Button type="button" size="sm" onClick={() => setRegistrierenOffen(true)} disabled={grund !== undefined} title={grund}>
+                <Button type="button" size="sm" onClick={() => setRegistrierenOffen(true)} disabled={grund !== undefined}>
                     <Link2 className="h-4 w-4" />
                     {geraet.registriert === "abgelaufen" ? "Erneut registrieren" : "Registrieren"}
                 </Button>
             )}
+            {registrierbar && grund && <p className="max-w-xs whitespace-normal text-xs text-muted-foreground">{grund}</p>}
             {fehler && <p className="max-w-xs whitespace-normal text-xs text-destructive">{fehler}</p>}
 
             <BestaetigenDialog
@@ -194,6 +196,7 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
                     Bitte die Chip-ID mit der Web-Oberfläche des Lesers vergleichen. Er bekommt sein Token mit seiner nächsten
                     Meldung (spätestens nach 30 Sekunden), nur von derselben Adresse und höchstens 10 Minuten lang.
                 </p>
+                {geraet.usb_scanner === false && <p>Der Handscanner kann auch später angeschlossen werden.</p>}
             </BestaetigenDialog>
             <BestaetigenDialog
                 offen={entfernenOffen}
