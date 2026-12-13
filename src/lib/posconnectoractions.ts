@@ -1,7 +1,7 @@
 "use server";
 
 import { ApiAntwort } from "@/types/actiontypes";
-import { PosConnectorGeraet, PosConnectorGeraetListeSchema, PosConnectorGeraetSchema } from "@/types/posconnector";
+import { PosConnectorGeraet, PosConnectorGeraetListeSchema, PosConnectorGeraetSchema, PosRueckmeldung } from "@/types/posconnector";
 import { FirmwareManifestSchema } from "@/types/skiscanner";
 import { anfrage, LoeschenSchema } from "./apianfrage";
 import { getConfig } from "./config";
@@ -31,6 +31,14 @@ export async function aenderePosConnectorRegistrierung(id: number, aktiv: boolea
         `/posconnector/registrierung/${id}`, "PATCH", PosConnectorGeraetSchema,
         aktiv ? "Der POS-Connector konnte nicht entsperrt werden." : "Der POS-Connector konnte nicht gesperrt werden.",
         { aktiv },
+    );
+}
+
+// Was nach dem Eingeben in der Fremdkasse mit dem Vorgang passiert, gilt ab dem nächsten Scan
+export async function setzePosConnectorRueckmeldung(id: number, rueckmeldung: PosRueckmeldung): Promise<ApiAntwort<PosConnectorGeraet>> {
+    return anfrage(
+        `/posconnector/registrierung/${id}`, "PATCH", PosConnectorGeraetSchema,
+        "Die Einstellung konnte nicht gespeichert werden.", { rueckmeldung },
     );
 }
 

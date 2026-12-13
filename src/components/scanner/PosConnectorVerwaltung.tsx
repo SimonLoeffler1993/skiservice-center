@@ -17,6 +17,7 @@ import {
     entfernePosConnectorRegistrierung,
     loeschePosConnector,
     registrierePosConnector,
+    setzePosConnectorRueckmeldung,
     startePosConnectorUpdate,
 } from "@/lib/posconnectoractions";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ import { ApiAntwort } from "@/types/actiontypes";
 import { PosConnectorGeraet } from "@/types/posconnector";
 import BestaetigenDialog from "./BestaetigenDialog";
 import GeraetLoeschen from "./GeraetLoeschen";
+import PosConnectorVermerk from "./PosConnectorVermerk";
 import ScannerUpdateDialog from "./ScannerUpdateDialog";
 import { UpdateStand, updateStand, updateStandKlasse } from "./updateStand";
 
@@ -229,6 +231,7 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                                 <TableHead>Name</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Registrierung</TableHead>
+                                <TableHead>Nach dem Scannen</TableHead>
                                 <TableHead className="hidden md:table-cell">IP-Adresse</TableHead>
                                 <TableHead className="hidden sm:table-cell">Schlüssel</TableHead>
                                 <TableHead>Firmware</TableHead>
@@ -253,6 +256,12 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                                                 onRegistrieren={() => ausfuehren(registrierePosConnector(geraet.kennung))}
                                                 onAktiv={(aktiv) => id == null ? Promise.resolve(null) : ausfuehren(aenderePosConnectorRegistrierung(id, aktiv))}
                                                 onEntfernen={() => id == null ? Promise.resolve(null) : ausfuehren(entfernePosConnectorRegistrierung(id))}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <PosConnectorVermerk
+                                                geraet={geraet}
+                                                onSetzen={(wert) => id == null ? Promise.resolve(null) : ausfuehren(setzePosConnectorRueckmeldung(id, wert))}
                                             />
                                         </TableCell>
                                         <TableCell className="hidden md:table-cell">
