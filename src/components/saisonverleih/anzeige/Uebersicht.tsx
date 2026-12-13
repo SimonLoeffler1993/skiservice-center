@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { Info, Mail, Receipt, History } from "lucide-react";
 
 import DetailKopf, { DetailAktionsleiste, DetailKarte } from "@/components/detail/DetailKopf";
+import FremdkasseSenden from "@/components/fremdkasse/FremdkasseSenden";
 import KundeForm from "@/components/kunde/KundeForm";
 import MailProtokollListe from "@/components/mail/MailProtokollListe";
 import VerlaufListe from "@/components/verlauf/VerlaufListe";
@@ -70,6 +71,7 @@ export default function SaisonVerleiAnzeigeUebersicht({ saisonverleihID, hervorh
                 hauptaktion={
                     <div className="flex flex-wrap items-start gap-2 sm:justify-end">
                         <AlleBindungenPruefenButton verleih={verleih} />
+                        <FremdkasseSenden art="verleih" id={verleih.ID} name={verleih.Name} bezahlt={istVerleihBezahlt(verleih)} />
                         <VerleihStatusAktion verleihId={verleih.ID} status={verleih.Status} />
                         <VerleihBenachrichtigungAktion verleih={verleih} />
                     </div>

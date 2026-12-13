@@ -63,7 +63,7 @@ export default function SaisonverleihListe({ saisonID, art, sortierung, suche, l
             ) : (
                 <div className={LISTEN_RASTER}>
                     {items.map((saisonverleih) => (
-                        <SaisonverleihListeCard key={saisonverleih.ID} saisonverleih={saisonverleih} />
+                        <SaisonverleihListeCard key={saisonverleih.ID} saisonverleih={saisonverleih} senden />
                     ))}
                 </div>
             )}

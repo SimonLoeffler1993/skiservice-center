@@ -9,7 +9,9 @@ import { StatusBadge, vorWann } from "@/components/skiservice/fertigstellen/Hard
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useBackendUrl } from "@/context/backend-context";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { neuestePosConnectorFirmwareOptions, posConnectorGeraeteOptions } from "@/hooks/usePosConnectorOptions";
 import {
@@ -17,6 +19,7 @@ import {
     entfernePosConnectorRegistrierung,
     loeschePosConnector,
     registrierePosConnector,
+    setzePosConnectorOhneHandscanner,
     setzePosConnectorRueckmeldung,
     startePosConnectorUpdate,
 } from "@/lib/posconnectoractions";
@@ -42,6 +45,7 @@ function Verbindung({ geraet }: { geraet: PosConnectorGeraet }) {
     }
     if (!geraet.tipper) return <StatusBadge farbe="orange" text="Tipper nicht bereit" />;
     // Nur ein Hinweis: Registrieren und Aktualisieren geht auch ohne Handscanner
+    if (!geraet.usb_scanner && geraet.ohne_handscanner) return <StatusBadge farbe="gruen" text="verbunden, ohne Handscanner" />;
     if (!geraet.usb_scanner) return <StatusBadge farbe="orange" text="verbunden, kein Handscanner" />;
     return <StatusBadge farbe="gruen" text="verbunden" />;
 }
@@ -79,10 +83,11 @@ function Angaben({ geraet }: { geraet: PosConnectorGeraet }) {
     );
 }
 
-function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
+function Registrierung({ geraet, onRegistrieren, onAktiv, onOhneHandscanner, onEntfernen }: {
     geraet: PosConnectorGeraet;
     onRegistrieren: Aktion;
     onAktiv: (aktiv: boolean) => Promise<string | null>;
+    onOhneHandscanner: (ohne: boolean) => Promise<string | null>;
     onEntfernen: Aktion;
 }) {
     const [registrierenOffen, setRegistrierenOffen] = useState(false);
@@ -115,6 +120,14 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start">
+                            {/* Ebenso im Leser einstellbar: der fehlende Scanner gilt dann nicht als Fehler */}
+                            <DropdownMenuCheckboxItem
+                                checked={geraet.ohne_handscanner ?? false}
+                                onCheckedChange={(ohne) => startTransition(async () => setFehler(await onOhneHandscanner(ohne)))}
+                            >
+                                Ohne Handscanner betreiben
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuSeparator />
                             {geraet.registriert === "gesperrt"
                                 ? <DropdownMenuItem onSelect={() => aktivSetzen(true)}><ShieldCheck className="h-4 w-4" />Entsperren</DropdownMenuItem>
                                 : <DropdownMenuItem onSelect={() => aktivSetzen(false)}><Ban className="h-4 w-4" />Sperren</DropdownMenuItem>}
@@ -257,6 +270,7 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                                                 geraet={geraet}
                                                 onRegistrieren={() => ausfuehren(registrierePosConnector(geraet.kennung))}
                                                 onAktiv={(aktiv) => id == null ? Promise.resolve(null) : ausfuehren(aenderePosConnectorRegistrierung(id, aktiv))}
+                                                onOhneHandscanner={(ohne) => id == null ? Promise.resolve(null) : ausfuehren(setzePosConnectorOhneHandscanner(id, ohne))}
                                                 onEntfernen={() => id == null ? Promise.resolve(null) : ausfuehren(entfernePosConnectorRegistrierung(id))}
                                             />
                                         </TableCell>

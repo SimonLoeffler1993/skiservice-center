@@ -29,6 +29,10 @@ export const PosConnectorGeraetSchema = z.object({
     update_angefordert: z.string().nullish(),
     // Im Center und in der Web-Oberfläche des Lesers änderbar, null = noch nicht mit dem Leser abgeglichen
     rueckmeldung: PosRueckmeldungSchema.nullish(),
+    // Betrieb ohne Handscanner, ebenso an beiden Stellen änderbar
+    ohne_handscanner: z.boolean().nullish(),
+    // Nimmt Vorgänge aus dem Center an (ab neuerer Firmware)
+    senden_faehig: z.boolean().default(false),
     registriert: RegistrierungStatusSchema,
     registrierung_id: z.number().int().nullish(),
     registriert_am: z.string().nullish(),
@@ -37,6 +41,32 @@ export const PosConnectorGeraetSchema = z.object({
 
 export const PosConnectorGeraetListeSchema = z.array(PosConnectorGeraetSchema);
 
+export const PosVorgangArtSchema = z.enum(["service", "verleih"]);
+
+// Was beim Senden in die Fremdkasse eingegeben würde
+export const PosVorschauSchema = z.object({
+    positionen: z.array(z.object({
+        artikelnummer: z.string(),
+        bezeichnung: z.string(),
+        menge: z.number().int(),
+    })),
+    // Positionen ohne Artikelnummer, werden übersprungen
+    fehlend: z.array(z.string()),
+    bezahlt: z.boolean(),
+    fehler: z.string().nullish(),
+});
+
+// wartet = Leser hat noch nicht abgeholt, gesendet = wird eingegeben, abgelaufen = nichts eingegeben,
+// unbekannt = keine Rückmeldung, an der Kasse prüfen
+export const PosSendeStandSchema = z.object({
+    id: z.string(),
+    stand: z.enum(["wartet", "gesendet", "eingegeben", "fehlgeschlagen", "abgelaufen", "unbekannt"]),
+    meldung: z.string().nullish(),
+});
+
+export type PosVorgangArt = z.infer<typeof PosVorgangArtSchema>;
+export type PosVorschau = z.infer<typeof PosVorschauSchema>;
+export type PosSendeStand = z.infer<typeof PosSendeStandSchema>;
 export type PosConnectorGeraet = z.infer<typeof PosConnectorGeraetSchema>;
 export type PosRueckmeldung = z.infer<typeof PosRueckmeldungSchema>;
 export type RegistrierungStatus = z.infer<typeof RegistrierungStatusSchema>;

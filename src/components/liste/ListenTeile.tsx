@@ -8,19 +8,30 @@ import { cn } from "@/lib/utils";
 // Raster der Listen: Handy 1, Tablet 2, ab xl 3 Spalten
 export const LISTEN_RASTER = "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3";
 
-// Ganze Karte antippbar, Chevron rechts als Hinweis
-export function ListenKarte({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
-    return (
+const KARTE = "rounded-xl border bg-card transition-colors hover:border-foreground/20 hover:bg-muted/40";
+
+// Ganze Karte antippbar, Chevron rechts als Hinweis.
+// aktion = Knopf rechts neben dem Link, nicht darin: Knöpfe in einem Link sind ungültig und würden die Seite wechseln
+export function ListenKarte({ href, children, className, aktion }: { href: string; children: React.ReactNode; className?: string; aktion?: React.ReactNode }) {
+    const karte = (
         <Link
             href={href}
             className={cn(
-                "group flex items-stretch gap-2 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-muted/40 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                className,
+                "group flex items-stretch gap-2 rounded-xl p-4 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                aktion ? "min-w-0 flex-1" : KARTE,
+                !aktion && className,
             )}
         >
             <div className="min-w-0 flex-1 space-y-2">{children}</div>
             <ChevronRight className="h-5 w-5 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5" />
         </Link>
+    );
+    if (!aktion) return karte;
+    return (
+        <div className={cn("flex items-center", KARTE, className)}>
+            {karte}
+            {aktion}
+        </div>
     );
 }
 

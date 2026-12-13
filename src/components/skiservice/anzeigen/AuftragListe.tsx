@@ -56,7 +56,7 @@ export default function AuftragListe({ saisonID, sortierung, suche, listenFilter
             ) : (
                 <div className={LISTEN_RASTER}>
                     {items.map((skiAuftrag) => (
-                        <AuftragKurzCard key={skiAuftrag.id} skiserviceAuftrag={skiAuftrag} />
+                        <AuftragKurzCard key={skiAuftrag.id} skiserviceAuftrag={skiAuftrag} senden />
                     ))}
                 </div>
             )}

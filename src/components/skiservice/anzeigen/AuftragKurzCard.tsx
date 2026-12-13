@@ -1,5 +1,6 @@
 import { CalendarClock, Mountain } from "lucide-react";
 
+import FremdkasseSenden from "@/components/fremdkasse/FremdkasseSenden";
 import { ListenKarte } from "@/components/liste/ListenTeile";
 import { euro } from "@/lib/utils";
 import { Auftrag } from "@/types/skiservicetypes";
@@ -11,14 +12,19 @@ import { auftragUebersicht } from "./auftragUebersicht";
 
 type AuftragKurzCardProps = {
     skiserviceAuftrag: Auftrag;
+    // Knopf "An Fremdkasse senden" neben der Karte
+    senden?: boolean;
 }
 
 // Auftrag in der Liste: Nummer und Status, Kunde, Ski und Fertig-Datum, Bezahlung und Betrag
-export default function AuftragKurzCard({ skiserviceAuftrag: auftrag }: AuftragKurzCardProps) {
+export default function AuftragKurzCard({ skiserviceAuftrag: auftrag, senden = false }: AuftragKurzCardProps) {
     const { nummer, kunde, offen, gesamt } = auftragUebersicht(auftrag);
 
     return (
-        <ListenKarte href={`/skiservice/anzeigen/${auftrag.id}`}>
+        <ListenKarte
+            href={`/skiservice/anzeigen/${auftrag.id}`}
+            aktion={senden && <FremdkasseSenden art="service" id={auftrag.id} name={nummer} bezahlt={auftrag.bezahlt === "ja" || auftrag.quittung_id != null} kompakt />}
+        >
             <div className="flex items-start justify-between gap-2">
                 <p className="text-lg font-bold tracking-tight">{nummer}</p>
                 <AuftragStatus status={auftrag.wie} />

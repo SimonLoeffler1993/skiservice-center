@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PosConnectorGeraet, PosRueckmeldung } from "@/types/posconnector";
 import BestaetigenDialog from "./BestaetigenDialog";
 
-const TEXTE: Record<PosRueckmeldung, string> = {
+export const RUECKMELDUNG_TEXTE: Record<PosRueckmeldung, string> = {
     keine: "Nichts vermerken",
     verlauf: "Nur im Verlauf vermerken",
     abgeholt: "Als abgeholt markieren",
@@ -63,7 +63,7 @@ export default function PosConnectorVermerk({ geraet, onSetzen }: {
                     <SelectValue placeholder="wie im Leser eingestellt" />
                 </SelectTrigger>
                 <SelectContent>
-                    {Object.entries(TEXTE).map(([wert, text]) => <SelectItem key={wert} value={wert}>{text}</SelectItem>)}
+                    {Object.entries(RUECKMELDUNG_TEXTE).map(([wert, text]) => <SelectItem key={wert} value={wert}>{text}</SelectItem>)}
                 </SelectContent>
             </Select>
             {/* Feste Höhe, damit die Tabelle beim Ein- und Ausblenden nicht springt */}

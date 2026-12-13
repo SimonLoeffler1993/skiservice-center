@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { Mail, Receipt, History } from "lucide-react";
 
 import DetailKopf, { DetailAktionsleiste, DetailKarte } from "@/components/detail/DetailKopf";
+import FremdkasseSenden from "@/components/fremdkasse/FremdkasseSenden";
 import KundeForm from "@/components/kunde/KundeForm";
 import MailProtokollListe from "@/components/mail/MailProtokollListe";
 import VerlaufListe from "@/components/verlauf/VerlaufListe";
@@ -76,6 +77,7 @@ export default function SkiserviceAnzeigenAuftragDetails({ skiserviceAuftragID, 
                     <div className="flex flex-wrap items-start gap-2 sm:justify-end">
                         {jetztBenachrichtigen && <BenachrichtigtButton auftrag={auftrag} variant="default" />}
                         <AlleFertigButton auftrag={auftrag} />
+                        <FremdkasseSenden art="service" id={auftrag.id} name={auftrag.name ?? `Auftrag #${auftrag.id}`} bezahlt={bezahlt} />
                         <AuftragAbgeholtButton auftrag={auftrag} />
                     </div>
                 }
