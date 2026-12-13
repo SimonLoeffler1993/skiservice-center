@@ -3,20 +3,11 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, ExternalLink, Link2, MoreHorizontal, ShieldCheck, Trash2 } from "lucide-react";
+import { Ban, ChevronDown, ExternalLink, Link2, ShieldCheck, Unlink } from "lucide-react";
 
 import { StatusBadge, vorWann } from "@/components/skiservice/fertigstellen/HardwareScannerStatus";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import { useBackendUrl } from "@/context/backend-context";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -24,12 +15,15 @@ import { neuestePosConnectorFirmwareOptions, posConnectorGeraeteOptions } from "
 import {
     aenderePosConnectorRegistrierung,
     entfernePosConnectorRegistrierung,
+    loeschePosConnector,
     registrierePosConnector,
     startePosConnectorUpdate,
 } from "@/lib/posconnectoractions";
 import { cn } from "@/lib/utils";
 import { ApiAntwort } from "@/types/actiontypes";
 import { PosConnectorGeraet } from "@/types/posconnector";
+import BestaetigenDialog from "./BestaetigenDialog";
+import GeraetLoeschen from "./GeraetLoeschen";
 import ScannerUpdateDialog from "./ScannerUpdateDialog";
 import { UpdateStand, updateStand, updateStandKlasse } from "./updateStand";
 
@@ -70,48 +64,6 @@ function updateGesperrtWeil(geraet: PosConnectorGeraet, stand: UpdateStand | nul
     if (!geraet.tipper) return "Der Tipper ist nicht bereit: Leser und Tipper werden zusammen aktualisiert.";
     if (stand?.laeuft) return "Das Update läuft bereits.";
     return undefined;
-}
-
-// Bestätigung mit Fehleranzeige, für Registrieren und Entfernen
-function BestaetigenDialog({ offen, setOffen, titel, children, knopf, knopfVariante = "default", onBestaetigen }: {
-    offen: boolean;
-    setOffen: (offen: boolean) => void;
-    titel: string;
-    children: React.ReactNode;
-    knopf: string;
-    knopfVariante?: "default" | "destructive";
-    onBestaetigen: Aktion;
-}) {
-    const [fehler, setFehler] = useState<string | null>(null);
-    const [isPending, startTransition] = useTransition();
-
-    function bestaetigen() {
-        startTransition(async () => {
-            const ergebnis = await onBestaetigen();
-            setFehler(ergebnis);
-            if (!ergebnis) setOffen(false);
-        });
-    }
-
-    return (
-        <Dialog open={offen} onOpenChange={(wert) => { setOffen(wert); setFehler(null); }}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>{titel}</DialogTitle>
-                    <DialogDescription asChild><div className="space-y-2">{children}</div></DialogDescription>
-                </DialogHeader>
-                {fehler && <p className="text-sm text-destructive">{fehler}</p>}
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="outline" disabled={isPending}>Abbrechen</Button>
-                    </DialogClose>
-                    <Button type="button" variant={knopfVariante} onClick={bestaetigen} disabled={isPending}>
-                        {isPending ? "Bitte warten..." : knopf}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
 }
 
 function Angaben({ geraet }: { geraet: PosConnectorGeraet }) {
@@ -156,8 +108,8 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
                 {geraet.registrierung_id != null && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" disabled={isPending} aria-label="Registrierung verwalten">
-                                <MoreHorizontal className="h-4 w-4" />
+                            <Button type="button" variant="ghost" size="sm" className="h-7 px-2" disabled={isPending} aria-label="Registrierung verwalten">
+                                Verwalten<ChevronDown className="h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start">
@@ -165,7 +117,7 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
                                 ? <DropdownMenuItem onSelect={() => aktivSetzen(true)}><ShieldCheck className="h-4 w-4" />Entsperren</DropdownMenuItem>
                                 : <DropdownMenuItem onSelect={() => aktivSetzen(false)}><Ban className="h-4 w-4" />Sperren</DropdownMenuItem>}
                             <DropdownMenuItem variant="destructive" onSelect={() => setEntfernenOffen(true)}>
-                                <Trash2 className="h-4 w-4" />Registrierung entfernen
+                                <Unlink className="h-4 w-4" />Registrierung aufheben
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -201,13 +153,13 @@ function Registrierung({ geraet, onRegistrieren, onAktiv, onEntfernen }: {
             <BestaetigenDialog
                 offen={entfernenOffen}
                 setOffen={setEntfernenOffen}
-                titel={`Registrierung von ${geraet.name} entfernen`}
-                knopf="Entfernen"
+                titel={`Registrierung von ${geraet.name} aufheben`}
+                knopf="Aufheben"
                 knopfVariante="destructive"
                 onBestaetigen={onEntfernen}
             >
                 <p>
-                    Der POS-Connector bekommt danach keine Daten mehr und verwirft sein Token bei der nächsten Meldung.
+                    Der POS-Connector bekommt ab sofort keine Daten mehr, auch wenn er gerade nicht verbunden ist. Sein Token ist ungültig.
                     Zum erneuten Verwenden muss er wieder registriert werden. Nur vorübergehend? Dann lieber sperren.
                 </p>
             </BestaetigenDialog>
@@ -280,7 +232,7 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                                 <TableHead className="hidden md:table-cell">IP-Adresse</TableHead>
                                 <TableHead className="hidden sm:table-cell">Schlüssel</TableHead>
                                 <TableHead>Firmware</TableHead>
-                                <TableHead className="text-right">Update</TableHead>
+                                <TableHead className="text-right">Aktionen</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -325,6 +277,16 @@ export default function PosConnectorVerwaltung({ webflasherUrl }: { webflasherUr
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex flex-col items-end gap-1">
+                                                {!geraet.verbunden && (
+                                                    <GeraetLoeschen name={geraet.name} onLoeschen={() => ausfuehren(loeschePosConnector(geraet.kennung))}>
+                                                        <p>
+                                                            Der POS-Connector verschwindet aus der Liste.
+                                                            {id != null && " Auch seine Registrierung wird gelöscht, sein Token ist sofort ungültig."}
+                                                        </p>
+                                                        <Angaben geraet={geraet} />
+                                                        <p>Wird er wieder eingeschaltet, erscheint er neu und muss registriert werden.</p>
+                                                    </GeraetLoeschen>
+                                                )}
                                                 <ScannerUpdateDialog
                                                     name={geraet.name}
                                                     deaktiviert={grund !== undefined}

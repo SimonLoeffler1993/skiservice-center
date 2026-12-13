@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { neuesteFirmwareOptions, scannerGeraeteOptions } from "@/hooks/useScannerGeraeteOptions";
-import { starteScannerUpdate } from "@/lib/skiscanneractions";
+import { loescheScanner, starteScannerUpdate } from "@/lib/skiscanneractions";
 import { cn } from "@/lib/utils";
 import { ScannerGeraet } from "@/types/skiscanner";
+import GeraetLoeschen from "./GeraetLoeschen";
 import ScannerUpdateDialog from "./ScannerUpdateDialog";
 import { UpdateStand, updateStand, updateStandKlasse } from "./updateStand";
 
@@ -45,6 +46,13 @@ export default function ScannerVerwaltung() {
         return null;
     }
 
+    async function loeschen(name: string): Promise<string | null> {
+        const antwort = await loescheScanner(name);
+        if (!antwort.success) return antwort.error;
+        await queryClient.invalidateQueries({ queryKey: scannerGeraeteOptions.queryKey });
+        return null;
+    }
+
     return (
         <Card>
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -73,7 +81,7 @@ export default function ScannerVerwaltung() {
                                 <TableHead className="hidden md:table-cell">IP-Adresse</TableHead>
                                 <TableHead className="hidden sm:table-cell">Schlüssel</TableHead>
                                 <TableHead>Firmware</TableHead>
-                                <TableHead className="text-right">Update</TableHead>
+                                <TableHead className="text-right">Aktionen</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -109,6 +117,11 @@ export default function ScannerVerwaltung() {
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex flex-col items-end gap-1">
+                                                {!geraet.verbunden && (
+                                                    <GeraetLoeschen name={geraet.name} onLoeschen={() => loeschen(geraet.name)}>
+                                                        <p>Der Scanner verschwindet aus der Liste. Wird er wieder eingeschaltet, erscheint er von selbst neu.</p>
+                                                    </GeraetLoeschen>
+                                                )}
                                                 <ScannerUpdateDialog
                                                     name={geraet.name}
                                                     deaktiviert={grund !== undefined}

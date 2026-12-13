@@ -38,6 +38,14 @@ export async function entfernePosConnectorRegistrierung(id: number): Promise<Api
     return anfrage(`/posconnector/registrierung/${id}`, "DELETE", LoeschenSchema, "Die Registrierung konnte nicht entfernt werden.");
 }
 
+// Löscht einen getrennten Connector aus der Liste, auch nie registrierte, samt Registrierung
+export async function loeschePosConnector(kennung: string): Promise<ApiAntwort<{ success: boolean }>> {
+    return anfrage(
+        `/posconnector/geraete/${encodeURIComponent(kennung)}`, "DELETE", LoeschenSchema,
+        "Der POS-Connector konnte nicht gelöscht werden.",
+    );
+}
+
 // Version der neuesten POS-Connector-Firmware (dieselbe Quelle, von der sich die Leser aktualisieren)
 export async function holeNeuestePosConnectorFirmware(): Promise<ApiAntwort<string>> {
     const fehler = "Die neueste POS-Connector-Firmware konnte nicht abgerufen werden.";
