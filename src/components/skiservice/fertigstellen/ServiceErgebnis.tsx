@@ -89,7 +89,7 @@ export default function ServiceErgebnis({ auftragId, skiId, aktion, aktionen }: 
                     </p>
                     <div className="flex flex-wrap gap-2">
                         <AuftragStatus status={auftrag.wie} />
-                        <AuftragBezahlt bezahlt={auftrag.bezahlt} />
+                        <AuftragBezahlt bezahlt={auftrag.bezahlt} fremdkasse={auftrag.bezahlt_fremdkasse} />
                     </div>
                 </div>
                 <Button asChild variant="outline" className="h-10">

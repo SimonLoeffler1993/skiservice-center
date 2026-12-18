@@ -45,7 +45,7 @@ export default function SaisonverleihListeCard({ saisonverleih: verleih, senden 
             </div>
             <div className="flex items-center justify-between gap-2 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
-                    <SaisonverleihCardBezahlt bezahlt={verleih.Bezahlt} />
+                    <SaisonverleihCardBezahlt bezahlt={verleih.Bezahlt} fremdkasse={verleih.Bezahlt_Fremdkasse} />
                     {zeigeBenachrichtigt && <VerleihBenachrichtigtBadge benachrichtigt={verleih.Benachrichtigt} am={verleih.Benachrichtigt_Am} />}
                 </div>
                 <span className="shrink-0 font-semibold tabular-nums">{euro.format(gesamt)}</span>

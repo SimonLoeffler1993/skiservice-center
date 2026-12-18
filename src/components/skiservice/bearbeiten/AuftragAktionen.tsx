@@ -110,8 +110,8 @@ export default function AuftragAktionen({ auftrag, children }: AuftragAktionenPr
                 bezahlt={auftrag.bezahlt === "ja"}
                 hatQuittung={auftrag.quittung_id != null}
                 bezeichnung="Auftrag"
-                onSetzen={async (wert, mitQuittung, quittungEntfernen) => {
-                    const antwort = await setzeAuftragBezahlt(auftrag.id, wert, mitQuittung, quittungEntfernen);
+                onSetzen={async (wert, mitQuittung, quittungEntfernen, fremdkasse) => {
+                    const antwort = await setzeAuftragBezahlt(auftrag.id, wert, mitQuittung, quittungEntfernen, fremdkasse);
                     if (!antwort.success) return antwort.error;
                     aktualisieren(antwort.data);
                     queryClient.invalidateQueries({ queryKey: ["skiserviceList"] });

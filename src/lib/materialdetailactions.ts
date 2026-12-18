@@ -2,8 +2,9 @@
 
 import { anfrage, LoeschenSchema } from "./apianfrage";
 import { ApiAntwort } from "@/types/actiontypes";
+import { z } from "zod";
 import {
-    SchuhDetails, SchuhDetailsSchema, SkiDetails, SkiDetailsSchema, SkiService, SkiServiceEingabe, SkiServiceSchema,
+    MaterialTreffer, MaterialTrefferSchema, SchuhDetails, SchuhDetailsSchema, SkiDetails, SkiDetailsSchema, SkiService, SkiServiceEingabe, SkiServiceSchema,
 } from "@/types/materialdetailtypes";
 
 // Ski mit jeder Verleihzeile, seinen Services und dem Erwirtschafteten
@@ -25,4 +26,9 @@ export async function aendereSkiService(serviceID: number, daten: SkiServiceEing
 
 export async function loescheSkiService(serviceID: number): Promise<ApiAntwort<{ success: boolean }>> {
     return anfrage(`/material/ski/service/${serviceID}`, "DELETE", LoeschenSchema, "Service konnte nicht gelöscht werden.");
+}
+
+// Ski und Schuh mit genau dieser Nummer, z.B. vom USB-Scanner
+export async function materialNachNummer(code: string): Promise<ApiAntwort<MaterialTreffer[]>> {
+    return anfrage(`/material/nummer?code=${encodeURIComponent(code)}`, "GET", z.array(MaterialTrefferSchema), "Material konnte nicht gesucht werden.");
 }

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 
 import KundenListe from "@/components/kunde/liste/KundenListe";
@@ -32,6 +33,7 @@ export default async function KundenSeite({ searchParams }: KundenSeiteProps) {
 
     return (
         <div className="space-y-4">
+            <UsbScannerEmpfang />
             <div>
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Kunden</h1>
                 <p className="text-muted-foreground">Kunde auswählen, um ihn zu bearbeiten und seine Aufträge, Verleihe und Quittungen zu sehen.</p>

@@ -68,3 +68,13 @@ export const SchuhDetailsSchema = z.object({
     AnteilSkiProzent: z.number(),
 });
 export type SchuhDetails = z.infer<typeof SchuhDetailsSchema>;
+
+// Ski bzw. Schuh zu einer Nummer (USB-Scanner im Center), GET /material/nummer
+export const MaterialTrefferSchema = z.object({
+    art: z.enum(["ski", "schuh"]),
+    id: z.number(),
+    nummer: z.string(),
+    bezeichnung: z.string(),
+    ausgemustert: z.boolean().default(false),
+});
+export type MaterialTreffer = z.infer<typeof MaterialTrefferSchema>;

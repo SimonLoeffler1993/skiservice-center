@@ -1,4 +1,5 @@
 import ListenAnsichtUmschalter from "@/components/liste/ListenAnsichtUmschalter";
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { ListeMerken } from "@/components/liste/gemerkteListe";
 import ListenSortierung from "@/components/liste/ListenSortierung";
 import ListenSuche from "@/components/liste/ListenSuche";
@@ -11,7 +12,7 @@ import BackendFehler from "@/components/saison/BackendFehler";
 import KeineSaison from "@/components/saison/KeineSaison";
 import { Suspense } from "react";
 import VerleihArtFilter from "@/components/saisonverleih/liste/VerleihArtFilter";
-import { JaNeinSchema, ListenSortierungSchema } from "@/types/liste";
+import { BEZAHLT_FILTER_OPTIONEN, BezahltFilterSchema, ListenSortierungSchema } from "@/types/liste";
 import ListenFilter from "@/components/liste/ListenFilter";
 import { VerleihArtSchema, VerleihBenachrichtigungSchema, VerleihListenFilter, VerleihStatusSchema } from "@/types/saisonverleihtypes";
 
@@ -38,7 +39,7 @@ export default async function SaisonVerleiAnzeige({searchParams}: SaisonVerleiAn
     // Weitere Filter, ungültige Werte gelten als "alle"
     const listenFilter: VerleihListenFilter = {
         status: VerleihStatusSchema.safeParse(filterParameter.status).data,
-        bezahlt: JaNeinSchema.safeParse(filterParameter.bezahlt).data,
+        bezahlt: BezahltFilterSchema.safeParse(filterParameter.bezahlt).data,
         benachrichtigt: VerleihBenachrichtigungSchema.safeParse(filterParameter.benachrichtigt).data,
     };
     const saisonID = saison ? parseInt(saison) : saisonDaten.data.aktuelle?.ID;
@@ -56,6 +57,7 @@ export default async function SaisonVerleiAnzeige({searchParams}: SaisonVerleiAn
     // Nicht bei der Suche, sonst verliert das Eingabefeld beim Tippen den Fokus
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            <UsbScannerEmpfang />
             <SaisonverleihListe
                 key={`${saisonID}-${art ?? "alle"}-${sortierung}-${listenFilter.status}-${listenFilter.bezahlt}-${listenFilter.benachrichtigt}`}
                 saisonID={saisonID}
@@ -85,10 +87,7 @@ export default async function SaisonVerleiAnzeige({searchParams}: SaisonVerleiAn
                                     parameter: "bezahlt",
                                     titel: "Bezahlt",
                                     wert: listenFilter.bezahlt,
-                                    optionen: [
-                                        { wert: "ja", text: "Ja" },
-                                        { wert: "nein", text: "Nein" },
-                                    ],
+                                    optionen: BEZAHLT_FILTER_OPTIONEN,
                                 },
                                 {
                                     parameter: "benachrichtigt",

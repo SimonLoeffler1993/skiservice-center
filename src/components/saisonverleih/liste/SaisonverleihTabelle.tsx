@@ -47,7 +47,7 @@ export default function SaisonverleihTabelle({ verleihe }: { verleihe: Saisonver
                             <TableCell><SaisonverleihCardStatus status={verleih.Status} /></TableCell>
                             <TableCell className="hidden md:table-cell">
                                 <div className="flex items-center gap-2">
-                                    <SaisonverleihCardBezahlt bezahlt={verleih.Bezahlt} />
+                                    <SaisonverleihCardBezahlt bezahlt={verleih.Bezahlt} fremdkasse={verleih.Bezahlt_Fremdkasse} />
                                     {zeigeBenachrichtigt && <VerleihBenachrichtigtBadge benachrichtigt={verleih.Benachrichtigt} am={verleih.Benachrichtigt_Am} />}
                                 </div>
                             </TableCell>

@@ -8,11 +8,21 @@ import SchuhModellForm from "@/components/material/skischuhe/modellform";
 import SkischuhForm from "@/components/material/skischuhe/schuhform";
 import SkiStoeckeForm from "@/components/material/skistoecke/stoeckeform";
 import SkiArtForm from "@/components/material/skierstellen/artform";
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 
 export default function MaterialPage() {
+    return (
+        <>
+            <UsbScannerEmpfang />
+            <MaterialAnsicht />
+        </>
+    )
+}
+
+function MaterialAnsicht() {
     const searchParams = useSearchParams()
     const view = searchParams.get("view") ?? "ski"
-    
+
     switch (view) {
         case "skihersteller":
             return <SkiHerstellerForm />

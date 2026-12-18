@@ -1,4 +1,5 @@
 import ListenAnsichtUmschalter from "@/components/liste/ListenAnsichtUmschalter";
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { ListeMerken } from "@/components/liste/gemerkteListe";
 import ListenSortierung from "@/components/liste/ListenSortierung";
 import ListenSuche from "@/components/liste/ListenSuche";
@@ -10,7 +11,7 @@ import BackendFehler from "@/components/saison/BackendFehler";
 import KeineSaison from "@/components/saison/KeineSaison";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { Suspense } from "react";
-import { JaNeinSchema, ListenSortierungSchema } from "@/types/liste";
+import { BEZAHLT_FILTER_OPTIONEN, BezahltFilterSchema, JaNeinSchema, ListenSortierungSchema } from "@/types/liste";
 import ListenFilter from "@/components/liste/ListenFilter";
 import { AuftragStatusFilterSchema, ServiceListenFilter } from "@/types/skiservicetypes";
 
@@ -40,7 +41,7 @@ export default async function SkiservicesAnzeigen({ searchParams }: SkiservicesA
     // Weitere Filter, ungültige Werte gelten als "alle"
     const listenFilter: ServiceListenFilter = {
         status: AuftragStatusFilterSchema.safeParse(filterParameter.status).data,
-        bezahlt: JaNeinSchema.safeParse(filterParameter.bezahlt).data,
+        bezahlt: BezahltFilterSchema.safeParse(filterParameter.bezahlt).data,
         benachrichtigt: JaNeinSchema.safeParse(filterParameter.benachrichtigt).data,
     };
     // Erledigte Aufträge (abgeholt und bezahlt) sind ohne ?erledigte=ja ausgeblendet.
@@ -62,6 +63,7 @@ export default async function SkiservicesAnzeigen({ searchParams }: SkiservicesA
     // Nicht bei der Suche, sonst verliert das Eingabefeld beim Tippen den Fokus
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            <UsbScannerEmpfang />
             <AuftragListe
                 key={`${saisonID}-${sortierung}-${listenFilter.status}-${listenFilter.bezahlt}-${listenFilter.benachrichtigt}-${listenFilter.erledigte}`}
                 saisonID={saisonID}
@@ -84,7 +86,7 @@ export default async function SkiservicesAnzeigen({ searchParams }: SkiservicesA
                                         { wert: "abgeholt", text: "Abgeholt" },
                                     ],
                                 },
-                                { parameter: "bezahlt", titel: "Bezahlt", wert: listenFilter.bezahlt, optionen: JA_NEIN },
+                                { parameter: "bezahlt", titel: "Bezahlt", wert: listenFilter.bezahlt, optionen: BEZAHLT_FILTER_OPTIONEN },
                                 { parameter: "benachrichtigt", titel: "Benachrichtigt", wert: listenFilter.benachrichtigt, optionen: JA_NEIN },
                                 {
                                     parameter: "erledigte",

@@ -68,7 +68,7 @@ export default function SkiserviceAnzeigenAuftragDetails({ skiserviceAuftragID, 
                 badges={
                     <>
                         <AuftragStatus status={auftrag.wie} />
-                        <AuftragBezahlt bezahlt={auftrag.bezahlt} />
+                        <AuftragBezahlt bezahlt={auftrag.bezahlt} fremdkasse={auftrag.bezahlt_fremdkasse} />
                         <AuftragBenachrichtigt benachrichtigt={auftrag.benachrichtigt} />
                     </>
                 }
