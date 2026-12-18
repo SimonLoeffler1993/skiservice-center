@@ -6,23 +6,23 @@ import { Camera, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import KameraServiceAktionen from "./KameraServiceAktionen";
 import KameraVorschau from "./KameraVorschau";
-import { QrTreffer, qrAuswerten } from "./qrAuswerten";
+import { EtikettTreffer, etikettAuswerten } from "./etikettAuswerten";
 import ScanLeer from "./ScanLeer";
 import ScanMeldung from "./ScanMeldung";
 import ServiceErgebnis from "./ServiceErgebnis";
 import VerleihErgebnis from "./VerleihErgebnis";
 
 /**
- * Kamera-Modus: QR-Code des Etiketts mit Handy oder Tablet scannen.
+ * Kamera-Modus: QR-Code oder Barcode des Etiketts mit Handy oder Tablet scannen.
  * Skiservice: Ski fertig stellen und/oder Bindung geprüft. Verleih: Bindung geprüft.
  * Nach einem Treffer stoppt die Kamera, "Nächsten scannen" startet sie wieder.
  */
 export default function KameraScanner() {
-    const [treffer, setTreffer] = useState<{ daten: QrTreffer; nr: number } | null>(null);
+    const [treffer, setTreffer] = useState<{ daten: EtikettTreffer; nr: number } | null>(null);
     const [ungueltig, setUngueltig] = useState<string | null>(null);
 
     function gescannt(text: string) {
-        const daten = qrAuswerten(text);
+        const daten = etikettAuswerten(text);
         if (!daten) {
             setUngueltig(`Kein Etikett der Skiservice-App: ${text.length > 60 ? `${text.slice(0, 60)}…` : text}`);
             return;
@@ -56,7 +56,7 @@ export default function KameraScanner() {
             <section className="lg:col-span-3">
                 {!treffer ? (
                     <div className="hidden lg:block">
-                        <ScanLeer icon={Camera} titel="QR-Code scannen" text="Etikett vor die Kamera halten oder fotografieren. Danach Ski fertig stellen oder die Bindung als geprüft markieren." />
+                        <ScanLeer icon={Camera} titel="Etikett scannen" text="QR-Code oder Barcode des Etiketts vor die Kamera halten oder fotografieren. Danach Ski fertig stellen oder die Bindung als geprüft markieren." />
                     </div>
                 ) : treffer.daten.art === "service" ? (
                     <ServiceErgebnis

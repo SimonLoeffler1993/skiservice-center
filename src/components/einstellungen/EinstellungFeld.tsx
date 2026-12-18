@@ -33,6 +33,8 @@ const AUSWAHL_TEXTE: Record<string, string> = {
     wt_datum: "Do. 03.12.2026",
     wochentag_datum_kurz: "Donnerstag, 03.12.",
     wochentag: "Donnerstag",
+    qr: "QR-Code (Standard)",
+    barcode: "Barcode (Code 128)",
 };
 
 type EinstellungFeldProps = {

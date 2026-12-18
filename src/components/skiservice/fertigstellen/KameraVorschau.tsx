@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Camera, ImageUp, Loader2, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { qrAusCanvas, qrAusDatei } from "./qrAuswerten";
+import { codeAusCanvas, codeAusDatei } from "./etikettAuswerten";
 
 type KameraVorschauProps = {
-    // Gefundener QR-Inhalt, danach stoppt die Kamera (Komponente wird ausgeblendet)
+    // Gefundener Inhalt (QR-Code oder Barcode), danach stoppt die Kamera (Komponente wird ausgeblendet)
     onTreffer: (text: string) => void;
 };
 
@@ -18,8 +18,8 @@ function liveMoeglich() {
 const keinAbo = () => () => {};
 
 /**
- * Live-Kamera mit QR-Erkennung (nur über HTTPS bzw. localhost) und immer zusätzlich
- * "QR-Code fotografieren" über die Kamera-App des Geräts, das funktioniert auch über HTTP.
+ * Live-Kamera mit Erkennung von QR-Code und Barcode (nur über HTTPS bzw. localhost) und immer zusätzlich
+ * "Etikett fotografieren" über die Kamera-App des Geräts, das funktioniert auch über HTTP.
  */
 export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -50,7 +50,7 @@ export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
             // Etwa 6 Versuche pro Sekunde reichen und schonen den Akku
             if (video && video.readyState >= 2 && zeit - letzterVersuch > 160) {
                 letzterVersuch = zeit;
-                const text = qrAusCanvas(video, video.videoWidth, video.videoHeight, canvas, 720);
+                const text = codeAusCanvas(video, video.videoWidth, video.videoHeight, canvas, 720);
                 if (text) {
                     trefferRef.current(text);
                     return;
@@ -94,9 +94,9 @@ export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
         setFotoPruefen(true);
         setFotoFehler(null);
         try {
-            const text = await qrAusDatei(datei);
+            const text = await codeAusDatei(datei);
             if (text) onTreffer(text);
-            else setFotoFehler("Kein QR-Code im Foto gefunden. Bitte näher heran und scharf fotografieren.");
+            else setFotoFehler("Kein QR-Code oder Barcode im Foto gefunden. Bitte näher heran und scharf fotografieren.");
         } catch {
             setFotoFehler("Foto konnte nicht gelesen werden.");
         } finally {
@@ -112,7 +112,7 @@ export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
                     <video ref={videoRef} className="h-full w-full object-cover" playsInline muted />
                     {/* Zielrahmen */}
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div className="aspect-square w-1/2 rounded-2xl border-4 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
+                        <div className="aspect-[3/2] w-3/4 rounded-2xl border-4 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
                     </div>
                     {!laeuft && (
                         <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white">
@@ -125,7 +125,7 @@ export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
             {!live && (
                 <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
                     <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                    Live-Scan geht nur über HTTPS. Mit „QR-Code fotografieren“ öffnet sich die Kamera des Geräts.
+                    Live-Scan geht nur über HTTPS. Mit „Etikett fotografieren“ öffnet sich die Kamera des Geräts.
                 </p>
             )}
             {kameraFehler && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{kameraFehler}</p>}
@@ -136,7 +136,7 @@ export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
                 accept="image/*"
                 capture="environment"
                 className="hidden"
-                aria-label="QR-Code fotografieren"
+                aria-label="Etikett fotografieren"
                 onChange={(e) => fotoAuswerten(e.target.files?.[0])}
             />
             <Button
@@ -147,7 +147,7 @@ export default function KameraVorschau({ onTreffer }: KameraVorschauProps) {
                 disabled={fotoPruefen}
             >
                 {fotoPruefen ? <Loader2 className="h-5 w-5 animate-spin" /> : live && !kameraFehler ? <ImageUp className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
-                {fotoPruefen ? "Foto wird ausgewertet..." : "QR-Code fotografieren"}
+                {fotoPruefen ? "Foto wird ausgewertet..." : "Etikett fotografieren"}
             </Button>
             {fotoFehler && <p className="text-sm text-red-700">{fotoFehler}</p>}
         </div>

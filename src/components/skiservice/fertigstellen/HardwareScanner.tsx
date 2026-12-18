@@ -84,7 +84,7 @@ export default function HardwareScanner({ backendUrl }: { backendUrl: string }) 
                 <ScanLeer
                     icon={ScanBarcode}
                     titel="Etikett scannen"
-                    text="Den QR-Code auf dem Etikett mit dem Scanner erfassen. Je nach Modus des Scanners wird der Ski nach dem Countdown fertig gestellt oder die Bindung als geprüft markiert."
+                    text="Den QR-Code oder Barcode auf dem Etikett mit dem Scanner erfassen. Je nach Modus des Scanners wird der Ski nach dem Countdown fertig gestellt oder die Bindung als geprüft markiert."
                 />
             )}
         </div>
