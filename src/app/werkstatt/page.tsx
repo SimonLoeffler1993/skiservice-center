@@ -1,4 +1,5 @@
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { z } from "zod";
 
 import WerkstattDashboard from "@/components/werkstatt/WerkstattDashboard";
@@ -27,6 +28,7 @@ export default async function WerkstattSeite({ searchParams }: WerkstattSeitePro
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            <UsbScannerEmpfang />
             <WerkstattDashboard ansicht={ansicht} auto={auto} sekunden={sekunden} />
         </HydrationBoundary>
     );

@@ -1,6 +1,7 @@
 // Seite bei jedem Aufruf rendern, die Saisons selbst kommen aus dem Server Cache
 export const dynamic = "force-dynamic";
 
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import Kachel from "@/components/startseite/kachel";
 import MenueLeiste from "@/components/saisonverleih/menue/MenueLeiste";
 import { STARTSEITE_LINKS, MENUE_GRUPPEN } from "@/components/saisonverleih/menue/menueeintraege";
@@ -31,6 +32,7 @@ export default async function Home() {
     return (
         <div className="container mx-auto p-4 space-y-6">
             <MenueLeiste />
+            <UsbScannerEmpfang />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
                 {/* Auf dem Handy steht der Name schon in der Menüleiste */}

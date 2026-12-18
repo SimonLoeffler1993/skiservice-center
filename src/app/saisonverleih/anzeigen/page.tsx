@@ -1,4 +1,5 @@
 import ListenAnsichtUmschalter from "@/components/liste/ListenAnsichtUmschalter";
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { ListeMerken } from "@/components/liste/gemerkteListe";
 import ListenSortierung from "@/components/liste/ListenSortierung";
 import ListenSuche from "@/components/liste/ListenSuche";
@@ -56,6 +57,7 @@ export default async function SaisonVerleiAnzeige({searchParams}: SaisonVerleiAn
     // Nicht bei der Suche, sonst verliert das Eingabefeld beim Tippen den Fokus
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            <UsbScannerEmpfang />
             <SaisonverleihListe
                 key={`${saisonID}-${art ?? "alle"}-${sortierung}-${listenFilter.status}-${listenFilter.bezahlt}-${listenFilter.benachrichtigt}`}
                 saisonID={saisonID}
