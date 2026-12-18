@@ -15,8 +15,9 @@ function istEingabe(ziel: EventTarget | null): boolean {
  * Erkennt Codes eines USB-Handscanners (Tastatur-Modus) außerhalb von Eingabefeldern:
  * schnell hintereinander getippte Zeichen, abgeschlossen mit Enter.
  * Normales Tippen und Tastenkürzel bleiben unberührt, nur das Enter am Ende eines Scans wird abgefangen.
+ * Mit aktiv=false ist kein Listener angemeldet.
  */
-export function useUsbScanner(onCode: (code: string) => void) {
+export function useUsbScanner(onCode: (code: string) => void, aktiv: boolean) {
     // Aktuellen Callback merken, ohne den Listener neu anzumelden
     const codeRef = useRef(onCode);
     useEffect(() => {
@@ -24,6 +25,7 @@ export function useUsbScanner(onCode: (code: string) => void) {
     }, [onCode]);
 
     useEffect(() => {
+        if (!aktiv) return;
         let puffer = "";
         let erstes = 0;
         let letztes = 0;
@@ -63,5 +65,5 @@ export function useUsbScanner(onCode: (code: string) => void) {
 
         window.addEventListener("keydown", taste, true);
         return () => window.removeEventListener("keydown", taste, true);
-    }, []);
+    }, [aktiv]);
 }
