@@ -64,7 +64,7 @@ export default function SaisonVerleiAnzeigeUebersicht({ saisonverleihID, hervorh
                         <VerleihArtBadge art={verleih.Art} startAm={verleih.Start_Am} endeAm={verleih.Ende_Am} />
                         <SaisonverleihCardStatus status={verleih.Status} />
                         <VerleihBenachrichtigtBadge benachrichtigt={verleih.Benachrichtigt} am={verleih.Benachrichtigt_Am} />
-                        <SaisonverleihCardBezahlt bezahlt={verleih.Bezahlt} />
+                        <SaisonverleihCardBezahlt bezahlt={verleih.Bezahlt} fremdkasse={verleih.Bezahlt_Fremdkasse} />
                     </>
                 }
                 betrag={material.reduce((summe, m) => summe + m.Preis, 0)}

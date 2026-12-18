@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { BindungsdatenReadSchema, type BindungsdatenEingabe } from "./bindungsdatentypes";
 import { kundeSchema } from "./skikundentypes";
-import { type JaNein } from "./liste";
+import { type BezahltFilter, type JaNein } from "./liste";
 
 export const SkiSchema = z.object({
     id: z.number().int(),
@@ -31,7 +31,7 @@ export const AuftragStatusFilterSchema = z.enum(["bearbeitung", "fertig", "abgeh
 // Ohne Angabe = kein Filter
 export type ServiceListenFilter = {
     status?: z.infer<typeof AuftragStatusFilterSchema>;
-    bezahlt?: JaNein;
+    bezahlt?: BezahltFilter;
     benachrichtigt?: JaNein;
     // "false" blendet erledigte Aufträge aus (abgeholt und bezahlt), das ist der Standard der Liste
     erledigte?: "false";
@@ -56,6 +56,8 @@ export const AuftragSchema = z.object({
     anzahlung: z.string().nullable().optional(),
     bezahlt: z.enum(["ja", "nein"]),
     bezahlt_am: z.iso.date().nullable().optional(), // ISO date string "YYYY-MM-DD"
+    // In einer Fremdkasse bezahlt (POS-Connector oder von Hand), bezahlt ist dann "ja"
+    bezahlt_fremdkasse: z.boolean().optional(),
     benachrichtigt: z.string().nullable().optional(),
     abgerechnet: z.number().int().nullable().optional(),
     uberweisung: z.number().int().nullable().optional(),

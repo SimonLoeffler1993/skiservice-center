@@ -9,3 +9,14 @@ export type ListenSortierung = z.infer<typeof ListenSortierungSchema>;
 export const JaNeinSchema = z.enum(["ja", "nein"]);
 
 export type JaNein = z.infer<typeof JaNeinSchema>;
+
+// Filter Bezahlt: "ja" = alle bezahlten, "fremdkasse" = nur die in einer Fremdkasse bezahlten
+export const BezahltFilterSchema = z.enum(["ja", "nein", "fremdkasse"]);
+
+export type BezahltFilter = z.infer<typeof BezahltFilterSchema>;
+
+export const BEZAHLT_FILTER_OPTIONEN = [
+    { wert: "ja", text: "Ja" },
+    { wert: "fremdkasse", text: "Über Fremdkasse" },
+    { wert: "nein", text: "Nein" },
+];

@@ -38,8 +38,9 @@ export async function sendeFertigMail(auftragId: number): Promise<ApiAntwort<Auf
 
 // Bezahlt-Status von Hand setzen, mitQuittung ändert die Quittung und alle Positionen darauf ebenfalls.
 // quittungEntfernen (nur bei nicht bezahlt) nimmt stattdessen nur diesen Auftrag von der Quittung
-export async function setzeAuftragBezahlt(auftragId: number, bezahlt: boolean, mitQuittung: boolean, quittungEntfernen = false): Promise<ApiAntwort<Auftrag>> {
-    return anfrage(`/skiservice/auftrag/${auftragId}/bezahlt`, "PATCH", AuftragSchema, "Bezahlt-Status konnte nicht geändert werden.", { bezahlt, mit_quittung: mitQuittung, quittung_entfernen: quittungEntfernen });
+// fremdkasse (nur bei bezahlt und ohne Quittung): in einer Fremdkasse bezahlt
+export async function setzeAuftragBezahlt(auftragId: number, bezahlt: boolean, mitQuittung: boolean, quittungEntfernen = false, fremdkasse = false): Promise<ApiAntwort<Auftrag>> {
+    return anfrage(`/skiservice/auftrag/${auftragId}/bezahlt`, "PATCH", AuftragSchema, "Bezahlt-Status konnte nicht geändert werden.", { bezahlt, mit_quittung: mitQuittung, quittung_entfernen: quittungEntfernen, fremdkasse });
 }
 
 // Abgeholt setzen (mit Datum), false nimmt die Abholung zurück
@@ -91,8 +92,9 @@ export async function aendereVerleih(verleihId: number, daten: VerleihAenderung)
 
 // Bezahlt-Status von Hand setzen, mitQuittung ändert die Quittung und alle Positionen darauf ebenfalls.
 // quittungEntfernen (nur bei nicht bezahlt) nimmt stattdessen nur diesen Verleih von der Quittung
-export async function setzeVerleihBezahlt(verleihId: number, bezahlt: boolean, mitQuittung: boolean, quittungEntfernen = false): Promise<ApiAntwort<SaisonverleihRead>> {
-    return anfrage(`/saisonverleih/${verleihId}/bezahlt`, "PATCH", SaisonverleihReadSchema, "Bezahlt-Status konnte nicht geändert werden.", { bezahlt, mit_quittung: mitQuittung, quittung_entfernen: quittungEntfernen });
+// fremdkasse (nur bei bezahlt und ohne Quittung): in einer Fremdkasse bezahlt
+export async function setzeVerleihBezahlt(verleihId: number, bezahlt: boolean, mitQuittung: boolean, quittungEntfernen = false, fremdkasse = false): Promise<ApiAntwort<SaisonverleihRead>> {
+    return anfrage(`/saisonverleih/${verleihId}/bezahlt`, "PATCH", SaisonverleihReadSchema, "Bezahlt-Status konnte nicht geändert werden.", { bezahlt, mit_quittung: mitQuittung, quittung_entfernen: quittungEntfernen, fremdkasse });
 }
 
 export async function loescheVerleih(verleihId: number): Promise<ApiAntwort<{ success: boolean }>> {

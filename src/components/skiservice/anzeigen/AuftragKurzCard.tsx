@@ -44,7 +44,7 @@ export default function AuftragKurzCard({ skiserviceAuftrag: auftrag, senden = f
             </div>
             <div className="flex items-center justify-between gap-2 pt-1">
                 <div className="flex flex-wrap gap-1.5">
-                    <AuftragBezahlt bezahlt={auftrag.bezahlt} />
+                    <AuftragBezahlt bezahlt={auftrag.bezahlt} fremdkasse={auftrag.bezahlt_fremdkasse} />
                     {/* Benachrichtigung ist erst wichtig, wenn der Auftrag fertig ist */}
                     {auftrag.wie === "1" && <AuftragBenachrichtigt benachrichtigt={auftrag.benachrichtigt} />}
                 </div>

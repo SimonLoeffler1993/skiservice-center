@@ -26,16 +26,18 @@ type BezahltUmschaltenProps = {
     bezeichnung: string;
     // mitQuittung: Quittung und alle Positionen darauf ebenfalls ändern (nur beim Setzen auf bezahlt).
     // quittungEntfernen: nur diese Position von der Quittung nehmen (nur beim Zurücksetzen).
+    // fremdkasse: in einer Fremdkasse bezahlt (nur beim Setzen auf bezahlt und ohne Quittung).
     // Gibt eine Fehlermeldung zurück oder null bei Erfolg
-    onSetzen: (bezahlt: boolean, mitQuittung: boolean, quittungEntfernen: boolean) => Promise<string | null>;
+    onSetzen: (bezahlt: boolean, mitQuittung: boolean, quittungEntfernen: boolean, fremdkasse: boolean) => Promise<string | null>;
 };
 
-// Bezahlt-Status von Hand setzen. Ohne Quittung direkt, mit Quittung oder beim Zurücksetzen mit Rückfrage
+// Bezahlt-Status von Hand setzen, immer mit Rückfrage: ohne Quittung mit der Wahl "über Fremdkasse bezahlt"
 export default function BezahltUmschalten({ bezahlt, hatQuittung, bezeichnung, onSetzen }: BezahltUmschaltenProps) {
     const queryClient = useQueryClient();
     const [offen, setOffen] = useState(false);
     // Je nach Richtung: "mit Quittung" (bezahlt) oder "aus Quittung entfernen" (nicht bezahlt)
     const [haken, setHaken] = useState(false);
+    const [fremdkasse, setFremdkasse] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const ziel = !bezahlt;
@@ -44,7 +46,7 @@ export default function BezahltUmschalten({ bezahlt, hatQuittung, bezeichnung, o
 
     function setzen(hakenGesetzt: boolean) {
         startTransition(async () => {
-            const ergebnis = await onSetzen(ziel, ziel && hakenGesetzt, !ziel && hakenGesetzt);
+            const ergebnis = await onSetzen(ziel, ziel && hakenGesetzt, !ziel && hakenGesetzt, ziel && !hatQuittung && fremdkasse);
             if (ergebnis) {
                 setFehler(ergebnis);
                 return;
@@ -65,12 +67,9 @@ export default function BezahltUmschalten({ bezahlt, hatQuittung, bezeichnung, o
     }
 
     function klick() {
-        if (ziel && !hatQuittung) {
-            setzen(false);
-            return;
-        }
         // In beiden Richtungen vorausgewählt: ein nicht bezahlter Auftrag mit Quittung erscheint nicht in der Kasse
         setHaken(true);
+        setFremdkasse(false);
         setFehler(null);
         setOffen(true);
     }
@@ -106,6 +105,19 @@ export default function BezahltUmschalten({ bezahlt, hatQuittung, bezeichnung, o
                             />
                             <Label htmlFor="bezahlt-mit-quittung" className="font-normal leading-snug">
                                 {ziel ? "Quittung und alle Positionen darauf ebenfalls ändern" : "Aus Quittung entfernen"}
+                            </Label>
+                        </div>
+                    )}
+                    {ziel && !hatQuittung && (
+                        <div className="flex items-start gap-2">
+                            <Checkbox
+                                id="bezahlt-fremdkasse"
+                                checked={fremdkasse}
+                                onCheckedChange={(wert) => setFremdkasse(wert === true)}
+                                disabled={isPending}
+                            />
+                            <Label htmlFor="bezahlt-fremdkasse" className="font-normal leading-snug">
+                                Über Fremdkasse bezahlt
                             </Label>
                         </div>
                     )}

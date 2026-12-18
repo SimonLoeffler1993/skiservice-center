@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MaterialNeuSchema, MaterialReadSchema } from "./materialtypes";
 import { kundeSchema } from "./skikundentypes";
-import { type JaNein } from "./liste";
+import { type BezahltFilter } from "./liste";
 
 // --- SaisonVerleihPreis ---
 export const SkiSaisonverleihPreisSchema = z.object({
@@ -52,7 +52,7 @@ export type VerleihBenachrichtigung = z.infer<typeof VerleihBenachrichtigungSche
 // Filter der Verleihliste, ohne Angabe = kein Filter
 export type VerleihListenFilter = {
     status?: VerleihStatus;
-    bezahlt?: JaNein;
+    bezahlt?: BezahltFilter;
     benachrichtigt?: VerleihBenachrichtigung;
 };
 
@@ -62,6 +62,8 @@ export const SaisonVerleihSchema = z.object({
     Ueberweisung: z.number().int().optional().nullable(),
     Bezahlt: z.number().int().optional().nullable(),
     Bezahlt_Am: z.string().date().optional().nullable(), // oder z.date()
+    // In einer Fremdkasse bezahlt (POS-Connector oder von Hand), Bezahlt ist dann gesetzt
+    Bezahlt_Fremdkasse: z.boolean().optional(),
     Zurueck: z.boolean().optional().nullable(),
     Zurueck_Am: z.string().date().optional().nullable(),
     Status: VerleihStatusSchema.default("unterwegs"),

@@ -45,7 +45,7 @@ export default function AuftragTabelle({ auftraege }: { auftraege: Auftrag[] }) 
                             <TableCell><AuftragStatus status={auftrag.wie} /></TableCell>
                             <TableCell className="hidden md:table-cell">
                                 <div className="flex gap-1.5">
-                                    <AuftragBezahlt bezahlt={auftrag.bezahlt} />
+                                    <AuftragBezahlt bezahlt={auftrag.bezahlt} fremdkasse={auftrag.bezahlt_fremdkasse} />
                                     {/* Benachrichtigung ist erst wichtig, wenn der Auftrag fertig ist */}
                                     {auftrag.wie === "1" && <AuftragBenachrichtigt benachrichtigt={auftrag.benachrichtigt} />}
                                 </div>
