@@ -2,12 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ScanBarcode, X } from "lucide-react";
+import { Camera, Loader2, ScanBarcode, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+    DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { etikettAuswerten } from "@/components/skiservice/fertigstellen/etikettAuswerten";
+import KameraVorschau from "@/components/skiservice/fertigstellen/KameraVorschau";
 import { useUsbScanner } from "@/hooks/useUsbScanner";
 import { materialNachNummer } from "@/lib/materialdetailactions";
 import { useUsbScannerAn } from "./usbScannerAn";
@@ -30,15 +34,18 @@ function kurz(code: string): string {
 }
 
 /**
- * USB-Handscanner am Center-Gerät (Startseite und Übersichtsseiten): ein gescanntes Etikett öffnet
- * den Auftrag bzw. Verleih mit hervorgehobenem Ski/Material, eine Ski- oder Schuh-Nr. das Material.
- * Gescannt wird außerhalb von Eingabefeldern; der Scanner muss dasselbe Tastaturlayout nutzen wie das Gerät.
- * Erst nach dem Einschalten über den Knopf unten rechts aktiv, gemerkt nur in diesem Browser.
+ * Scannen auf Startseite und Übersichtsseiten: ein Etikett öffnet den Auftrag bzw. Verleih mit
+ * hervorgehobenem Ski/Material, eine Ski- oder Schuh-Nr. das Material.
+ * Der Knopf unten rechts öffnet ein Menü:
+ * - USB-Scanner ein/aus (gemerkt nur in diesem Browser). Gescannt wird außerhalb von Eingabefeldern,
+ *   der Scanner muss dasselbe Tastaturlayout nutzen wie das Gerät.
+ * - Mit der Kamera scannen (einmalig, Dialog mit KameraVorschau).
  */
 export default function UsbScannerEmpfang() {
     const router = useRouter();
     const [an, setAn] = useUsbScannerAn();
     const [hinweis, setHinweis] = useState<Hinweis | null>(null);
+    const [kameraOffen, setKameraOffen] = useState(false);
     // Nur das Ergebnis des letzten Scans zählt
     const scanNr = useRef(0);
 
@@ -48,7 +55,8 @@ export default function UsbScannerEmpfang() {
         return () => clearTimeout(zeit);
     }, [hinweis]);
 
-    useUsbScanner(async (code) => {
+    // Gemeinsam für USB-Scanner und Kamera
+    async function codeVerarbeiten(code: string, quelle: "usb" | "kamera") {
         const nr = ++scanNr.current;
         const etikett = etikettAuswerten(code);
         if (etikett) {
@@ -72,16 +80,18 @@ export default function UsbScannerEmpfang() {
         } else {
             setHinweis({
                 art: "fehler",
-                text: `Kein Auftrag, Verleih oder Material zu „${kurz(code)}“ gefunden. Stimmt das Tastaturlayout des Scanners?`,
+                text: `Kein Auftrag, Verleih oder Material zu „${kurz(code)}“ gefunden.`
+                    + (quelle === "usb" ? " Stimmt das Tastaturlayout des Scanners?" : ""),
             });
         }
-    }, an);
+    }
 
-    const knopfText = an ? "USB-Scanner ausschalten" : "USB-Scanner einschalten";
+    // Während die Kamera offen ist, ruht der USB-Scanner
+    useUsbScanner((code) => codeVerarbeiten(code, "usb"), an && !kameraOffen);
 
     return (
         <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2">
-            {an && hinweis && (
+            {hinweis && (
                 <div role="status" className="w-[min(24rem,calc(100vw-2rem))] rounded-xl border bg-background p-3 shadow-lg">
                     <div className="flex items-start gap-2">
                         {hinweis.art === "suche"
@@ -120,33 +130,69 @@ export default function UsbScannerEmpfang() {
                 </div>
             )}
 
-            <Tooltip>
-                <TooltipTrigger asChild>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                     <Button
                         type="button"
                         variant={an ? "default" : "outline"}
                         size="icon"
-                        aria-label={knopfText}
-                        aria-pressed={an}
+                        aria-label={an ? "Scanner (USB-Scanner an)" : "Scanner"}
                         className={cn(
                             "relative h-10 w-10 rounded-full shadow-md",
                             an ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-background/80 text-muted-foreground backdrop-blur",
                         )}
-                        onClick={(e) => {
-                            setAn(!an);
-                            setHinweis(null);
-                            // Sonst würde das Enter eines Scans den Knopf erneut auslösen
-                            e.currentTarget.blur();
-                        }}
                     >
                         <ScanBarcode className="h-5 w-5" />
                         {an && <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-400" />}
                     </Button>
-                </TooltipTrigger>
-                <TooltipContent side="left">
-                    {an ? "USB-Scanner bereit: Etikett oder Material-Nr. scannen. Klicken zum Ausschalten." : knopfText}
-                </TooltipContent>
-            </Tooltip>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                    side="top"
+                    align="end"
+                    className="w-64"
+                    // Fokus nicht zurück auf den Knopf, sonst öffnet das Enter eines USB-Scans das Menü wieder
+                    onCloseAutoFocus={(e) => e.preventDefault()}
+                >
+                    <DropdownMenuCheckboxItem
+                        checked={an}
+                        onCheckedChange={(neu) => {
+                            setAn(neu);
+                            setHinweis(null);
+                        }}
+                    >
+                        <div className="flex flex-col">
+                            <span className="flex items-center gap-2"><ScanBarcode className="h-4 w-4" /> USB-Scanner</span>
+                            <span className="text-xs text-muted-foreground">
+                                {an ? "Bereit: Etikett oder Material-Nr. scannen" : "Aus, nur in diesem Browser gemerkt"}
+                            </span>
+                        </div>
+                    </DropdownMenuCheckboxItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => setKameraOffen(true)}>
+                        <Camera className="h-4 w-4" /> Mit der Kamera scannen
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Dialog open={kameraOffen} onOpenChange={setKameraOffen}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Etikett scannen</DialogTitle>
+                        <DialogDescription>
+                            QR-Code oder Barcode eines Etiketts bzw. eine Ski- oder Schuh-Nr. vor die Kamera halten.
+                        </DialogDescription>
+                    </DialogHeader>
+                    {/* Nur eingehängt, solange der Dialog offen ist: danach ist die Kamera aus */}
+                    {kameraOffen && (
+                        <KameraVorschau
+                            onTreffer={(text) => {
+                                setKameraOffen(false);
+                                codeVerarbeiten(text, "kamera");
+                            }}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
