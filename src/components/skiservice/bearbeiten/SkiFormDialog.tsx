@@ -65,7 +65,7 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
     const service = watch("service");
     const dienstleistungId = watch("dienstleistung_id");
     const bindungCheck = watch("bindung_check");
-    // Kein Service: Preis 0, Bindungscheck Pflicht
+    // Kein Service: Preis 0, Bindungscheck vorbelegt
     const nurBindung = !!servicePreise.find((p) => p.id === dienstleistungId)?.KeinService;
 
     function onSubmit(werte: FormWerte) {
@@ -182,12 +182,12 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                             control={control}
                             name="bindung_check"
                             render={({ field }) => (
-                                <Checkbox checked={field.value} onCheckedChange={(wert) => field.onChange(wert === true)} disabled={bezahlt || nurBindung} />
+                                <Checkbox checked={field.value} onCheckedChange={(wert) => field.onChange(wert === true)} disabled={bezahlt} />
                             )}
                         />
                         <span className="text-sm">Bindung prüfen / einstellen</span>
                     </label>
-                    {nurBindung && (
+                    {nurBindung && bindungCheck && (
                         <p className="text-xs text-muted-foreground">Kein Service: der Ski bekommt nur den Bindungscheck und ist mit der Bindungsprüfung fertig.</p>
                     )}
                     {bindungCheck && (

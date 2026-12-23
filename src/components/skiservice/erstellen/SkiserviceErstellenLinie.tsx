@@ -121,8 +121,7 @@ export default function ServiceErstellenLinie({ index, register, control, onRemo
             <label className="order-5 flex items-center justify-center gap-2 md:order-4">
                 <Checkbox
                     checked={bindung_check ?? false}
-                    // Kein Service geht nur mit Bindungscheck
-                    disabled={deaktiviert || nurBindung}
+                    disabled={deaktiviert}
                     onCheckedChange={(checked) => {
                         const isChecked = checked === true
                         setValue(`skiservices.${index}.bindung_check`, isChecked)
