@@ -62,12 +62,18 @@ export default function ServiceErstellenLinie({ index, register, control, onRemo
         if (!selected) return;
         setValue(`skiservices.${index}.service`, selected.Service, { shouldValidate: true });
         setValue(`skiservices.${index}.dienstleistung_id`, selected.id);
-        setValue(`skiservices.${index}.preis`, selected.Preis, { shouldValidate: true });
+        setValue(`skiservices.${index}.preis`, selected.KeinService ? 0 : selected.Preis, { shouldValidate: true });
+        // Kein Service: der Ski kommt nur für den Bindungscheck
+        if (selected.KeinService) {
+            setValue(`skiservices.${index}.bindung_check`, true);
+            setValue(`skiservices.${index}.bindung_preis`, serviceBindung);
+        }
     };
 
     const serviceAuswahl = skiservicePreise.data.filter((s) => !s.Bindung && !s.Archiviert);
     // Über die gespeicherte Leistung, der Name nur als Rückfall für Zeilen ohne ID
     const gewaehlteServiceId = dienstleistungId ?? serviceAuswahl.find((s) => s.Service === service)?.id;
+    const nurBindung = !!skiservicePreise.data.find((s) => s.id === gewaehlteServiceId)?.KeinService;
 
     // Mobil: Zeile 1 Kopieren | Service | Löschen, Zeile 2 Preis | Bindung
     // Ab md: alles in einer Zeile
@@ -109,11 +115,14 @@ export default function ServiceErstellenLinie({ index, register, control, onRemo
                 min={0}
                 step={0.01}
                 disabled={deaktiviert}
+                readOnly={nurBindung}
+                title={nurBindung ? "Kein Service: Preis 0 €" : undefined}
             />
             <label className="order-5 flex items-center justify-center gap-2 md:order-4">
                 <Checkbox
                     checked={bindung_check ?? false}
-                    disabled={deaktiviert}
+                    // Kein Service geht nur mit Bindungscheck
+                    disabled={deaktiviert || nurBindung}
                     onCheckedChange={(checked) => {
                         const isChecked = checked === true
                         setValue(`skiservices.${index}.bindung_check`, isChecked)

@@ -10,6 +10,8 @@ export const skiServicePreiseSchema = z.object({
   Artikelnummer: artikelnummerAntwort,
   // Archiviert: nicht mehr wählbar, bestehende Ski bleiben verknüpft
   Archiviert: z.boolean().default(false),
+  // Kein Service: der Ski bekommt nur einen Bindungscheck, Preis ist immer 0
+  KeinService: z.boolean().default(false),
 });
 
 export const skiServicePreiseListeSchema = z.array(skiServicePreiseSchema);
@@ -23,11 +25,12 @@ export const CreateSkiservicePreisSchema = z.object({
   Preis: z.number({ error: "Bitte einen Preis angeben" }).int("Nur ganze Euro").min(0, "Der Preis darf nicht negativ sein"),
   Bindung: z.boolean().optional(),
   Artikelnummer: artikelnummerEingabe.optional(),
+  KeinService: z.boolean().optional(),
 });
 
 export type CreateSkiservicePreis = z.infer<typeof CreateSkiservicePreisSchema>;
 
-// Nachträglich ändern: Name, Preis und Artikelnummer, der Bindungsservice wird im Tab Bindung festgelegt
+// Nachträglich ändern: Name, Preis, Artikelnummer und „Kein Service“, der Bindungsservice wird im Tab Bindung festgelegt
 export const AendereSkiservicePreisSchema = CreateSkiservicePreisSchema.omit({ Bindung: true });
 
 export type AendereSkiservicePreis = z.infer<typeof AendereSkiservicePreisSchema>;

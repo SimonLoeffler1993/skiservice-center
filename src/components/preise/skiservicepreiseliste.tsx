@@ -59,6 +59,9 @@ export default function SkiservicePreiseListe() {
                         <div>
                             <h3 className="text-md font-semibold">{service.Service}</h3>
                             <p className="text-sm text-muted-foreground">€{service.Preis}</p>
+                            {service.KeinService && (
+                                <p className="text-sm text-muted-foreground">Kein Service (nur Bindungscheck)</p>
+                            )}
                             {service.Bindung && (
                                 <p className="text-sm text-muted-foreground">Bindungsservice</p>
                             )}
