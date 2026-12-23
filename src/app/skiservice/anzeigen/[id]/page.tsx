@@ -1,4 +1,4 @@
-
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import SkiserviceAnzeigenAuftragDetails from "@/components/skiservice/anzeigen/AuftragDetails";
 import { auftragDetailsOptions } from "@/hooks/useAuftragDetailsOptions";
 import { QueryClient, HydrationBoundary, dehydrate } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ export default async function SkiserviceAuftragAnzeigen({ params, searchParams }
 
     return(
         <div className="container mx-auto p-4 space-y-6">
+            <UsbScannerEmpfang />
             <HydrationBoundary state={dehydrate(queryClient)}>
                 <SkiserviceAnzeigenAuftragDetails skiserviceAuftragID={Number(id)} hervorheben={ski ? Number(ski) : undefined} />
             </HydrationBoundary>

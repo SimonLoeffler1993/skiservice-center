@@ -1,3 +1,4 @@
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { notFound } from "next/navigation";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 
@@ -23,6 +24,7 @@ export default async function SkiSeite({ params }: SkiSeiteProps) {
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
+            <UsbScannerEmpfang />
             {/* Saisons nur für die Überschriften, ohne sie steht dort die Saison-Nummer */}
             <SkiDetails skiID={skiID} saisons={saisonDaten.success ? saisonDaten.data.saisons : []} />
         </HydrationBoundary>
