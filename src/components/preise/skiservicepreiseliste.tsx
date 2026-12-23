@@ -47,6 +47,8 @@ export default function SkiservicePreiseListe() {
 
     const aktiv = data.data.filter((service) => !service.Archiviert);
     const archiviert = data.data.filter((service) => service.Archiviert);
+    // „Kein Service“ gibt es nur bei einer aktiven Leistung
+    const keinServiceBei = (id: number) => aktiv.find((service) => service.KeinService && service.id !== id)?.Service;
 
     return (
         <div className="grid gap-4">
@@ -72,6 +74,7 @@ export default function SkiservicePreiseListe() {
                         <span className="inline-flex shrink-0 gap-1">
                             <SkiservicePreisDialog
                                 service={service}
+                                keinServiceBei={keinServiceBei(service.id)}
                                 trigger={<Button type="button" variant="ghost" size="icon" title="Bearbeiten"><Pencil className="h-4 w-4" /></Button>}
                                 onSpeichern={(daten) => speichern(() => aendereSkiservicePreis(service.id, daten))}
                             />

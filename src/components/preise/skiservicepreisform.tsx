@@ -3,7 +3,7 @@ import { createSkiservicePreis } from "@/lib/skiservicepreiseactions";
 import { CreateSkiservicePreis, CreateSkiservicePreisSchema } from "@/types/skiservicepreisetypes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FELD } from "@/lib/feldlaengen";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { startTransition, useActionState, useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,6 +21,9 @@ export default function SkiservicePreisForm() {
         }
     });
     const keinService = useWatch({ control, name: "KeinService" }) ?? false;
+    // „Kein Service“ gibt es nur bei einer aktiven Leistung
+    const { data: preise } = useQuery(skiservicesPreiseOptions);
+    const keinServiceBei = preise?.success ? preise.data.find((s) => s.KeinService && !s.Archiviert)?.Service : undefined;
     const [state, action, isPending] = useActionState(createSkiservicePreis, null)
     const queryClient = useQueryClient();
 
@@ -74,6 +77,7 @@ export default function SkiservicePreisForm() {
                     <label className="flex items-center gap-2 text-sm font-medium">
                         <Checkbox
                             checked={keinService}
+                            disabled={!!keinServiceBei}
                             onCheckedChange={(wert) => {
                                 const an = wert === true;
                                 setValue("KeinService", an);
@@ -83,7 +87,9 @@ export default function SkiservicePreisForm() {
                         Kein Service (nur Bindungscheck)
                     </label>
                     <p className="text-xs text-muted-foreground">
-                        Für Ski, die nur einen Bindungscheck bekommen: Preis 0 €, zählt nicht in den Auswertungen.
+                        {keinServiceBei
+                            ? `Bereits bei „${keinServiceBei}“ gesetzt, es gibt ihn nur einmal.`
+                            : "Für Ski, die nur einen Bindungscheck bekommen: Preis 0 €, zählt nicht in den Auswertungen."}
                     </p>
                 </div>
 
