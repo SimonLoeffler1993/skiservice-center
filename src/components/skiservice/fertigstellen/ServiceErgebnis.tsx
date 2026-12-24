@@ -69,7 +69,8 @@ export default function ServiceErgebnis({ auftragId, skiId, aktion, aktionen }: 
     // Bindungen im Hinweis: im Modus Bindung immer, bei der Kamera nur wenn der Auftrag Bindungschecks hat
     const bindungHinweis = aktion === "bindung" || (aktion === undefined && auftrag.skis.some((ski) => ski.bindung_check));
     // Ohne E-Mail kann die Fertig-Mail nicht verschickt werden, beim Prüfen der Bindung geht keine Mail raus
-    const ohneEmail = aktion !== "bindung" && !kunde.Email?.trim();
+    // Ausnahme: Ski mit „Kein Service“ werden mit der Bindungsprüfung fertig, dann kann die Mail fällig werden
+    const ohneEmail = (aktion !== "bindung" || !!gescannt?.nur_bindung) && !kunde.Email?.trim();
     const telefon = kunde.Handy?.trim() || kunde.Tel?.trim();
 
     function umschalten(id: number) {

@@ -3,21 +3,27 @@ import { createSkiservicePreis } from "@/lib/skiservicepreiseactions";
 import { CreateSkiservicePreis, CreateSkiservicePreisSchema } from "@/types/skiservicepreisetypes";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FELD } from "@/lib/feldlaengen";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { startTransition, useActionState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import { Checkbox } from "@/components/ui/checkbox";
 import { skiservicesPreiseOptions } from "@/hooks/useSkiservicesPreiseOptions";
 
 export default function SkiservicePreisForm() {
-    const { register, reset, handleSubmit, formState: { errors } } = useForm<CreateSkiservicePreis>({
+    const { register, reset, handleSubmit, control, setValue, formState: { errors } } = useForm<CreateSkiservicePreis>({
         resolver: zodResolver(CreateSkiservicePreisSchema),
         defaultValues: {
             Service: "",
             Preis: 0,
             Bindung: false,
             Artikelnummer: "",
+            KeinService: false,
         }
     });
+    const keinService = useWatch({ control, name: "KeinService" }) ?? false;
+    // „Kein Service“ gibt es nur bei einer aktiven Leistung
+    const { data: preise } = useQuery(skiservicesPreiseOptions);
+    const keinServiceBei = preise?.success ? preise.data.find((s) => s.KeinService && !s.Archiviert)?.Service : undefined;
     const [state, action, isPending] = useActionState(createSkiservicePreis, null)
     const queryClient = useQueryClient();
 
@@ -60,10 +66,31 @@ export default function SkiservicePreisForm() {
                         type="number"
                         id="price"
                         {...register("Preis", { valueAsNumber: true })}
-                        className="rounded-lg border p-2 text-sm"
+                        readOnly={keinService}
+                        className="rounded-lg border p-2 text-sm read-only:opacity-50"
                         placeholder="Enter price"
                     />
                     {errors.Preis && <p className="text-sm text-red-600">{errors.Preis.message}</p>}
+                </div>
+
+                <div className="grid gap-1">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <Checkbox
+                            checked={keinService}
+                            disabled={!!keinServiceBei}
+                            onCheckedChange={(wert) => {
+                                const an = wert === true;
+                                setValue("KeinService", an);
+                                if (an) setValue("Preis", 0, { shouldValidate: true });
+                            }}
+                        />
+                        Kein Service (nur Bindungscheck)
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                        {keinServiceBei
+                            ? `Bereits bei „${keinServiceBei}“ gesetzt, es gibt ihn nur einmal.`
+                            : "Für Ski, die nur einen Bindungscheck bekommen: Preis 0 €, zählt nicht in den Auswertungen."}
+                    </p>
                 </div>
 
                 <div className="grid gap-2">

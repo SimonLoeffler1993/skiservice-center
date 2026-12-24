@@ -57,7 +57,7 @@ export default function BindungsserviceFestlegen() {
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                 <label htmlFor="service">Service</label>
                 <select id="service" className="border rounded p-2" {...register("service")}>
-                    {data.data.filter((service) => !service.Archiviert).map((service) => (
+                    {data.data.filter((service) => !service.Archiviert && !service.KeinService).map((service) => (
                         <option key={service.id} value={service.id}>
                             {service.Service} - €{service.Preis}
                         </option>

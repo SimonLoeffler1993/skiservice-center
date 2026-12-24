@@ -23,6 +23,8 @@ export const SkiSchema = z.object({
     bindungsdaten: BindungsdatenReadSchema.nullish(),
     // Gewählte Leistung aus der Preisliste, fehlt bei alten Ski ohne Zuordnung
     dienstleistung_id: z.number().int().nullish(),
+    // Leistung „Kein Service“: nur Bindungscheck, die Bindungsprüfung stellt den Ski fertig
+    nur_bindung: z.boolean().default(false),
 });
 
 // Filter der Serviceliste, URL-Werte statt Wie (bearbeitung = 0/leer, fertig = 1, abgeholt = 2)
