@@ -10,6 +10,8 @@ import { anzahlSki, bindungOffen } from "./skiZaehlung";
 export default function BindungButtons({ auftrag, auswahl, erledigt, sekunden }: ServiceAktionenKontext & { sekunden?: number }) {
     const queryClient = useQueryClient();
     const offen = auswahl.filter(bindungOffen);
+    // Kein Service: mit der Bindungsprüfung ist der Ski fertig (macht die API)
+    const nurBindung = offen.filter((ski) => ski.nur_bindung).length;
 
     async function bindungGeprueft() {
         const { ok, mail } = await setBindungChecked(offen.map((ski) => ski.id));
@@ -19,7 +21,8 @@ export default function BindungButtons({ auftrag, auswahl, erledigt, sekunden }:
         }
         queryClient.invalidateQueries({ queryKey: ["skiserviceList"] });
         await queryClient.invalidateQueries({ queryKey: ["serviceAuftragDetails", auftrag.id] });
-        erledigt({ ok: true, text: `Bindung bei ${anzahlSki(offen.length)} geprüft`, mail: mail && { status: mail, art: "fertig" } });
+        const fertig = nurBindung > 0 ? `, ${nurBindung === offen.length ? "damit fertig" : `${anzahlSki(nurBindung)} damit fertig`}` : "";
+        erledigt({ ok: true, text: `Bindung bei ${anzahlSki(offen.length)} geprüft${fertig}`, mail: mail && { status: mail, art: "fertig" } });
     }
 
     // Nichts zu prüfen: sagen warum, statt nur den Button zu sperren
@@ -32,6 +35,9 @@ export default function BindungButtons({ auftrag, auswahl, erledigt, sekunden }:
         <div className="space-y-2">
             {auswahl.length > 0 && offen.length === 0 && (
                 <p className="text-sm text-muted-foreground">{nichtsOffen()}</p>
+            )}
+            {nurBindung > 0 && (
+                <p className="text-sm text-muted-foreground">Nur Bindungscheck: der Ski wird mit der Prüfung fertig.</p>
             )}
             <CountdownAktion
                 schluessel={offen.map((ski) => ski.id).join(",")}

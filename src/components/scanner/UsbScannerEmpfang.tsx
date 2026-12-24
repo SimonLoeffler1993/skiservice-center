@@ -34,11 +34,12 @@ function kurz(code: string): string {
 }
 
 /**
- * Scannen auf Startseite und Übersichtsseiten: ein Etikett öffnet den Auftrag bzw. Verleih mit
+ * Scannen auf Startseite, Übersichts- und Detailseiten: ein Etikett öffnet den Auftrag bzw. Verleih mit
  * hervorgehobenem Ski/Material, eine Ski- oder Schuh-Nr. das Material.
  * Der Knopf unten rechts öffnet ein Menü:
  * - USB-Scanner ein/aus (gemerkt nur in diesem Browser). Gescannt wird außerhalb von Eingabefeldern,
- *   der Scanner muss dasselbe Tastaturlayout nutzen wie das Gerät.
+ *   der Scanner muss dasselbe Tastaturlayout nutzen wie das Gerät. Solange ein Dialog offen ist
+ *   (z.B. Ski bearbeiten), wird ein Scan verworfen, damit keine Eingaben verloren gehen.
  * - Mit der Kamera scannen (einmalig, Dialog mit KameraVorschau).
  */
 export default function UsbScannerEmpfang() {
@@ -58,6 +59,11 @@ export default function UsbScannerEmpfang() {
     // Gemeinsam für USB-Scanner und Kamera
     async function codeVerarbeiten(code: string, quelle: "usb" | "kamera") {
         const nr = ++scanNr.current;
+        // Nicht aus einem offenen Dialog wegnavigieren (der eigene Kamera-Dialog pausiert den USB-Scanner selbst)
+        if (quelle === "usb" && document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+            setHinweis({ art: "fehler", text: "Erst den offenen Dialog schließen, dann erneut scannen." });
+            return;
+        }
         const etikett = etikettAuswerten(code);
         if (etikett) {
             setHinweis(null);

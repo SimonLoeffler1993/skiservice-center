@@ -1,3 +1,4 @@
+import UsbScannerEmpfang from "@/components/scanner/UsbScannerEmpfang";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 
 import SaisonverleihAnzeigeUebersicht from "@/components/saisonverleih/anzeige/Uebersicht";
@@ -23,6 +24,7 @@ export default async function SaisonverleihAnzeigen({ params, searchParams }: {
 
     return (
         <div className="container mx-auto p-4 space-y-6">
+            <UsbScannerEmpfang />
             <HydrationBoundary state={dehydrate(queryClient)}>
                 <SaisonverleihAnzeigeUebersicht saisonverleihID={Number(id)} hervorheben={material ? Number(material) : undefined} />
             </HydrationBoundary>

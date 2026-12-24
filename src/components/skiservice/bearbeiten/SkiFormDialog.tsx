@@ -65,6 +65,8 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
     const service = watch("service");
     const dienstleistungId = watch("dienstleistung_id");
     const bindungCheck = watch("bindung_check");
+    // Kein Service: Preis 0, Bindungscheck vorbelegt
+    const nurBindung = !!servicePreise.find((p) => p.id === dienstleistungId)?.KeinService;
 
     function onSubmit(werte: FormWerte) {
         if (!werte.service || Number.isNaN(werte.preis) || werte.preis < 0) {
@@ -142,7 +144,8 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                                 if (!preis) return;
                                 setValue("dienstleistung_id", preis.id);
                                 setValue("service", preis.Service);
-                                setValue("preis", preis.Preis);
+                                setValue("preis", preis.KeinService ? 0 : preis.Preis);
+                                if (preis.KeinService) setValue("bindung_check", true);
                             }}
                             disabled={bezahlt}
                         >
@@ -170,6 +173,7 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                             step="0.01"
                             min={0}
                             disabled={bezahlt}
+                            readOnly={nurBindung}
                             {...register("preis", { valueAsNumber: true })}
                         />
                     </div>
@@ -183,6 +187,9 @@ export default function SkiFormDialog({ auftragId, ski, bezahlt, kundeId }: SkiF
                         />
                         <span className="text-sm">Bindung prüfen / einstellen</span>
                     </label>
+                    {nurBindung && bindungCheck && (
+                        <p className="text-xs text-muted-foreground">Kein Service: der Ski bekommt nur den Bindungscheck und ist mit der Bindungsprüfung fertig.</p>
+                    )}
                     {bindungCheck && (
                         <Controller
                             control={control}

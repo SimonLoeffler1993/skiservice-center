@@ -30,3 +30,27 @@ export async function pruefeBackend(): Promise<BackendZustand> {
         return "api";
     }
 }
+
+export type ApiVersionErgebnis =
+    | { success: true; data: { version: string; commit: string | null } }
+    | { success: false };
+
+/** Installierte Version der API für die Seite „Über“, nie gecacht. */
+export async function holeApiVersion(): Promise<ApiVersionErgebnis> {
+    try {
+        const response = await fetch(`${config.backendUrl}/api/v1/health/version`, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) {
+            console.error("Version: API antwortet mit", response.status);
+            return { success: false };
+        }
+        const daten = await response.json();
+        if (typeof daten?.version !== "string") return { success: false };
+        return { success: true, data: { version: daten.version, commit: typeof daten.commit === "string" ? daten.commit : null } };
+    } catch (error) {
+        console.error("Version: API nicht erreichbar:", error);
+        return { success: false };
+    }
+}
