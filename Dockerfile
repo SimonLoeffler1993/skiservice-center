@@ -91,6 +91,10 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
+# Kurzer Commit-Hash, von GitHub Actions übergeben (Anzeige auf der Seite „Über“)
+ARG APP_COMMIT=
+ENV APP_COMMIT=$APP_COMMIT
+
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the run time.
