@@ -1,5 +1,5 @@
 import {
-    CalendarDays, ClipboardList, Euro, Gauge, KeyRound, List, type LucideIcon, Mail, Package, Receipt, ScanLine, Settings, ShoppingBag, Snowflake, UserCog, Users, Wrench,
+    CalendarDays, ClipboardList, Euro, Gauge, Info, KeyRound, List, type LucideIcon, Mail, Package, Receipt, ScanLine, Settings, ShoppingBag, Snowflake, UserCog, Users, Wrench,
 } from "lucide-react";
 
 export type MenueLink = {
@@ -66,6 +66,7 @@ export const MENUE_GRUPPEN: MenueGruppe[] = [
             { titel: "Benutzer", recht: "benutzer.verwalten", href: "/verwalten/benutzer", icon: UserCog, kachelTitel: "Benutzer", beschreibung: "Benutzer, Gruppen und Rollen mit ihren Rechten, Freigaben für die OIDC-Anmeldung." },
             { titel: "Geräte", recht: "geraete.verwalten", href: "/verwalten/geraete", icon: KeyRound, kachelTitel: "Geräte", beschreibung: "Geräteschlüssel für Scanner und Kundenterminal, angemeldete Tablets und Kassen." },
             { titel: "Einstellungen", recht: "einstellungen.verwalten", href: "/verwalten/einstellungen", icon: Settings, kachelTitel: "Einstellungen", beschreibung: "Firma, Drucker, E-Mail, Lexware und Scanner." },
+            { titel: "Über", href: "/verwalten/ueber", icon: Info, kachelTitel: "Über", beschreibung: "Installierte Version von Center und API.", startseiteUnten: true },
         ],
     },
 ];
