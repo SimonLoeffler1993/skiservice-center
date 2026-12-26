@@ -51,7 +51,7 @@ export async function holeStatus(): Promise<ApiAntwort<AuthStatus>> {
     }
 }
 
-/** Aktueller Bediener und Gerät. Ohne Anmeldung beides null. */
+/** Aktueller Bediener und Gerät. Ohne Anmeldung beides null, mit unklar = konnte nicht geprüft werden. */
 export async function holeIch(): Promise<Ich> {
     const leer: Ich = { benutzer: null, geraet: null, methode: null };
     const tokens = await leseTokens();
@@ -62,11 +62,13 @@ export async function holeIch(): Promise<Ich> {
             // Bediener abgelaufen: das Gerät kann noch angemeldet sein
             response = await fetch(`${API()}/ich`, { cache: "no-store", headers: { Authorization: `Bearer ${tokens.geraet}` } });
         }
-        if (!response.ok) return leer;
+        // Nur 401 heißt wirklich "nicht (mehr) angemeldet"
+        if (response.status === 401) return leer;
+        if (!response.ok) return { ...leer, unklar: true };
         const daten = IchSchema.safeParse(await response.json());
-        return daten.success ? daten.data : leer;
+        return daten.success ? daten.data : { ...leer, unklar: true };
     } catch {
-        return leer;
+        return { ...leer, unklar: true };
     }
 }
 

@@ -48,7 +48,9 @@ export const IchSchema = z.object({
     geraet: IchGeraetSchema.nullable(),
     methode: z.string().nullish(),
 });
-export type Ich = z.infer<typeof IchSchema>;
+// unklar: Cookies sind da, die API konnte sie aber gerade nicht prüfen (Fehler, nicht erreichbar).
+// Das ist keine Abmeldung: niemanden zur Anmeldung schicken und keine Cookies löschen
+export type Ich = z.infer<typeof IchSchema> & { unklar?: boolean };
 
 export const AnmeldeAntwortSchema = z.object({
     geraet_token: z.string().nullable(),
