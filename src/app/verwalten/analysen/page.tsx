@@ -15,7 +15,7 @@ type AnalysenSeiteProps = {
 
 export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps) {
     await rechtSeite("analysen.ansehen");
-    const saisonDaten = await getSaisonDaten();
+    const saisonDaten = await getSaisonDaten(true);
     if (!saisonDaten.success) return <BackendFehler meldung={saisonDaten.error} />;
 
     const { reiter, links, rechts, saisons, stichtag, groesse, tag, diagramm, dauer, verlauf, werte, k } = await searchParams;
