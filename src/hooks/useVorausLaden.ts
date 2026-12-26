@@ -9,6 +9,8 @@ type VorausLadenProps<T> = {
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
     fetchNextPage: () => unknown;
+    // Nachladen gescheitert: nicht endlos wiederholen, der Listenfuß bietet "Erneut versuchen" an
+    nachladenFehler?: boolean;
     // Ändert sich der Wert (z.B. neue Suche), beginnt die Anzeige wieder bei Seite 1
     neuBeginnenBei?: unknown;
 };
@@ -18,7 +20,7 @@ type VorausLadenProps<T> = {
  * Kommt das Listenende in Sichtweite, erscheint die gepufferte Seite sofort und
  * im Hintergrund wird die nächste geholt. So entsteht beim Scrollen keine Ladepause.
  */
-export function useVorausLaden<T>({ seiten = [], hasNextPage, isFetchingNextPage, fetchNextPage, neuBeginnenBei }: VorausLadenProps<T>) {
+export function useVorausLaden<T>({ seiten = [], hasNextPage, isFetchingNextPage, fetchNextPage, nachladenFehler = false, neuBeginnenBei }: VorausLadenProps<T>) {
     const [angezeigteSeiten, setAngezeigteSeiten] = useState(1);
     const [beginn, setBeginn] = useState(neuBeginnenBei);
     if (beginn !== neuBeginnenBei) {
@@ -31,10 +33,10 @@ export function useVorausLaden<T>({ seiten = [], hasNextPage, isFetchingNextPage
 
     // Puffer auffüllen: eine Seite mehr laden als angezeigt
     useEffect(() => {
-        if (hasNextPage && !isFetchingNextPage && geladen <= angezeigteSeiten) {
+        if (hasNextPage && !isFetchingNextPage && !nachladenFehler && geladen <= angezeigteSeiten) {
             fetchNextPage();
         }
-    }, [hasNextPage, isFetchingNextPage, geladen, angezeigteSeiten, fetchNextPage]);
+    }, [hasNextPage, isFetchingNextPage, nachladenFehler, geladen, angezeigteSeiten, fetchNextPage]);
 
     // Ende in Sicht: gepufferte Seite sofort anzeigen (State-Anpassung beim Rendern statt im Effekt)
     if (inView && geladen > angezeigteSeiten) {

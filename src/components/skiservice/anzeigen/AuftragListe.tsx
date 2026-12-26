@@ -5,7 +5,7 @@ import { Wrench } from "lucide-react";
 
 import { useListenAnsicht } from "@/components/liste/listenAnsicht";
 import ListenKopf from "@/components/liste/ListenKopf";
-import { LISTEN_RASTER, ListenFuss, ListenLeer, ListenSkeleton } from "@/components/liste/ListenTeile";
+import { LISTEN_RASTER, ListenFehler, ListenFuss, ListenLeer, ListenSkeleton } from "@/components/liste/ListenTeile";
 import { serviceListeOptions } from "@/hooks/useServiceListeOptions";
 import { useVorausLaden } from "@/hooks/useVorausLaden";
 import { ListenSortierung } from "@/types/liste";
@@ -25,7 +25,7 @@ type SkiAuftragListeProps = {
 }
 
 export default function AuftragListe({ saisonID, sortierung, suche, listenFilter, filter }: SkiAuftragListeProps) {
-    const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(serviceListeOptions(saisonID, sortierung, suche, listenFilter));
+    const { data, isPending, isLoadingError, isFetching, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery(serviceListeOptions(saisonID, sortierung, suche, listenFilter));
     // Das Ausblenden der erledigten ist der Standard und zählt nicht als gesetzter Filter
     const { erledigte, ...gesetzteFilter } = listenFilter;
     const gefiltert = Object.values(gesetzteFilter).some(Boolean);
@@ -33,14 +33,14 @@ export default function AuftragListe({ saisonID, sortierung, suche, listenFilter
     // Kacheln oder Liste, aus der URL oder im Browser gemerkt
     const ansicht = useListenAnsicht();
     // Immer eine Seite voraus laden, damit das Scrollen ohne Pause läuft
-    const { items, ref, laedt, alleGeladen } = useVorausLaden({ seiten: data?.pages, hasNextPage, isFetchingNextPage, fetchNextPage, neuBeginnenBei: suche });
+    const { items, ref, laedt, alleGeladen } = useVorausLaden({ seiten: data?.pages, hasNextPage, isFetchingNextPage, fetchNextPage, nachladenFehler: isFetchNextPageError, neuBeginnenBei: suche });
 
     return (
         <section className="space-y-5">
             <ListenKopf
                 titel="Skiservice"
                 icon={Wrench}
-                unterzeile={isPending ? "Aufträge werden geladen..." : `${items.length}${alleGeladen ? "" : "+"} Aufträge`}
+                unterzeile={isPending ? "Aufträge werden geladen..." : isLoadingError ? "Nicht geladen" : `${items.length}${alleGeladen ? "" : "+"} Aufträge`}
                 neuHref="/skiservice/erstellen"
                 neuText="Neuer Auftrag"
             >
@@ -49,6 +49,8 @@ export default function AuftragListe({ saisonID, sortierung, suche, listenFilter
 
             {isPending ? (
                 <ListenSkeleton ansicht={ansicht} />
+            ) : isLoadingError ? (
+                <ListenFehler titel="Aufträge konnten nicht geladen werden" laedt={isFetching} nochmal={refetch} />
             ) : items.length === 0 ? (
                 <ListenLeer icon={Wrench} titel={suche ? `Keine Treffer für „${suche}“` : gefiltert ? "Keine Aufträge passend zum Filter" : keineText} neuHref="/skiservice/erstellen" neuText="Neuer Auftrag" />
             ) : ansicht === "liste" ? (
@@ -60,7 +62,7 @@ export default function AuftragListe({ saisonID, sortierung, suche, listenFilter
                     ))}
                 </div>
             )}
-            <ListenFuss sentinel={ref} laedt={laedt} alleGeladen={alleGeladen} anzahl={items.length} einheit="Aufträge" />
+            <ListenFuss sentinel={ref} laedt={laedt} alleGeladen={alleGeladen} anzahl={items.length} einheit="Aufträge" fehler={isFetchNextPageError} nochmal={fetchNextPage} />
         </section>
     )
 }

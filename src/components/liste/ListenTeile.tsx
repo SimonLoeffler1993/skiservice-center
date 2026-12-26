@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Loader2, Plus, type LucideIcon } from "lucide-react";
+import { ChevronRight, Loader2, Plus, ServerCrash, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,20 +36,43 @@ export function ListenKarte({ href, children, className, aktion }: { href: strin
 }
 
 // Ende der Liste: Sentinel fürs Nachladen und dezenter Status
-export function ListenFuss({ sentinel, laedt, alleGeladen, anzahl, einheit }: {
+export function ListenFuss({ sentinel, laedt, alleGeladen, anzahl, einheit, fehler = false, nochmal }: {
     sentinel: (element: Element | null) => void;
     laedt: boolean;
     alleGeladen: boolean;
     anzahl: number;
     einheit: string;
+    // Nachladen gescheitert
+    fehler?: boolean;
+    nochmal?: () => unknown;
 }) {
     return (
         <div ref={sentinel} className="flex min-h-12 items-center justify-center text-sm text-muted-foreground">
-            {laedt ? (
+            {fehler ? (
+                <span className="flex items-center gap-3">
+                    Weitere {einheit} konnten nicht geladen werden.
+                    <Button variant="outline" onClick={() => nochmal?.()}>Erneut versuchen</Button>
+                </span>
+            ) : laedt ? (
                 <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Weitere werden geladen...</span>
             ) : alleGeladen && anzahl > 0 ? (
                 <span>Alle {anzahl} {einheit} geladen</span>
             ) : null}
+        </div>
+    );
+}
+
+// Laden gescheitert: nicht mit einer leeren Liste verwechseln
+export function ListenFehler({ titel, laedt, nochmal }: { titel: string; laedt: boolean; nochmal: () => unknown }) {
+    return (
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-destructive/40 bg-muted/30 px-6 py-14 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-background shadow-sm">
+                <ServerCrash className="h-7 w-7 text-destructive" />
+            </span>
+            <p className="text-lg font-medium">{titel}</p>
+            <Button variant="outline" className="h-10" disabled={laedt} onClick={() => nochmal()}>
+                {laedt ? "Versuche erneut..." : "Erneut versuchen"}
+            </Button>
         </div>
     );
 }
