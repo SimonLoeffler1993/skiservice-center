@@ -9,13 +9,15 @@ import type { Ich, IchBenutzer, IchGeraet } from "@/types/anmeldung";
 type BenutzerKontext = {
     benutzer: IchBenutzer | null;
     geraet: IchGeraet | null;
+    // Angemeldet, die API konnte die Sitzung beim Laden der Seite aber noch nicht prüfen
+    unklar: boolean;
     // Recht vorhanden? Ohne Anmeldung zählen die Rechte der Gruppe "Ohne Anmeldung" (im Übergang alles)
     darf: (recht: string) => boolean;
     aktualisieren: () => Promise<void>;
 };
 
 const Kontext = createContext<BenutzerKontext>({
-    benutzer: null, geraet: null, darf: () => true, aktualisieren: async () => {},
+    benutzer: null, geraet: null, unklar: false, darf: () => true, aktualisieren: async () => {},
 });
 
 export function useBenutzer() {
@@ -145,6 +147,7 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
     const wert: BenutzerKontext = {
         benutzer: ich.benutzer,
         geraet: ich.geraet,
+        unklar: Boolean(ich.unklar),
         darf: (recht: string) => {
             // Nicht prüfbar: alles zeigen, die API prüft jedes Recht selbst
             if (ich.unklar) return true;
