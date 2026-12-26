@@ -1,0 +1,46 @@
+import { ChartColumn } from "lucide-react";
+
+import Analysen from "@/components/analysen/Analysen";
+import { leseKonfiguration } from "@/components/analysen/experte/konfiguration";
+import BackendFehler from "@/components/saison/BackendFehler";
+import { getSaisonDaten } from "@/lib/saisonactions";
+import { rechtSeite } from "@/lib/seitenschutz";
+import { MAX_VERGLEICH } from "@/types/analysentypes";
+
+type AnalysenSeiteProps = {
+    // reiter=experte, saisons=1,2 und stichtag=0 (Vergleich), k = Konfiguration des Expertenmodus als JSON
+    searchParams: Promise<Partial<Record<"reiter" | "saisons" | "stichtag" | "k", string | string[]>>>;
+};
+
+export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps) {
+    await rechtSeite("analysen.ansehen");
+    const saisonDaten = await getSaisonDaten();
+    if (!saisonDaten.success) return <BackendFehler meldung={saisonDaten.error} />;
+
+    const { reiter, saisons, stichtag, k } = await searchParams;
+    const bekannt = saisonDaten.data.saisons.map((s) => s.ID);
+    const gewaehlt = typeof saisons === "string"
+        ? bekannt.filter((id) => saisons.split(",").includes(String(id))).slice(0, MAX_VERGLEICH)
+        : [];
+
+    return (
+        <section className="space-y-4">
+            <div>
+                <div className="flex items-center gap-2">
+                    <ChartColumn className="h-5 w-5 text-muted-foreground" />
+                    <h1 className="text-xl font-semibold">Analysen</h1>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    Umsatz ist der Auftragswert, auch noch nicht bezahlter Aufträge und Verleihe, ohne Rabatte. Stornierte Handware zählt nicht.
+                </p>
+            </div>
+            <Analysen
+                saisons={saisonDaten.data.saisons}
+                anfangReiter={reiter === "experte" ? "experte" : "vergleich"}
+                anfangSaisons={gewaehlt}
+                anfangStichtag={stichtag !== "0"}
+                anfangKonfiguration={leseKonfiguration(typeof k === "string" ? k : null)}
+            />
+        </section>
+    );
+}

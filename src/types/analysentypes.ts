@@ -1,0 +1,103 @@
+import { z } from "zod";
+
+export const MAX_ZEILENFELDER = 3;
+export const MAX_SPALTENFELDER = 2;
+export const MAX_VERGLEICH = 5;
+
+export const FeldSchema = z.enum([
+    "saison", "monat", "woche", "wochentag", "bereich", "leistung", "status", "bezahlstatus", "zahlungsart",
+    "skiart", "hersteller", "modell", "kunde", "kundenart", "plz", "ort",
+]);
+export type Feld = z.infer<typeof FeldSchema>;
+
+export const KennzahlSchema = z.enum(["umsatz", "positionen", "vorgaenge", "kunden", "durchschnitt"]);
+export type Kennzahl = z.infer<typeof KennzahlSchema>;
+
+export const AnalyseKatalogSchema = z.object({
+    felder: z.array(z.object({ schluessel: FeldSchema, titel: z.string(), gruppe: z.string() })),
+    kennzahlen: z.array(z.object({ schluessel: KennzahlSchema, titel: z.string(), euro: z.boolean() })),
+});
+export type AnalyseKatalog = z.infer<typeof AnalyseKatalogSchema>;
+
+export const PivotAnfrageSchema = z.object({
+    zeilen: z.array(FeldSchema).max(MAX_ZEILENFELDER).default([]),
+    spalten: z.array(FeldSchema).max(MAX_SPALTENFELDER).default([]),
+    kennzahlen: z.array(KennzahlSchema).min(1).default(["umsatz"]),
+    filter: z.array(z.object({ feld: FeldSchema, werte: z.array(z.string()) })).default([]),
+    // Feste Auswahl, leer: die neuesten nach letzte_saisons (0 = alle)
+    saisons: z.array(z.number().int()).default([]),
+    letzte_saisons: z.number().int().min(0).max(50).default(2),
+    stichtag: z.boolean().default(false),
+});
+export type PivotAnfrage = z.infer<typeof PivotAnfrageSchema>;
+
+export const AnzeigeSchema = z.enum(["wert", "zeile", "spalte", "vorsaison"]);
+export type Anzeige = z.infer<typeof AnzeigeSchema>;
+
+// Anfrage und wie sie angezeigt wird, so auch gespeichert
+export const AnalyseKonfigurationSchema = PivotAnfrageSchema.extend({
+    anzeige: AnzeigeSchema.default("wert"),
+    ansicht: z.enum(["tabelle", "diagramm"]).default("tabelle"),
+});
+export type AnalyseKonfiguration = z.infer<typeof AnalyseKonfigurationSchema>;
+
+// Werte in der Reihenfolge der Kennzahlen, null = nicht berechenbar
+const ZelleSchema = z.array(z.number().nullable());
+export type Zelle = z.infer<typeof ZelleSchema>;
+
+const PivotZeileSchema = z.object({
+    // Kürzer als die Anzahl der Zeilenfelder = Zwischensumme
+    pfad: z.array(z.string()),
+    zellen: z.array(ZelleSchema),
+    gesamt: ZelleSchema,
+});
+export type PivotZeile = z.infer<typeof PivotZeileSchema>;
+
+export const PivotErgebnisSchema = z.object({
+    spalten: z.array(z.array(z.string())),
+    zeilen: z.array(PivotZeileSchema),
+    gesamt: PivotZeileSchema,
+    saisons: z.array(z.string()),
+    ohne_datum: z.number().int(),
+});
+export type PivotErgebnis = z.infer<typeof PivotErgebnisSchema>;
+
+const VergleichWerteSchema = z.object({
+    umsatz: z.number(),
+    positionen: z.number().int(),
+    vorgaenge: z.number().int(),
+    kunden: z.number().int(),
+    durchschnitt: z.number().nullable(),
+});
+export type VergleichWerte = z.infer<typeof VergleichWerteSchema>;
+
+const VergleichZeileSchema = z.object({
+    bereich: z.string(),
+    leistung: z.string().nullable(),
+    werte: z.array(VergleichWerteSchema),
+});
+export type VergleichZeile = z.infer<typeof VergleichZeileSchema>;
+
+export const SaisonVergleichSchema = z.object({
+    // Älteste zuerst
+    saisons: z.array(z.object({
+        ID: z.number().int(),
+        Name: z.string(),
+        // Nur bis zu diesem Tag ausgewertet
+        bis: z.string().nullable(),
+        gesamt: VergleichWerteSchema,
+        verlauf: z.array(z.number().nullable()),
+    })),
+    wochen: z.array(z.string()),
+    bereiche: z.array(VergleichZeileSchema),
+    leistungen: z.array(VergleichZeileSchema),
+    ohne_datum: z.number().int(),
+});
+export type SaisonVergleich = z.infer<typeof SaisonVergleichSchema>;
+
+export const GespeicherteAnalyseSchema = z.object({
+    ID: z.number().int(),
+    Name: z.string(),
+    Konfiguration: AnalyseKonfigurationSchema,
+});
+export type GespeicherteAnalyse = z.infer<typeof GespeicherteAnalyseSchema>;

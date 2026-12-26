@@ -1,0 +1,85 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { FileDown } from "lucide-react";
+import { useState } from "react";
+
+import { ListenFehler, ListenSkeleton } from "@/components/liste/ListenTeile";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { analyseKatalogOptions, pivotOptions } from "@/hooks/useAnalysenOptions";
+import { type AnalyseKonfiguration, AnzeigeSchema } from "@/types/analysentypes";
+import type { SaisonsNamenListe } from "@/types/saison";
+import { urlSetzen } from "../url";
+import Baukasten from "./Baukasten";
+import Gespeicherte from "./Gespeicherte";
+import { alsAnfrage } from "./konfiguration";
+import PivotDiagramm from "./PivotDiagramm";
+import PivotTabelle from "./PivotTabelle";
+
+// Expertenmodus: Auswertung wie eine Pivot-Tabelle zusammenstellen. Der Stand steht als ?k= in der Adresse
+export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenListe; anfang: AnalyseKonfiguration }) {
+    const [k, setK] = useState(anfang);
+    const anfrage = alsAnfrage(k);
+    const katalog = useQuery(analyseKatalogOptions);
+    const pivot = useQuery(pivotOptions(anfrage));
+
+    function setzen(neu: AnalyseKonfiguration) {
+        setK(neu);
+        urlSetzen({ k: JSON.stringify(neu) });
+    }
+
+    if (katalog.isPending) return <ListenSkeleton ansicht="liste" />;
+    if (!katalog.data) return <ListenFehler titel={katalog.error?.message ?? "Die Felder konnten nicht geladen werden."} laedt={katalog.isFetching} nochmal={katalog.refetch} />;
+
+    const mitSaison = k.spalten.includes("saison");
+    const schluessel = JSON.stringify(anfrage);
+
+    return (
+        <div className="space-y-4">
+            <Gespeicherte konfiguration={k} oeffnen={setzen} />
+            <Baukasten katalog={katalog.data} saisons={saisons} konfiguration={k} aendern={(teil) => setzen({ ...k, ...teil })} />
+
+            <div className="flex flex-wrap items-center gap-3">
+                <div className="flex gap-1" role="group" aria-label="Ansicht">
+                    <Button className="h-10" variant={k.ansicht === "tabelle" ? "default" : "outline"} aria-pressed={k.ansicht === "tabelle"} onClick={() => setzen({ ...k, ansicht: "tabelle" })}>Tabelle</Button>
+                    <Button className="h-10" variant={k.ansicht === "diagramm" ? "default" : "outline"} aria-pressed={k.ansicht === "diagramm"} onClick={() => setzen({ ...k, ansicht: "diagramm" })}>Diagramm</Button>
+                </div>
+                {k.ansicht === "tabelle" && (
+                    <div className="flex items-center gap-2">
+                        <Label htmlFor="analyse-anzeige" className="text-muted-foreground">Anzeigen als</Label>
+                        <Select value={k.anzeige === "vorsaison" && !mitSaison ? "wert" : k.anzeige} onValueChange={(wert) => setzen({ ...k, anzeige: AnzeigeSchema.parse(wert) })}>
+                            <SelectTrigger id="analyse-anzeige" className="min-w-52 bg-background data-[size=default]:h-10"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="wert">Wert</SelectItem>
+                                <SelectItem value="zeile">% der Zeile</SelectItem>
+                                <SelectItem value="spalte">% der Spalte</SelectItem>
+                                <SelectItem value="vorsaison" disabled={!mitSaison}>Veränderung zur Vorsaison{!mitSaison && " (Saison in die Spalten)"}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                )}
+                {pivot.data && (
+                    <Button asChild variant="outline" className="h-10 sm:ml-auto">
+                        <a href={`/api/export/analysen?k=${encodeURIComponent(schluessel)}`}><FileDown /> Excel (Werte)</a>
+                    </Button>
+                )}
+            </div>
+
+            {pivot.isPending ? <ListenSkeleton ansicht="liste" />
+                : !pivot.data ? <ListenFehler titel={pivot.error?.message ?? "Die Auswertung konnte nicht geladen werden."} laedt={pivot.isFetching} nochmal={pivot.refetch} />
+                    : pivot.data.gesamt.gesamt.every((wert) => !wert) && pivot.data.zeilen.length === 0 ? (
+                        <p className="rounded-xl border border-dashed px-6 py-10 text-center text-muted-foreground">Für diese Auswahl gibt es keine Daten.</p>
+                    ) : k.ansicht === "diagramm"
+                        ? <PivotDiagramm ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} saisons={saisons} />
+                        : <PivotTabelle key={schluessel} ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} />}
+            {pivot.data && (
+                <p className="text-sm text-muted-foreground">
+                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. Vorgänge und Kunden zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen.
+                    {pivot.data.ohne_datum > 0 && ` ${pivot.data.ohne_datum} Positionen haben kein Datum.`}
+                </p>
+            )}
+        </div>
+    );
+}
