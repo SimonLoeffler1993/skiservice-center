@@ -9,7 +9,7 @@ import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe } from "../ReihenDiagramm";
 
 const MAX_GRUPPEN = 40;
-// Nur diese ergeben zusammengezählt wieder das Ganze. Vorgänge und Kunden kommen in mehreren Zeilen vor
+// Nur diese ergeben zusammengezählt wieder das Ganze. Aufträge und Kunden kommen in mehreren Zeilen vor
 const ADDIERBAR: Kennzahl[] = ["umsatz", "positionen"];
 
 // Eine laufende Saison endet als Linie beim letzten Wert, statt in künftigen Monaten auf 0 zu fallen

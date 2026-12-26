@@ -9,7 +9,7 @@ import { kennzahlFormat, prozentText, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
 import { anteil, sortiere, type Sortierung, vorsaisonSpalten } from "./pivotRechnen";
 
-const DURCHSCHNITTE: Kennzahl[] = ["durchschnitt", "je_position", "ski_je_auftrag"];
+const DURCHSCHNITTE: Kennzahl[] = ["durchschnitt", "je_position", "ski_je_auftrag", "tage_bis_fertig"];
 const EINZUG = ["", "pl-7", "pl-11"];
 
 // Pivot-Tabelle mit Zwischensummen und Gesamt. Beim Wechsel der Auswertung neu einhängen (key), sonst passt die Sortierung nicht
@@ -43,7 +43,7 @@ export default function PivotTabelle({ ergebnis, konfiguration: k, katalog }: {
         if (anzeige === "wert") return text;
         const prozent = anteil(anzeige, zeile, ergebnis.gesamt, spalte, nr, vorsaison);
         if (anzeige === "vorsaison") {
-            return <>{text}{spalte !== "gesamt" && vorsaison[spalte] !== null && <Veraenderung anteil={prozent} className="flex justify-end text-xs font-normal" />}</>;
+            return <>{text}{spalte !== "gesamt" && vorsaison[spalte] !== null && <Veraenderung wenigerIstBesser={schluessel === "tage_bis_fertig"} anteil={prozent} className="flex justify-end text-xs font-normal" />}</>;
         }
         // Ein Durchschnitt hat keinen Anteil am Ganzen
         return DURCHSCHNITTE.includes(schluessel) ? text : prozentText(prozent);

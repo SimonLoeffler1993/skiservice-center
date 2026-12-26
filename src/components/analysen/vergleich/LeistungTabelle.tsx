@@ -5,24 +5,27 @@ import { cn } from "@/lib/utils";
 import type { SaisonVergleich } from "@/types/analysentypes";
 import { veraenderung, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
-import { GROESSE, type Groesse } from "./groesse";
+import { type Groesse, groessenInfo, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 
 // Bereiche mit ihren Leistungen, links und rechts dieselben Zeilen; rechts dazu die Veränderung zu links
-export default function LeistungTabelle({ vergleich, links, rechts, groesse }: {
+export default function LeistungTabelle({ vergleich, links, rechts, groesse, tag }: {
     vergleich: SaisonVergleich;
     links: Seite | null;
     rechts: Seite;
     groesse: Groesse;
+    tag: Zaehltag;
 }) {
-    const { titel, format, wert } = GROESSE[groesse];
+    const { titel, format, wert, addierbar, wenigerIstBesser } = groessenInfo(groesse, tag);
+    // Neben den Anzahlen steht der Umsatz, wenn Platz ist
+    const mitUmsatz = addierbar && groesse !== "umsatz";
     const seiten = links ? [links, rechts] : [rechts];
     const zeilen = vergleich.bereiche
         .flatMap((b) => [b, ...vergleich.leistungen
             .filter((l) => l.bereich === b.bereich)
             // Größte zuerst, nach der rechten Saison
-            .sort((a, c) => c.werte[rechts.nr].umsatz - a.werte[rechts.nr].umsatz)])
-        .filter((z) => seiten.some((s) => wert(z.werte[s.nr]) !== null));
+            .sort((a, c) => (wert(c.werte[rechts.nr]) ?? 0) - (wert(a.werte[rechts.nr]) ?? 0))])
+        .filter((z) => seiten.some((s) => (addierbar ? wert(z.werte[s.nr]) : wert(z.werte[s.nr]) !== null)));
 
     return (
         <section data-diagramm="leistungen" className="space-y-3 rounded-xl border bg-card p-4">
@@ -34,6 +37,7 @@ export default function LeistungTabelle({ vergleich, links, rechts, groesse }: {
                             <TableRow>
                                 <TableHead>Leistung</TableHead>
                                 <TableHead className="text-right">{titel}</TableHead>
+                                {mitUmsatz && <TableHead className="hidden text-right @lg:table-cell">Umsatz</TableHead>}
                                 {istRechts && links && <TableHead className="text-right">zu {links.saison.Name}</TableHead>}
                             </TableRow>
                         </TableHeader>
@@ -47,7 +51,8 @@ export default function LeistungTabelle({ vergleich, links, rechts, groesse }: {
                                     <TableRow key={`${z.bereich}|${z.leistung ?? ""}`} className={cn("h-10", z.leistung === null && "bg-muted/50 font-semibold")}>
                                         <TableCell title={name} className={cn("w-full max-w-0 truncate", z.leistung !== null && "pl-6")}>{name}</TableCell>
                                         <TableCell className="text-right tabular-nums">{wertText(von(s), format)}</TableCell>
-                                        {istRechts && links && <TableCell className="text-right"><Veraenderung anteil={veraenderung(von(s), von(links))} /></TableCell>}
+                                        {mitUmsatz && <TableCell className="hidden text-right tabular-nums @lg:table-cell">{wertText(von(s) === null ? null : z.werte[s.nr].umsatz, "euro")}</TableCell>}
+                                        {istRechts && links && <TableCell className="text-right"><Veraenderung wenigerIstBesser={wenigerIstBesser} anteil={veraenderung(von(s), von(links))} /></TableCell>}
                                     </TableRow>
                                 );
                             })}

@@ -17,7 +17,7 @@ export function gemeinsameSkala(gruppen: Gruppe[], reihen: Reihe[], gestapelt: b
     const zehner = 10 ** Math.floor(Math.log10(roh));
     const rund = ([1, 2, 5, 10].find((f) => f * zehner >= roh) ?? 10) * zehner;
     // Anzahlen und Euro ohne Cent brauchen ganze Schritte
-    const schritt = format === "komma" ? rund : Math.max(1, rund);
+    const schritt = format === "euro" || format === "zahl" ? Math.max(1, rund) : rund;
     const erster = Math.floor(min / schritt);
     const letzter = Math.max(erster + 1, Math.ceil(max / schritt));
     return Array.from({ length: letzter - erster + 1 }, (_, nr) => Math.round((erster + nr) * schritt * 1000) / 1000);

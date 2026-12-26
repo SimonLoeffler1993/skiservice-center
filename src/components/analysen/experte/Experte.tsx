@@ -86,8 +86,8 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
                         : <PivotTabelle key={schluessel} ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} />}
             {pivot.data && (
                 <p className="text-sm text-muted-foreground">
-                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. Vorgänge, Kunden und Ski zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen.
-                    {pivot.data.ohne_datum > 0 && ` ${pivot.data.ohne_datum} Positionen haben kein Datum.`}
+                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. Aufträge, Verleihe, Kunden und Ski zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen.
+                    {pivot.data.ohne_datum > 0 && ` ${pivot.data.ohne_datum} Services haben kein Datum.`}
                 </p>
             )}
         </div>

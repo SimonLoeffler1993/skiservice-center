@@ -11,7 +11,7 @@ import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
 import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
-import { GROESSE, type Groesse, summe } from "./groesse";
+import { type Groesse, groessenInfo, summe, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 import { typHinweis, zeigbarerTyp } from "./typ";
 
@@ -28,35 +28,36 @@ function wochenWerte(saison: VergleichSaison, jeWoche: boolean, bereich?: string
 }
 
 // Die gewählte Größe über die Saison, links und rechts mit derselben Skala und denselben Kalenderwochen
-export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, anfangTyp, anfangJeWoche }: {
+export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag, anfangTyp, anfangJeWoche }: {
     vergleich: SaisonVergleich;
     links: Seite | null;
     rechts: Seite;
     groesse: Groesse;
+    tag: Zaehltag;
     anfangTyp: DiagrammTyp;
     anfangJeWoche: boolean;
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangTyp);
     const [jeWoche, setJeWoche] = useState(anfangJeWoche);
-    const { titel, format, addierbar, wert } = GROESSE[groesse];
+    const { titel, format, addierbar, wert } = groessenInfo(groesse, tag);
     const { wochen } = vergleich;
     const seiten = links ? [links, rechts] : [rechts];
     const typ = zeigbarerTyp(gewaehlt, addierbar, seiten.some((s) => s.saison.monate.some((m) => (wert(m) ?? 0) < 0)));
 
     function typSetzen(neu: DiagrammTyp) {
         setGewaehlt(neu);
-        urlSetzen({ verlauf: neu === "linie" ? null : neu });
+        urlSetzen({ verlauf: neu === "saeulen" ? null : neu });
     }
 
     function jeWocheSetzen(an: boolean) {
         setJeWoche(an);
-        urlSetzen({ werte: an ? "woche" : null });
+        urlSetzen({ werte: an ? null : "aufgelaufen" });
     }
 
     // Gestapelt teilt jede Woche nach Bereich, sonst eine Reihe in der Farbe der Saison
     const gestapelt = typ === "gestapelt";
     const reihen = (s: Seite): Reihe[] => gestapelt
-        ? vergleich.bereiche.map((b) => ({ schluessel: b.bereich, name: b.bereich, farbe: bereichFarbe(b.bereich) }))
+        ? vergleich.bereiche.filter((b) => seiten.some((e) => wert(b.werte[e.nr]))).map((b) => ({ schluessel: b.bereich, name: b.bereich, farbe: bereichFarbe(b.bereich) }))
         : [{ schluessel: "wert", name: s.saison.Name, farbe: s.farbe }];
     function gruppen(s: Seite): Gruppe[] {
         const werte = reihen(s).map((r) => [r.schluessel, wochenWerte(s.saison, jeWoche, gestapelt ? r.schluessel : undefined)] as const);
@@ -96,7 +97,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, anf
             </div>
             {typ !== gewaehlt && <p className="text-sm text-muted-foreground">{typHinweis(titel, addierbar)}</p>}
 
-            {wochen.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Noch keine Vorgänge in diesen Saisons.</p> : (
+            {wochen.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Noch nichts in diesen Saisons.</p> : (
                 <Paar links={links} rechts={rechts}>
                     {(s) => typ === "kreis" ? <KreisDiagramm format={format} stuecke={stuecke(s)} /> : (
                         <>

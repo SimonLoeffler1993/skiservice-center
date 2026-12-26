@@ -8,9 +8,19 @@ function vorlage(name: string, teil: Partial<AnalyseKonfiguration>): Vorlage {
 
 // Fertige Auswertungen zum Start. Saisons nur relativ ("letzte 3"), damit sie nächstes Jahr noch passen
 export const VORLAGEN: Vorlage[] = [
+    vorlage("Services je Leistung und Saison", {
+        zeilen: ["bereich", "leistung"], spalten: ["saison"], kennzahlen: ["positionen", "umsatz"], letzte_saisons: 3, stichtag: true, anzeige: "vorsaison", datum: "fertig",
+    }),
+    vorlage("Auslastung je Kalenderwoche", {
+        zeilen: ["woche"], spalten: ["saison"], kennzahlen: ["positionen"], letzte_saisons: 3, datum: "fertig", ansicht: "diagramm",
+        filter: [{ feld: "bereich", werte: ["Skiservice", "Leihski-Service"] }],
+    }),
+    vorlage("Dauer bis fertig", {
+        zeilen: ["dauer"], spalten: ["saison"], kennzahlen: ["ski", "tage_bis_fertig"], letzte_saisons: 3, filter: [{ feld: "bereich", werte: ["Skiservice"] }],
+    }),
     vorlage("Umsatz je Leistung und Saison", { zeilen: ["bereich", "leistung"], spalten: ["saison"], letzte_saisons: 3, stichtag: true, anzeige: "vorsaison" }),
     vorlage("Umsatz je Monat", { zeilen: ["monat"], spalten: ["saison"], letzte_saisons: 3, diagramm: "linie" }),
-    vorlage("Stoßzeiten nach Wochentag", { zeilen: ["wochentag"], spalten: ["bereich"], kennzahlen: ["vorgaenge"], letzte_saisons: 1 }),
+    vorlage("Stoßzeiten nach Wochentag", { zeilen: ["wochentag"], spalten: ["bereich"], kennzahlen: ["positionen", "vorgaenge"], letzte_saisons: 1 }),
     vorlage("Neu- und Stammkunden", { zeilen: ["kundenart"], spalten: ["saison"], kennzahlen: ["kunden", "umsatz", "durchschnitt"], letzte_saisons: 3 }),
     vorlage("Woher die Kunden kommen", { zeilen: ["plz", "ort"], spalten: ["saison"], kennzahlen: ["kunden", "umsatz"] }),
     vorlage("Leihski nach Hersteller und Modell", {
@@ -38,6 +48,6 @@ export function leseKonfiguration(text: string | null): AnalyseKonfiguration {
 export function alsAnfrage(k: AnalyseKonfiguration): PivotAnfrage {
     return {
         zeilen: k.zeilen, spalten: k.spalten, kennzahlen: k.kennzahlen, filter: k.filter.filter((f) => f.werte.length > 0),
-        saisons: k.saisons, letzte_saisons: k.letzte_saisons, stichtag: k.stichtag,
+        saisons: k.saisons, letzte_saisons: k.letzte_saisons, stichtag: k.stichtag, datum: k.datum,
     };
 }

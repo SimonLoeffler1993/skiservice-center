@@ -4,12 +4,12 @@ export const MAX_ZEILENFELDER = 3;
 export const MAX_SPALTENFELDER = 2;
 
 export const FeldSchema = z.enum([
-    "saison", "monat", "woche", "wochentag", "bereich", "leistung", "status", "bezahlstatus", "zahlungsart",
+    "saison", "monat", "woche", "wochentag", "bereich", "leistung", "status", "bezahlstatus", "zahlungsart", "dauer",
     "skiart", "hersteller", "modell", "kunde", "kundenart", "plz", "ort",
 ]);
 export type Feld = z.infer<typeof FeldSchema>;
 
-export const KennzahlSchema = z.enum(["umsatz", "positionen", "vorgaenge", "kunden", "durchschnitt", "je_position", "ski", "ski_je_auftrag"]);
+export const KennzahlSchema = z.enum(["umsatz", "positionen", "vorgaenge", "verleihe", "kunden", "durchschnitt", "je_position", "ski", "ski_je_auftrag", "tage_bis_fertig"]);
 export type Kennzahl = z.infer<typeof KennzahlSchema>;
 
 export const AnalyseKatalogSchema = z.object({
@@ -27,6 +27,8 @@ export const PivotAnfrageSchema = z.object({
     saisons: z.array(z.number().int()).default([]),
     letzte_saisons: z.number().int().min(0).max(50).default(2),
     stichtag: z.boolean().default(false),
+    // Tag für Monat, Woche, Wochentag und Stichtag
+    datum: z.enum(["annahme", "fertig"]).default("annahme"),
 });
 export type PivotAnfrage = z.infer<typeof PivotAnfrageSchema>;
 
@@ -72,16 +74,31 @@ export type PivotErgebnis = z.infer<typeof PivotErgebnisSchema>;
 // Werte, die sich über Wochen, Monate und Bereiche addieren lassen
 const ZeitraumWerteSchema = z.object({
     umsatz: z.number(),
+    // Services, am Tag der Annahme und am Tag der Fertigstellung gezählt
     positionen: z.number().int(),
+    positionen_fertig: z.number().int(),
+    // Services, die Umsatz bringen können (ohne Leihski-Service)
+    positionen_umsatz: z.number().int(),
+    // Aufträge mit ihrem Umsatz und ihre Ski, nur Skiservice
     vorgaenge: z.number().int(),
-    // Verschiedene Ski und Aufträge, nur Skiservice
+    umsatz_auftraege: z.number(),
     ski: z.number().int(),
-    auftraege: z.number().int(),
+    verleihe: z.number().int(),
+    // Fertige Ski und ihre Tage von der Annahme bis zur Fertigstellung
+    dauer_ski: z.number().int(),
+    dauer_tage: z.number().int(),
 });
 export type ZeitraumWerte = z.infer<typeof ZeitraumWerteSchema>;
 
 // Durchschnitte rechnet vergleich/groesse.ts, damit sie überall gleich gerundet sind
-const VergleichWerteSchema = ZeitraumWerteSchema.extend({ kunden: z.number().int() });
+const VergleichWerteSchema = ZeitraumWerteSchema.extend({
+    kunden: z.number().int(),
+    // Angenommen, aber noch nicht fertig
+    offen: z.number().int(),
+    dauer_max: z.number().int().nullable(),
+    // Ski je Dauer, in der Reihenfolge von dauer_stufen
+    dauer_stufen: z.array(z.number().int()),
+});
 export type VergleichWerte = z.infer<typeof VergleichWerteSchema>;
 
 const VergleichZeileSchema = z.object({
@@ -92,6 +109,7 @@ const VergleichZeileSchema = z.object({
 export type VergleichZeile = z.infer<typeof VergleichZeileSchema>;
 
 export const SaisonVergleichSchema = z.object({
+    dauer_stufen: z.array(z.string()),
     // Älteste zuerst
     saisons: z.array(z.object({
         ID: z.number().int(),

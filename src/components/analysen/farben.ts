@@ -5,9 +5,9 @@ export function serienFarbe(index: number): string {
     return `var(--serie-${(index % MAX_SERIEN) + 1})`;
 }
 
-const BEREICHE = ["Skiservice", "Saisonverleih", "Tagesverleih", "Handware"];
+const BEREICHE = ["Skiservice", "Saisonverleih", "Tagesverleih", "Handware", "Leihski-Service"];
 
-// Bereiche nehmen die hinteren vier Farben, damit sie neben den Saisonfarben nicht verwechselt werden
+// Bereiche beginnen bei der fünften Farbe, damit sie neben den Saisonfarben möglichst nicht verwechselt werden
 export function bereichFarbe(bereich: string): string {
     return serienFarbe(4 + Math.max(0, BEREICHE.indexOf(bereich)));
 }

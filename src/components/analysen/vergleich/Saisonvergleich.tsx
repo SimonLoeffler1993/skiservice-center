@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Euro, FileText, type LucideIcon, MountainSnow, Sigma, Users } from "lucide-react";
+import { CalendarDays, Clock, Euro, FileText, type LucideIcon, MountainSnow, Users, Wrench } from "lucide-react";
 import { useState } from "react";
 
 import { ListenFehler, ListenSkeleton } from "@/components/liste/ListenTeile";
@@ -18,18 +18,34 @@ import { datumText, type Format, veraenderung, wertText } from "../format";
 import { urlSetzen } from "../url";
 import Veraenderung from "../Veraenderung";
 import BereichDiagramm from "./BereichDiagramm";
-import { GROESSE, GROESSEN, type Groesse } from "./groesse";
+import DauerDiagramm from "./DauerDiagramm";
+import { type Groesse, groessenInfo, GROESSEN, type Zaehltag } from "./groesse";
 import LeistungTabelle from "./LeistungTabelle";
 import Paar, { type Seite } from "./Paar";
 import SaisonWahl from "./SaisonWahl";
 import VerlaufDiagramm from "./VerlaufDiagramm";
 
-const KACHELN: { titel: string; icon: LucideIcon; format: Format; wert: (werte: VergleichWerte) => number | null }[] = [
-    { ...GROESSE.umsatz, icon: Euro },
-    { ...GROESSE.vorgaenge, icon: FileText },
+type Kachel = {
+    titel: string;
+    icon: LucideIcon;
+    format: Format;
+    wenigerIstBesser?: boolean;
+    wert: (werte: VergleichWerte) => number | null;
+    // Kleine Angabe unter der Zahl
+    zusatz?: (werte: VergleichWerte) => string;
+};
+
+const kacheln = (tag: Zaehltag): Kachel[] => [
+    {
+        ...groessenInfo("services", tag), icon: Wrench,
+        zusatz: (w) => `${tag === "fertig" ? "fertig, " : "angenommen, davon "}${w.offen} noch offen`,
+    },
+    { ...groessenInfo("auftraege", tag), icon: FileText },
+    { ...groessenInfo("ski_je_auftrag", tag), icon: MountainSnow },
+    { ...groessenInfo("tage_bis_fertig", tag), icon: Clock, zusatz: (w) => (w.dauer_max === null ? "noch keine fertig" : `längster Fall: ${w.dauer_max} ${w.dauer_max === 1 ? "Tag" : "Tage"}`) },
+    { ...groessenInfo("verleihe", tag), icon: CalendarDays },
     { titel: "Kunden", icon: Users, format: "zahl", wert: (w) => w.kunden },
-    { ...GROESSE.je_vorgang, icon: Sigma },
-    { ...GROESSE.ski_je_auftrag, icon: MountainSnow },
+    { ...groessenInfo("umsatz", tag), icon: Euro },
 ];
 
 export type Paarung = { links: number; rechts: number };
@@ -44,19 +60,22 @@ function zuordnen(vergleich: SaisonVergleich, paar: Paarung | null): { links: Ve
     return { links, rechts };
 }
 
-export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, anfangGroesse, anfangDiagramm, anfangVerlauf, anfangJeWoche }: {
+export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, anfangGroesse, anfangTag, anfangDiagramm, anfangDauer, anfangVerlauf, anfangJeWoche }: {
     saisons: SaisonsNamenListe;
     // null: links die Vorsaison, rechts die aktuelle
     anfangPaar: Paarung | null;
     anfangStichtag: boolean;
     anfangGroesse: Groesse;
+    anfangTag: Zaehltag;
     anfangDiagramm: DiagrammTyp;
+    anfangDauer: DiagrammTyp;
     anfangVerlauf: DiagrammTyp;
     anfangJeWoche: boolean;
 }) {
     const [paar, setPaar] = useState(anfangPaar);
     const [stichtag, setStichtag] = useState(anfangStichtag);
     const [groesse, setGroesse] = useState(anfangGroesse);
+    const [tag, setTag] = useState(anfangTag);
     // Sortiert, damit Tauschen nichts neu lädt
     const ids = paar ? [paar.links, paar.rechts].sort((a, b) => a - b) : [];
     const { data, isPending, isFetching, isError, error, isPlaceholderData, refetch } = useQuery(saisonVergleichOptions(ids, stichtag));
@@ -81,7 +100,12 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
 
     function groesseSetzen(neu: Groesse) {
         setGroesse(neu);
-        urlSetzen({ groesse: neu === "umsatz" ? null : neu });
+        urlSetzen({ groesse: neu === "services" ? null : neu });
+    }
+
+    function tagSetzen(neu: Zaehltag) {
+        setTag(neu);
+        urlSetzen({ tag: neu === "fertig" ? null : neu });
     }
 
     const farben = saisonFarben(saisons.map((s) => s.ID), data?.saisons.map((s) => s.ID) ?? []);
@@ -98,10 +122,16 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Angezeigte Größe">
                     {GROESSEN.map((g) => (
                         <Button key={g} className="h-10" variant={g === groesse ? "default" : "outline"} aria-pressed={g === groesse} onClick={() => groesseSetzen(g)}>
-                            {GROESSE[g].titel}
+                            {groessenInfo(g, tag).titel}
                         </Button>
                     ))}
                 </div>
+                {groesse === "services" && (
+                    <div className="flex gap-1" role="group" aria-label="Services zählen">
+                        <Button className="h-10" variant={tag === "fertig" ? "default" : "outline"} aria-pressed={tag === "fertig"} onClick={() => tagSetzen("fertig")}>Nach Fertigstellung</Button>
+                        <Button className="h-10" variant={tag === "annahme" ? "default" : "outline"} aria-pressed={tag === "annahme"} onClick={() => tagSetzen("annahme")}>Nach Annahme</Button>
+                    </div>
+                )}
                 <Label className="font-normal">
                     <Checkbox checked={stichtag} onCheckedChange={(wert) => stichtagSetzen(wert === true)} />
                     Gleicher Stichtag (beide Saisons nur bis zum selben Kalendertag)
@@ -119,11 +149,12 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
                     <Paar links={links} rechts={rechts}>
                         {(s, istRechts) => (
                             <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
-                                {KACHELN.map(({ titel, icon, format, wert }) => (
+                                {kacheln(tag).map(({ titel, icon, format, wert, zusatz, wenigerIstBesser }) => (
                                     <KennzahlKachel key={titel} titel={titel} icon={icon} wert={wertText(wert(s.saison.gesamt), format)}>
+                                        {zusatz && <p>{zusatz(s.saison.gesamt)}</p>}
                                         {links && (istRechts ? (
                                             <p className="flex items-center gap-2">
-                                                <Veraenderung anteil={veraenderung(wert(s.saison.gesamt), wert(links.saison.gesamt))} />
+                                                <Veraenderung wenigerIstBesser={wenigerIstBesser} anteil={veraenderung(wert(s.saison.gesamt), wert(links.saison.gesamt))} />
                                                 <span>zu {links.saison.Name}</span>
                                             </p>
                                         ) : <p>Vergleichswert</p>)}
@@ -132,12 +163,14 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
                             </div>
                         )}
                     </Paar>
-                    <VerlaufDiagramm vergleich={data} links={links} rechts={rechts} groesse={groesse} anfangTyp={anfangVerlauf} anfangJeWoche={anfangJeWoche} />
-                    <BereichDiagramm vergleich={data} links={links} rechts={rechts} groesse={groesse} anfangTyp={anfangDiagramm} />
-                    <LeistungTabelle vergleich={data} links={links} rechts={rechts} groesse={groesse} />
+                    <VerlaufDiagramm vergleich={data} links={links} rechts={rechts} groesse={groesse} tag={tag} anfangTyp={anfangVerlauf} anfangJeWoche={anfangJeWoche} />
+                    <BereichDiagramm vergleich={data} links={links} rechts={rechts} groesse={groesse} tag={tag} anfangTyp={anfangDiagramm} />
+                    <DauerDiagramm vergleich={data} links={links} rechts={rechts} anfangTyp={anfangDauer} />
+                    <LeistungTabelle vergleich={data} links={links} rechts={rechts} groesse={groesse} tag={tag} />
                     <p className="text-sm text-muted-foreground">
-                        Positionen sind einzelne Leistungen, Vorgänge ganze Aufträge, Verleihe und Quittungen. Ski je Auftrag zählt nur den Skiservice.
-                        {data.ohne_datum > 0 && ` ${data.ohne_datum} Positionen haben kein Datum. Sie zählen in den Summen mit, fehlen aber im Verlauf.`}
+                        Services sind alle einzelnen Leistungen, auch Bindungschecks, Verleih-Material und Handware. Für die Auslastung der Maschinen zählen die Bereiche
+                        Skiservice (ohne die Bindungschecks) und Leihski-Service. Aufträge gibt es nur im Skiservice.
+                        {data.ohne_datum > 0 && ` ${data.ohne_datum} Services haben kein Datum. Sie zählen in den Summen mit, fehlen aber im Verlauf.`}
                     </p>
                 </div>
             )}

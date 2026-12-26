@@ -9,23 +9,24 @@ import KreisDiagramm from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
 import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
-import { GROESSE, type Groesse } from "./groesse";
+import { type Groesse, groessenInfo, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 import { typHinweis, zeigbarerTyp } from "./typ";
 
 // Die gewählte Größe je Bereich, links und rechts mit derselben Skala
-export default function BereichDiagramm({ vergleich, links, rechts, groesse, anfangTyp }: {
+export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag, anfangTyp }: {
     vergleich: SaisonVergleich;
     links: Seite | null;
     rechts: Seite;
     groesse: Groesse;
+    tag: Zaehltag;
     anfangTyp: DiagrammTyp;
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangTyp);
-    const { titel, format, addierbar, wert } = GROESSE[groesse];
+    const { titel, format, addierbar, wert } = groessenInfo(groesse, tag);
     const seiten = links ? [links, rechts] : [rechts];
-    // Ski je Auftrag gibt es nur im Skiservice
-    const bereiche = vergleich.bereiche.filter((b) => seiten.some((s) => wert(b.werte[s.nr]) !== null));
+    // Aufträge gibt es z.B. nur im Skiservice
+    const bereiche = vergleich.bereiche.filter((b) => seiten.some((s) => wert(b.werte[s.nr])));
     const typ = zeigbarerTyp(gewaehlt, addierbar, bereiche.some((b) => seiten.some((s) => (wert(b.werte[s.nr]) ?? 0) < 0)));
 
     function setzen(neu: DiagrammTyp) {

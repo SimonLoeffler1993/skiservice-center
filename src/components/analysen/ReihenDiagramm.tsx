@@ -8,8 +8,8 @@ import DiagrammTooltip from "./DiagrammTooltip";
 import { achsenText, type Format } from "./format";
 
 export type Reihe = { schluessel: string; name: string; farbe: string };
-// titel und je Reihe ein Wert unter ihrem Schlüssel
-export type Gruppe = { titel: string } & Record<string, string | number | null>;
+// titel, im Tooltip dahinter zusatz, und je Reihe ein Wert unter ihrem Schlüssel
+export type Gruppe = { titel: string; zusatz?: string } & Record<string, string | number | null | undefined>;
 
 const SCHRIFT = { fill: "var(--muted-foreground)", fontSize: 12 };
 const RAND = { top: 8, right: 28, bottom: 0, left: 8 };
@@ -55,7 +55,7 @@ export default function ReihenDiagramm({ typ, gruppen, reihen, format, zeitachse
             // Sonst alphabetisch statt in der Reihenfolge der Reihen
             itemSorter={(eintrag) => stelle(eintrag.dataKey)}
             content={({ active, payload, label }) => (
-                <DiagrammTooltip active={active} titel={`${zeitachse ? "bis " : ""}${label ?? ""}`} eintraege={payload ?? []} format={format} mitSumme={typ === "gestapelt" && reihen.length > 1} />
+                <DiagrammTooltip active={active} titel={[`${zeitachse ? "bis " : ""}${label ?? ""}`, (payload?.[0]?.payload as Gruppe | undefined)?.zusatz].filter(Boolean).join(" · ")} eintraege={payload ?? []} format={format} mitSumme={typ === "gestapelt" && reihen.length > 1} />
             )}
         />,
         reihen.length > 1 && (

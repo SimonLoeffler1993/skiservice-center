@@ -2,23 +2,24 @@ const EURO = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR"
 const EURO_KURZ = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const ZAHL = new Intl.NumberFormat("de-DE");
 const KOMMA = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const KOMMA1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const PROZENT = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1 });
 const VERAENDERUNG = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 
-export type Format = "euro" | "zahl" | "komma";
+export type Format = "euro" | "zahl" | "komma" | "komma1" | "prozent";
 
 export function kennzahlFormat({ euro, stellen }: { euro: boolean; stellen: number }): Format {
-    return euro ? "euro" : stellen > 0 ? "komma" : "zahl";
+    return euro ? "euro" : stellen > 1 ? "komma" : stellen > 0 ? "komma1" : "zahl";
 }
 
 export function wertText(wert: number | null | undefined, format: Format): string {
     if (wert === null || wert === undefined) return "–";
-    return (format === "euro" ? EURO : format === "komma" ? KOMMA : ZAHL).format(wert);
+    return { euro: EURO, zahl: ZAHL, komma: KOMMA, komma1: KOMMA1, prozent: PROZENT }[format].format(wert);
 }
 
 // Für Achsen, ohne Cent
 export function achsenText(wert: number, format: Format): string {
-    return (format === "euro" ? EURO_KURZ : ZAHL).format(wert);
+    return (format === "euro" ? EURO_KURZ : format === "prozent" ? PROZENT : ZAHL).format(wert);
 }
 
 export function prozentText(anteil: number | null): string {

@@ -204,6 +204,16 @@ export default function Baukasten({ katalog, saisons, konfiguration: k, aendern 
                     <Checkbox checked={k.stichtag} onCheckedChange={(wert) => aendern({ stichtag: wert === true })} />
                     Gleicher Stichtag
                 </Label>
+                <div className="flex items-center gap-2">
+                    <Label htmlFor="analyse-datum" className="text-muted-foreground">Tag im Skiservice</Label>
+                    <Select value={k.datum} onValueChange={(wert) => aendern({ datum: wert === "fertig" ? "fertig" : "annahme" })}>
+                        <SelectTrigger id="analyse-datum" className="min-w-40 bg-background data-[size=default]:h-10"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="annahme">Annahme</SelectItem>
+                            <SelectItem value="fertig">Fertigstellung</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
 
             {filterFeld && (
