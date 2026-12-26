@@ -5,6 +5,13 @@ export function serienFarbe(index: number): string {
     return `var(--serie-${(index % MAX_SERIEN) + 1})`;
 }
 
+const BEREICHE = ["Skiservice", "Saisonverleih", "Tagesverleih", "Handware"];
+
+// Bereiche nehmen die hinteren vier Farben, damit sie neben den Saisonfarben nicht verwechselt werden
+export function bereichFarbe(bereich: string): string {
+    return serienFarbe(4 + Math.max(0, BEREICHE.indexOf(bereich)));
+}
+
 /**
  * Farbe je Saison. Sie hängt an der Saison und nicht an der Auswahl, damit sie beim Umschalten gleich bleibt.
  * alleIDs: alle Saisons. Nur wenn zwei gewählte dieselbe Farbe hätten (mehr als 8 Saisons), bekommt die zweite eine freie.

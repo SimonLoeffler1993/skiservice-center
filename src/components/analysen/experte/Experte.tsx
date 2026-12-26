@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { analyseKatalogOptions, pivotOptions } from "@/hooks/useAnalysenOptions";
 import { type AnalyseKonfiguration, AnzeigeSchema } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
+import DiagrammTypWahl from "../DiagrammTypWahl";
 import { urlSetzen } from "../url";
 import Baukasten from "./Baukasten";
 import Gespeicherte from "./Gespeicherte";
@@ -46,6 +47,7 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
                     <Button className="h-10" variant={k.ansicht === "tabelle" ? "default" : "outline"} aria-pressed={k.ansicht === "tabelle"} onClick={() => setzen({ ...k, ansicht: "tabelle" })}>Tabelle</Button>
                     <Button className="h-10" variant={k.ansicht === "diagramm" ? "default" : "outline"} aria-pressed={k.ansicht === "diagramm"} onClick={() => setzen({ ...k, ansicht: "diagramm" })}>Diagramm</Button>
                 </div>
+                {k.ansicht === "diagramm" && <DiagrammTypWahl typ={k.diagramm} onTyp={(diagramm) => setzen({ ...k, diagramm })} />}
                 {k.ansicht === "tabelle" && (
                     <div className="flex items-center gap-2">
                         <Label htmlFor="analyse-anzeige" className="text-muted-foreground">Anzeigen als</Label>

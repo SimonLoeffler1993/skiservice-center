@@ -3,11 +3,13 @@ import { wertText } from "./format";
 type Eintrag = { name?: unknown; value?: unknown; color?: string };
 
 // Inhalt des Tooltips: Wert zuerst, dahinter die Reihe mit einem Strich in ihrer Farbe
-export default function DiagrammTooltip({ active, titel, eintraege, euro }: {
+export default function DiagrammTooltip({ active, titel, eintraege, euro, mitSumme = false }: {
     active?: boolean;
     titel: string;
     eintraege: readonly Eintrag[];
     euro: boolean;
+    // Summe aller Einträge, für Stapel
+    mitSumme?: boolean;
 }) {
     if (!active || eintraege.length === 0) return null;
     return (
@@ -20,6 +22,12 @@ export default function DiagrammTooltip({ active, titel, eintraege, euro }: {
                     <span className="text-muted-foreground">{String(eintrag.name ?? "")}</span>
                 </p>
             ))}
+            {mitSumme && (
+                <p className="mt-1 border-t pt-1 font-semibold tabular-nums">
+                    {wertText(eintraege.reduce((summe, e) => summe + (typeof e.value === "number" ? e.value : 0), 0), euro)}
+                    <span className="ml-2 font-normal text-muted-foreground">Summe</span>
+                </p>
+            )}
         </div>
     );
 }

@@ -9,12 +9,12 @@ function vorlage(name: string, teil: Partial<AnalyseKonfiguration>): Vorlage {
 // Fertige Auswertungen zum Start. Saisons nur relativ ("letzte 3"), damit sie nächstes Jahr noch passen
 export const VORLAGEN: Vorlage[] = [
     vorlage("Umsatz je Leistung und Saison", { zeilen: ["bereich", "leistung"], spalten: ["saison"], letzte_saisons: 3, stichtag: true, anzeige: "vorsaison" }),
-    vorlage("Umsatz je Monat", { zeilen: ["monat"], spalten: ["saison"], letzte_saisons: 3 }),
+    vorlage("Umsatz je Monat", { zeilen: ["monat"], spalten: ["saison"], letzte_saisons: 3, diagramm: "linie" }),
     vorlage("Stoßzeiten nach Wochentag", { zeilen: ["wochentag"], spalten: ["bereich"], kennzahlen: ["vorgaenge"], letzte_saisons: 1 }),
     vorlage("Neu- und Stammkunden", { zeilen: ["kundenart"], spalten: ["saison"], kennzahlen: ["kunden", "umsatz", "durchschnitt"], letzte_saisons: 3 }),
     vorlage("Woher die Kunden kommen", { zeilen: ["plz", "ort"], spalten: ["saison"], kennzahlen: ["kunden", "umsatz"] }),
     vorlage("Leihski nach Hersteller und Modell", {
-        zeilen: ["hersteller", "modell"], spalten: ["saison"], kennzahlen: ["positionen", "umsatz"],
+        zeilen: ["hersteller", "modell"], spalten: ["saison"], kennzahlen: ["positionen", "umsatz"], diagramm: "balken",
         filter: [{ feld: "bereich", werte: ["Saisonverleih", "Tagesverleih"] }],
     }),
     vorlage("Offene Beträge je Kunde", {

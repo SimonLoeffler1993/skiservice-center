@@ -1,17 +1,18 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AnalyseKonfiguration } from "@/types/analysentypes";
+import type { AnalyseKonfiguration, DiagrammTyp } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
 import Experte from "./experte/Experte";
 import { urlSetzen } from "./url";
 import Saisonvergleich from "./vergleich/Saisonvergleich";
 
-export default function Analysen({ saisons, anfangReiter, anfangSaisons, anfangStichtag, anfangKonfiguration }: {
+export default function Analysen({ saisons, anfangReiter, anfangSaisons, anfangStichtag, anfangDiagramm, anfangKonfiguration }: {
     saisons: SaisonsNamenListe;
     anfangReiter: "vergleich" | "experte";
     anfangSaisons: number[];
     anfangStichtag: boolean;
+    anfangDiagramm: DiagrammTyp;
     anfangKonfiguration: AnalyseKonfiguration;
 }) {
     return (
@@ -22,7 +23,7 @@ export default function Analysen({ saisons, anfangReiter, anfangSaisons, anfangS
             </TabsList>
             {/* Beim Wechsel eingehängt lassen, damit die Einstellungen beider Reiter bleiben */}
             <TabsContent value="vergleich" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">
-                <Saisonvergleich saisons={saisons} anfangSaisons={anfangSaisons} anfangStichtag={anfangStichtag} />
+                <Saisonvergleich saisons={saisons} anfangSaisons={anfangSaisons} anfangStichtag={anfangStichtag} anfangDiagramm={anfangDiagramm} />
             </TabsContent>
             <TabsContent value="experte" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">
                 <Experte saisons={saisons} anfang={anfangKonfiguration} />

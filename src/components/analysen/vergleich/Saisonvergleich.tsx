@@ -11,13 +11,13 @@ import { Label } from "@/components/ui/label";
 import KennzahlKachel from "@/components/werkstatt/KennzahlKachel";
 import { saisonVergleichOptions } from "@/hooks/useAnalysenOptions";
 import { cn } from "@/lib/utils";
-import { MAX_VERGLEICH, type VergleichWerte } from "@/types/analysentypes";
+import { type DiagrammTyp, MAX_VERGLEICH, type VergleichWerte } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
 import { saisonFarben } from "../farben";
 import { datumText, veraenderung, wertText } from "../format";
-import SaeulenDiagramm from "../SaeulenDiagramm";
 import { urlSetzen } from "../url";
 import Veraenderung from "../Veraenderung";
+import BereichDiagramm from "./BereichDiagramm";
 import LeistungTabelle from "./LeistungTabelle";
 import VerlaufDiagramm from "./VerlaufDiagramm";
 
@@ -28,11 +28,12 @@ const KACHELN: { feld: keyof VergleichWerte; titel: string; icon: LucideIcon; eu
     { feld: "durchschnitt", titel: "Ø je Vorgang", icon: Sigma, euro: true },
 ];
 
-export default function Saisonvergleich({ saisons, anfangSaisons, anfangStichtag }: {
+export default function Saisonvergleich({ saisons, anfangSaisons, anfangStichtag, anfangDiagramm }: {
     saisons: SaisonsNamenListe;
     // Leer: aktuelle und Vorsaison
     anfangSaisons: number[];
     anfangStichtag: boolean;
+    anfangDiagramm: DiagrammTyp;
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangSaisons);
     const [stichtag, setStichtag] = useState(anfangStichtag);
@@ -104,14 +105,7 @@ export default function Saisonvergleich({ saisons, anfangSaisons, anfangStichtag
                             <h2 className="font-semibold">Umsatz im Lauf der Saison</h2>
                             <VerlaufDiagramm vergleich={data} farben={farben} />
                         </section>
-                        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
-                            <h2 className="font-semibold">Umsatz je Bereich</h2>
-                            <SaeulenDiagramm
-                                euro
-                                gruppen={data.bereiche.map((b) => ({ titel: b.bereich, ...Object.fromEntries(data.saisons.map((s, nr) => [`s${s.ID}`, b.werte[nr].umsatz])) }))}
-                                reihen={data.saisons.map((s) => ({ schluessel: `s${s.ID}`, name: s.Name, farbe: farben.get(s.ID) ?? "" }))}
-                            />
-                        </section>
+                        <BereichDiagramm vergleich={data} farben={farben} anfangTyp={anfangDiagramm} />
                     </div>
                     <LeistungTabelle vergleich={data} />
                     {data.ohne_datum > 0 && (

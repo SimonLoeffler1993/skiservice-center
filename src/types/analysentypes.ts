@@ -34,10 +34,16 @@ export type PivotAnfrage = z.infer<typeof PivotAnfrageSchema>;
 export const AnzeigeSchema = z.enum(["wert", "zeile", "spalte", "vorsaison"]);
 export type Anzeige = z.infer<typeof AnzeigeSchema>;
 
+export const DiagrammTypSchema = z.enum(["saeulen", "balken", "gestapelt", "linie", "kreis"]);
+export type DiagrammTyp = z.infer<typeof DiagrammTypSchema>;
+// Im Saisonvergleich keine Linie: Bereiche haben keine Reihenfolge
+export const VERGLEICH_DIAGRAMME: readonly DiagrammTyp[] = ["saeulen", "balken", "gestapelt", "kreis"];
+
 // Anfrage und wie sie angezeigt wird, so auch gespeichert
 export const AnalyseKonfigurationSchema = PivotAnfrageSchema.extend({
     anzeige: AnzeigeSchema.default("wert"),
     ansicht: z.enum(["tabelle", "diagramm"]).default("tabelle"),
+    diagramm: DiagrammTypSchema.default("saeulen"),
 });
 export type AnalyseKonfiguration = z.infer<typeof AnalyseKonfigurationSchema>;
 

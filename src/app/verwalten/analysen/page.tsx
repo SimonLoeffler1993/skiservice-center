@@ -5,11 +5,11 @@ import { leseKonfiguration } from "@/components/analysen/experte/konfiguration";
 import BackendFehler from "@/components/saison/BackendFehler";
 import { getSaisonDaten } from "@/lib/saisonactions";
 import { rechtSeite } from "@/lib/seitenschutz";
-import { MAX_VERGLEICH } from "@/types/analysentypes";
+import { MAX_VERGLEICH, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
 
 type AnalysenSeiteProps = {
-    // reiter=experte, saisons=1,2 und stichtag=0 (Vergleich), k = Konfiguration des Expertenmodus als JSON
-    searchParams: Promise<Partial<Record<"reiter" | "saisons" | "stichtag" | "k", string | string[]>>>;
+    // reiter=experte, saisons=1,2, stichtag=0 und diagramm=kreis (Vergleich), k = Konfiguration des Expertenmodus als JSON
+    searchParams: Promise<Partial<Record<"reiter" | "saisons" | "stichtag" | "diagramm" | "k", string | string[]>>>;
 };
 
 export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps) {
@@ -17,7 +17,7 @@ export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps
     const saisonDaten = await getSaisonDaten();
     if (!saisonDaten.success) return <BackendFehler meldung={saisonDaten.error} />;
 
-    const { reiter, saisons, stichtag, k } = await searchParams;
+    const { reiter, saisons, stichtag, diagramm, k } = await searchParams;
     const bekannt = saisonDaten.data.saisons.map((s) => s.ID);
     const gewaehlt = typeof saisons === "string"
         ? bekannt.filter((id) => saisons.split(",").includes(String(id))).slice(0, MAX_VERGLEICH)
@@ -39,6 +39,7 @@ export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps
                 anfangReiter={reiter === "experte" ? "experte" : "vergleich"}
                 anfangSaisons={gewaehlt}
                 anfangStichtag={stichtag !== "0"}
+                anfangDiagramm={VERGLEICH_DIAGRAMME.find((typ) => typ === diagramm) ?? "saeulen"}
                 anfangKonfiguration={leseKonfiguration(typeof k === "string" ? k : null)}
             />
         </section>
