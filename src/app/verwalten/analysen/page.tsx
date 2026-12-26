@@ -2,14 +2,15 @@ import { ChartColumn } from "lucide-react";
 
 import Analysen from "@/components/analysen/Analysen";
 import { leseKonfiguration } from "@/components/analysen/experte/konfiguration";
+import { GROESSEN } from "@/components/analysen/vergleich/groesse";
 import BackendFehler from "@/components/saison/BackendFehler";
 import { getSaisonDaten } from "@/lib/saisonactions";
 import { rechtSeite } from "@/lib/seitenschutz";
-import { DiagrammTypSchema, MAX_VERGLEICH, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
+import { DiagrammTypSchema, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
 
 type AnalysenSeiteProps = {
-    // reiter=experte; saisons=1,2, stichtag=0, diagramm=kreis, verlauf=saeulen und werte=woche (Vergleich); k = Konfiguration des Expertenmodus als JSON
-    searchParams: Promise<Partial<Record<"reiter" | "saisons" | "stichtag" | "diagramm" | "verlauf" | "werte" | "k", string | string[]>>>;
+    // reiter=experte; links=1, rechts=2 (früher saisons=1,2), stichtag=0, groesse=vorgaenge, diagramm=kreis, verlauf=saeulen und werte=woche (Vergleich); k = Konfiguration des Expertenmodus als JSON
+    searchParams: Promise<Partial<Record<"reiter" | "links" | "rechts" | "saisons" | "stichtag" | "groesse" | "diagramm" | "verlauf" | "werte" | "k", string | string[]>>>;
 };
 
 export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps) {
@@ -17,11 +18,12 @@ export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps
     const saisonDaten = await getSaisonDaten();
     if (!saisonDaten.success) return <BackendFehler meldung={saisonDaten.error} />;
 
-    const { reiter, saisons, stichtag, diagramm, verlauf, werte, k } = await searchParams;
+    const { reiter, links, rechts, saisons, stichtag, groesse, diagramm, verlauf, werte, k } = await searchParams;
     const bekannt = saisonDaten.data.saisons.map((s) => s.ID);
-    const gewaehlt = typeof saisons === "string"
-        ? bekannt.filter((id) => saisons.split(",").includes(String(id))).slice(0, MAX_VERGLEICH)
-        : [];
+    // Alte Links nannten bis zu fünf Saisons, davon die ersten beiden
+    const [idLinks, idRechts] = (links || rechts ? [links, rechts] : typeof saisons === "string" ? saisons.split(",") : [])
+        .map((text) => bekannt.find((id) => String(id) === text));
+    const paar = idLinks !== undefined && idRechts !== undefined && idLinks !== idRechts ? { links: idLinks, rechts: idRechts } : null;
 
     return (
         <section className="space-y-4">
@@ -37,8 +39,9 @@ export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps
             <Analysen
                 saisons={saisonDaten.data.saisons}
                 anfangReiter={reiter === "experte" ? "experte" : "vergleich"}
-                anfangSaisons={gewaehlt}
+                anfangPaar={paar}
                 anfangStichtag={stichtag !== "0"}
+                anfangGroesse={GROESSEN.find((g) => g === groesse) ?? "umsatz"}
                 anfangDiagramm={VERGLEICH_DIAGRAMME.find((typ) => typ === diagramm) ?? "saeulen"}
                 anfangVerlauf={DiagrammTypSchema.safeParse(verlauf).data ?? "linie"}
                 anfangJeWoche={werte === "woche"}

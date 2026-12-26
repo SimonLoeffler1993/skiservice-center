@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
 import type { AnalyseKatalog, AnalyseKonfiguration, DiagrammTyp, Kennzahl, PivotErgebnis } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
 import { MAX_SERIEN, saisonFarben, serienFarbe } from "../farben";
+import { kennzahlFormat } from "../format";
 import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe } from "../ReihenDiagramm";
 
@@ -20,16 +19,17 @@ function ohneNullenAmEnde(gruppen: Gruppe[], schluessel: string[]): Gruppe[] {
 }
 
 // Gezeichnet wird das erste Zeilenfeld, je Spalte eine Reihe. Verschiedene Kennzahlen nie auf einer Achse, sondern umschaltbar
-export default function PivotDiagramm({ ergebnis, konfiguration: k, katalog, saisons }: {
+export default function PivotDiagramm({ ergebnis, konfiguration: k, katalog, saisons, onKennzahl }: {
     ergebnis: PivotErgebnis;
     konfiguration: AnalyseKonfiguration;
     katalog: AnalyseKatalog;
     saisons: SaisonsNamenListe;
+    onKennzahl: (kennzahl: Kennzahl) => void;
 }) {
-    const [gewaehlt, setGewaehlt] = useState(0);
-    const nr = Math.min(gewaehlt, k.kennzahlen.length - 1);
+    // Nicht (mehr) unter den Werten: der erste
+    const nr = Math.max(0, k.diagramm_kennzahl ? k.kennzahlen.indexOf(k.diagramm_kennzahl) : 0);
     const kennzahl = k.kennzahlen[nr];
-    const euro = katalog.kennzahlen.find((e) => e.schluessel === kennzahl)?.euro ?? false;
+    const format = kennzahlFormat(katalog.kennzahlen.find((e) => e.schluessel === kennzahl) ?? { euro: false, stellen: 0 });
     const titel = (schluessel: Kennzahl) => katalog.kennzahlen.find((e) => e.schluessel === schluessel)?.titel ?? schluessel;
 
     const alleZeilen = k.zeilen.length ? ergebnis.zeilen.filter((z) => z.pfad.length === 1) : [{ ...ergebnis.gesamt, pfad: ["Gesamt"] }];
@@ -69,24 +69,22 @@ export default function PivotDiagramm({ ergebnis, konfiguration: k, katalog, sai
 
     return (
         <div className="space-y-3 rounded-xl border bg-card p-4">
-            {k.kennzahlen.length === 1 ? <h2 className="font-semibold">{titel(kennzahl)}</h2> : (
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Angezeigter Wert">
-                    {k.kennzahlen.map((schluessel, index) => (
-                        <Button key={schluessel} size="sm" variant={index === nr ? "default" : "outline"} aria-pressed={index === nr} onClick={() => setGewaehlt(index)}>
-                            {titel(schluessel)}
-                        </Button>
-                    ))}
-                </div>
-            )}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Angezeigter Wert">
+                {katalog.kennzahlen.map(({ schluessel, titel }) => (
+                    <Button key={schluessel} size="sm" variant={schluessel === kennzahl ? "default" : "outline"} aria-pressed={schluessel === kennzahl} onClick={() => onKennzahl(schluessel)}>
+                        {titel}
+                    </Button>
+                ))}
+            </div>
             {zuVieleSpalten ? (
                 <p className="px-6 py-10 text-center text-muted-foreground">
                     Dieses Diagramm zeigt höchstens {MAX_SERIEN} Spalten, hier sind es {ergebnis.spalten.length}. Bitte filtern oder die Tabelle verwenden.
                 </p>
             ) : typ === "kreis"
-                ? <KreisDiagramm stuecke={kreisStuecke(anteile, serienFarbe)} euro={euro} />
+                ? <KreisDiagramm stuecke={kreisStuecke(anteile, serienFarbe)} format={format} />
                 : (
                     <ReihenDiagramm
-                        typ={typ} reihen={reihen} euro={euro}
+                        typ={typ} reihen={reihen} format={format}
                         gruppen={typ === "linie" && zeitachse ? ohneNullenAmEnde(gruppen, reihen.map((r) => r.schluessel)) : gruppen}
                     />
                 )}

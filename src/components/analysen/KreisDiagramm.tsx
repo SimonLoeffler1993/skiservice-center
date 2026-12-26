@@ -4,7 +4,7 @@ import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import DiagrammTooltip from "./DiagrammTooltip";
 import { MAX_SERIEN } from "./farben";
-import { prozentText, wertText } from "./format";
+import { type Format, prozentText, wertText } from "./format";
 
 export type Stueck = { name: string; wert: number; farbe: string };
 
@@ -19,7 +19,7 @@ export function kreisStuecke(werte: { name: string; wert: number }[], farbe: (pl
 }
 
 // Anteile am Ganzen. Betrag und Prozent stehen in der Legende, nicht nur im Tooltip
-export default function KreisDiagramm({ titel, stuecke, euro }: { titel?: string; stuecke: Stueck[]; euro: boolean }) {
+export default function KreisDiagramm({ titel, stuecke, format }: { titel?: string; stuecke: Stueck[]; format: Format }) {
     const summe = stuecke.reduce((zwischen, s) => zwischen + s.wert, 0);
     return (
         <figure className="flex min-w-0 flex-1 basis-56 flex-col items-center gap-3">
@@ -35,7 +35,7 @@ export default function KreisDiagramm({ titel, stuecke, euro }: { titel?: string
                                 />
                                 <Tooltip content={({ active, payload }) => (
                                     <DiagrammTooltip
-                                        active={active} titel={prozentText(Number(payload?.[0]?.value ?? 0) / summe)} euro={euro}
+                                        active={active} titel={prozentText(Number(payload?.[0]?.value ?? 0) / summe)} format={format}
                                         eintraege={(payload ?? []).map((e) => ({ name: e.name, value: e.value, color: stuecke.find((s) => s.name === e.name)?.farbe }))}
                                     />
                                 )} />
@@ -47,7 +47,7 @@ export default function KreisDiagramm({ titel, stuecke, euro }: { titel?: string
                             <li key={s.name} className="flex items-baseline gap-2">
                                 <span className="h-3 w-3 shrink-0 self-center rounded-sm" style={{ background: s.farbe }} />
                                 <span className="min-w-0 flex-1 truncate" title={s.name}>{s.name}</span>
-                                <span className="whitespace-nowrap tabular-nums">{wertText(s.wert, euro)}</span>
+                                <span className="whitespace-nowrap tabular-nums">{wertText(s.wert, format)}</span>
                                 <span className="w-14 text-right tabular-nums text-muted-foreground">{prozentText(s.wert / summe)}</span>
                             </li>
                         ))}

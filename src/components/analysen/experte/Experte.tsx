@@ -74,11 +74,19 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
                     : pivot.data.gesamt.gesamt.every((wert) => !wert) && pivot.data.zeilen.length === 0 ? (
                         <p className="rounded-xl border border-dashed px-6 py-10 text-center text-muted-foreground">Für diese Auswahl gibt es keine Daten.</p>
                     ) : k.ansicht === "diagramm"
-                        ? <PivotDiagramm ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} saisons={saisons} />
+                        ? (
+                            <PivotDiagramm
+                                ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} saisons={saisons}
+                                // Ein noch nicht gewählter Wert kommt zu den Werten dazu, die API muss ihn erst berechnen
+                                onKennzahl={(kennzahl) => setzen({
+                                    ...k, diagramm_kennzahl: kennzahl, kennzahlen: k.kennzahlen.includes(kennzahl) ? k.kennzahlen : [...k.kennzahlen, kennzahl],
+                                })}
+                            />
+                        )
                         : <PivotTabelle key={schluessel} ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} />}
             {pivot.data && (
                 <p className="text-sm text-muted-foreground">
-                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. Vorgänge und Kunden zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen.
+                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. Vorgänge, Kunden und Ski zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen.
                     {pivot.data.ohne_datum > 0 && ` ${pivot.data.ohne_datum} Positionen haben kein Datum.`}
                 </p>
             )}

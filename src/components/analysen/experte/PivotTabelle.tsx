@@ -4,11 +4,12 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
-import type { AnalyseKatalog, AnalyseKonfiguration, PivotErgebnis, PivotZeile } from "@/types/analysentypes";
-import { prozentText, wertText } from "../format";
+import type { AnalyseKatalog, AnalyseKonfiguration, Kennzahl, PivotErgebnis, PivotZeile } from "@/types/analysentypes";
+import { kennzahlFormat, prozentText, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
 import { anteil, sortiere, type Sortierung, vorsaisonSpalten } from "./pivotRechnen";
 
+const DURCHSCHNITTE: Kennzahl[] = ["durchschnitt", "je_position", "ski_je_auftrag"];
 const EINZUG = ["", "pl-7", "pl-11"];
 
 // Pivot-Tabelle mit Zwischensummen und Gesamt. Beim Wechsel der Auswertung neu einhängen (key), sonst passt die Sortierung nicht
@@ -18,7 +19,7 @@ export default function PivotTabelle({ ergebnis, konfiguration: k, katalog }: {
     katalog: AnalyseKatalog;
 }) {
     const [sortierung, setSortierung] = useState<Sortierung | null>(null);
-    const kennzahlen = k.kennzahlen.map((s) => katalog.kennzahlen.find((e) => e.schluessel === s) ?? { schluessel: s, titel: s, euro: false });
+    const kennzahlen = k.kennzahlen.map((s) => katalog.kennzahlen.find((e) => e.schluessel === s) ?? { schluessel: s, titel: s, euro: false, stellen: 0 });
     const saisonStelle = k.spalten.indexOf("saison");
     const vorsaison = saisonStelle >= 0 ? vorsaisonSpalten(ergebnis, saisonStelle) : [];
     // Ohne Saison in den Spalten gibt es keine Vorsaison
@@ -37,15 +38,15 @@ export default function PivotTabelle({ ergebnis, konfiguration: k, katalog }: {
 
     function zelle(zeile: PivotZeile, spalte: number | "gesamt", nr: number) {
         const wert = (spalte === "gesamt" ? zeile.gesamt : zeile.zellen[spalte])[nr];
-        const { euro, schluessel } = kennzahlen[nr];
-        const text = wertText(wert, euro);
+        const { schluessel } = kennzahlen[nr];
+        const text = wertText(wert, kennzahlFormat(kennzahlen[nr]));
         if (anzeige === "wert") return text;
         const prozent = anteil(anzeige, zeile, ergebnis.gesamt, spalte, nr, vorsaison);
         if (anzeige === "vorsaison") {
             return <>{text}{spalte !== "gesamt" && vorsaison[spalte] !== null && <Veraenderung anteil={prozent} className="flex justify-end text-xs font-normal" />}</>;
         }
         // Ein Durchschnitt hat keinen Anteil am Ganzen
-        return schluessel === "durchschnitt" ? text : prozentText(prozent);
+        return DURCHSCHNITTE.includes(schluessel) ? text : prozentText(prozent);
     }
 
     const zellenKlasse = (spalte: number | "gesamt", nr: number) => cn(

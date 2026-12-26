@@ -1,10 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import type { DiagrammTyp } from "@/types/analysentypes";
 import DiagrammTooltip from "./DiagrammTooltip";
-import { achsenText } from "./format";
+import { achsenText, type Format } from "./format";
 
 export type Reihe = { schluessel: string; name: string; farbe: string };
 // titel und je Reihe ein Wert unter ihrem Schlüssel
@@ -16,24 +17,29 @@ const RAND = { top: 8, right: 28, bottom: 0, left: 8 };
 const gekuerzt = (laenge: number) => (text: string) => (text.length > laenge ? `${text.slice(0, laenge - 1)}…` : text);
 
 // Säulen, waagerechte Balken, gestapelte Säulen oder Linien: je Gruppe ein Wert je Reihe
-export default function ReihenDiagramm({ typ, gruppen, reihen, euro, zeitachse = false }: {
+export default function ReihenDiagramm({ typ, gruppen, reihen, format, zeitachse = false, skala }: {
     typ: Exclude<DiagrammTyp, "kreis">;
     gruppen: Gruppe[];
     reihen: Reihe[];
-    euro: boolean;
+    format: Format;
     // Viele Wochen mit dem letzten Tag als Titel: nicht jede beschriften, Linien ohne Punkte
     zeitachse?: boolean;
+    // Feste Teilstriche der Werteachse, damit zwei Diagramme nebeneinander dieselbe Höhe haben
+    skala?: number[];
 }) {
     const waagerecht = typ === "balken";
-    const schraeg = !zeitachse && gruppen.length > 6;
+    // Schräg, sobald die Titel nebeneinander keinen Platz haben
+    const [breite, setBreite] = useState(0);
+    const schraeg = !zeitachse && (gruppen.length > 6 || (breite > 0 && gruppen.length > 1 && (breite - 108) / gruppen.length < 85));
     const beschriftung = zeitachse ? { interval: "preserveStartEnd" as const, minTickGap: 24 } : { interval: 0 as const };
+    const achse = skala ? { ticks: skala, domain: [skala[0], skala[skala.length - 1]] } : {};
     const stelle = (schluessel: unknown) => reihen.findIndex((r) => r.schluessel === schluessel);
 
     const teile = [
         <CartesianGrid key="raster" vertical={waagerecht} horizontal={!waagerecht} stroke="var(--border)" />,
         waagerecht
             // Lange Zeitachsen scrollen: die Werteachse steht dort oben und ist gleich zu sehen
-            ? <XAxis key="x" type="number" orientation={zeitachse ? "top" : "bottom"} tickFormatter={(wert: number) => achsenText(wert, euro)} tickLine={false} axisLine={false} tick={SCHRIFT} />
+            ? <XAxis key="x" type="number" {...achse} orientation={zeitachse ? "top" : "bottom"} tickFormatter={(wert: number) => achsenText(wert, format)} tickLine={false} axisLine={false} tick={SCHRIFT} />
             : (
                 <XAxis
                     key="x" dataKey="titel" tickLine={false} axisLine={false} {...beschriftung}
@@ -43,13 +49,13 @@ export default function ReihenDiagramm({ typ, gruppen, reihen, euro, zeitachse =
             ),
         waagerecht
             ? <YAxis key="y" type="category" dataKey="titel" tickLine={false} axisLine={false} interval={0} width={150} tickFormatter={gekuerzt(24)} tick={SCHRIFT} />
-            : <YAxis key="y" tickFormatter={(wert: number) => achsenText(wert, euro)} tickLine={false} axisLine={false} width={72} tick={SCHRIFT} />,
+            : <YAxis key="y" {...achse} tickFormatter={(wert: number) => achsenText(wert, format)} tickLine={false} axisLine={false} width={72} tick={SCHRIFT} />,
         <Tooltip
             key="tooltip" cursor={typ === "linie" ? { stroke: "var(--border)" } : { fill: "var(--muted)" }}
             // Sonst alphabetisch statt in der Reihenfolge der Reihen
             itemSorter={(eintrag) => stelle(eintrag.dataKey)}
             content={({ active, payload, label }) => (
-                <DiagrammTooltip active={active} titel={`${zeitachse ? "bis " : ""}${label ?? ""}`} eintraege={payload ?? []} euro={euro} mitSumme={typ === "gestapelt" && reihen.length > 1} />
+                <DiagrammTooltip active={active} titel={`${zeitachse ? "bis " : ""}${label ?? ""}`} eintraege={payload ?? []} format={format} mitSumme={typ === "gestapelt" && reihen.length > 1} />
             )}
         />,
         reihen.length > 1 && (
@@ -69,7 +75,7 @@ export default function ReihenDiagramm({ typ, gruppen, reihen, euro, zeitachse =
                 ? { height: Math.max(220, 80 + gruppen.length * (14 + reihen.length * 16)) }
                 : { height: 320, minWidth: Math.min(2400, gruppen.length * (zeitachse ? (typ === "saeulen" ? reihen.length * 10 : 0) : Math.max(40, typ === "saeulen" ? reihen.length * 14 : 0))) }}
             >
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" onResize={(neu) => setBreite(neu)}>
                     {typ === "linie" ? (
                         <LineChart key={schluessel} data={gruppen} margin={RAND} accessibilityLayer>
                             {teile}

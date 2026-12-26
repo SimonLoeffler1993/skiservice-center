@@ -3,33 +3,45 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { DiagrammTyp, SaisonVergleich } from "@/types/analysentypes";
+import type { DiagrammTyp, SaisonVergleich, VergleichSaison, ZeitraumWerte } from "@/types/analysentypes";
 import DiagrammTypWahl from "../DiagrammTypWahl";
+import { bereichFarbe, MAX_SERIEN, serienFarbe } from "../farben";
 import { wertText } from "../format";
 import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
-import ReihenDiagramm from "../ReihenDiagramm";
+import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
+import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
+import { GROESSE, type Groesse, summe } from "./groesse";
+import Paar, { type Seite } from "./Paar";
+import { typHinweis, zeigbarerTyp } from "./typ";
 
-// Aus aufgelaufenen Werten der Zuwachs je Woche, auf Cent gerundet
-function jeWocheWerte(verlauf: (number | null)[]): (number | null)[] {
-    return verlauf.map((wert, nr) => (wert === null ? null : Math.round((wert - (nr > 0 ? verlauf[nr - 1] ?? 0 : 0)) * 100) / 100));
+// Werte je Woche, aufgelaufen seit Saisonbeginn oder nur diese Woche. null = liegt noch in der Zukunft
+function wochenWerte(saison: VergleichSaison, jeWoche: boolean, bereich?: string): (ZeitraumWerte | null)[] {
+    const wochen = saison.verlauf.map((woche) => woche && summe(bereich ? woche.filter((b) => b.bereich === bereich) : woche));
+    if (jeWoche) return wochen;
+    let bisher = summe([]);
+    return wochen.map((woche) => {
+        if (woche === null) return null;
+        bisher = summe([bisher, woche]);
+        return bisher;
+    });
 }
 
-// Umsatz über die Saison, alle Saisons auf derselben Kalenderachse: aufgelaufen oder je Woche
-export default function VerlaufDiagramm({ vergleich, farben, anfangTyp, anfangJeWoche }: {
+// Die gewählte Größe über die Saison, links und rechts mit derselben Skala und denselben Kalenderwochen
+export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, anfangTyp, anfangJeWoche }: {
     vergleich: SaisonVergleich;
-    farben: Map<number, string>;
+    links: Seite | null;
+    rechts: Seite;
+    groesse: Groesse;
     anfangTyp: DiagrammTyp;
     anfangJeWoche: boolean;
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangTyp);
     const [jeWoche, setJeWoche] = useState(anfangJeWoche);
-    const { wochen, saisons } = vergleich;
-    const typ = gewaehlt === "kreis" && saisons.some((s) => s.gesamt.umsatz < 0) ? "saeulen" : gewaehlt;
-    const werte = saisons.map((s) => (jeWoche ? jeWocheWerte(s.verlauf) : s.verlauf));
-    const farbe = (id: number) => farben.get(id) ?? "";
-    // Die laufende Saison hat in späteren Wochen noch keinen Wert
-    const endetFrueher = saisons.filter((s) => s.verlauf.at(-1) === null).map((s) => s.Name);
+    const { titel, format, addierbar, wert } = GROESSE[groesse];
+    const { wochen } = vergleich;
+    const seiten = links ? [links, rechts] : [rechts];
+    const typ = zeigbarerTyp(gewaehlt, addierbar, seiten.some((s) => s.saison.monate.some((m) => (wert(m) ?? 0) < 0)));
 
     function typSetzen(neu: DiagrammTyp) {
         setGewaehlt(neu);
@@ -41,65 +53,84 @@ export default function VerlaufDiagramm({ vergleich, farben, anfangTyp, anfangJe
         urlSetzen({ werte: an ? "woche" : null });
     }
 
-    return (
-        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">Umsatz im Lauf der Saison</h2>
-                <DiagrammTypWahl typ={gewaehlt} onTyp={typSetzen} />
-            </div>
-            {typ !== "kreis" && (
-                <div className="flex gap-1" role="group" aria-label="Werte im Verlauf">
-                    <Button size="sm" variant={jeWoche ? "outline" : "default"} aria-pressed={!jeWoche} onClick={() => jeWocheSetzen(false)}>Aufgelaufen</Button>
-                    <Button size="sm" variant={jeWoche ? "default" : "outline"} aria-pressed={jeWoche} onClick={() => jeWocheSetzen(true)}>Je Woche</Button>
-                </div>
-            )}
-            {typ !== gewaehlt && <p className="text-sm text-muted-foreground">Negative Beträge lassen sich nicht als Kreis zeigen, deshalb Säulen.</p>}
+    // Gestapelt teilt jede Woche nach Bereich, sonst eine Reihe in der Farbe der Saison
+    const gestapelt = typ === "gestapelt";
+    const reihen = (s: Seite): Reihe[] => gestapelt
+        ? vergleich.bereiche.map((b) => ({ schluessel: b.bereich, name: b.bereich, farbe: bereichFarbe(b.bereich) }))
+        : [{ schluessel: "wert", name: s.saison.Name, farbe: s.farbe }];
+    function gruppen(s: Seite): Gruppe[] {
+        const werte = reihen(s).map((r) => [r.schluessel, wochenWerte(s.saison, jeWoche, gestapelt ? r.schluessel : undefined)] as const);
+        return wochen.map((woche, nr) => ({
+            titel: woche,
+            ...Object.fromEntries(werte.map(([schluessel, liste]) => {
+                const eintrag = liste[nr];
+                return [schluessel, eintrag ? wert(eintrag) : null];
+            })),
+        }));
+    }
+    const daten = new Map(seiten.map((s) => [s, gruppen(s)]));
+    const skala = gemeinsameSkala([...daten.values()].flat(), reihen(rechts), gestapelt, format);
 
-            {typ === "kreis" ? (
-                <>
-                    <KreisDiagramm
-                        euro
-                        stuecke={kreisStuecke(
-                            saisons.map((s) => ({ name: s.Name, wert: s.gesamt.umsatz })),
-                            (_, name) => farbe(saisons.find((s) => s.Name === name)?.ID ?? 0),
-                        )}
-                    />
-                    <p className="text-sm text-muted-foreground">Anteil jeder Saison am Umsatz aller gewählten Saisons.</p>
-                </>
-            ) : wochen.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Noch kein Umsatz in diesen Saisons.</p> : (
-                <>
-                    <ReihenDiagramm
-                        typ={typ} euro zeitachse
-                        gruppen={wochen.map((woche, nr) => ({ titel: woche, ...Object.fromEntries(saisons.map((s, i) => [`s${s.ID}`, werte[i][nr] ?? null])) }))}
-                        reihen={saisons.map((s) => ({ schluessel: `s${s.ID}`, name: s.Name, farbe: farbe(s.ID) }))}
-                    />
-                    {typ === "gestapelt" && saisons.length > 1 && endetFrueher.length > 0 && (
-                        <p className="text-sm text-muted-foreground">{endetFrueher.join(", ")} läuft noch und fehlt in den späteren Wochen im Stapel.</p>
-                    )}
-                    {jeWoche && <p className="text-sm text-muted-foreground">Die letzte Woche einer Saison kann angebrochen und deshalb niedriger sein.</p>}
-                    <details className="text-sm">
-                        <summary className="cursor-pointer text-muted-foreground">Als Tabelle</summary>
-                        <div className="mt-2 max-h-72 overflow-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b text-left">
-                                        <th className="py-1 pr-4 font-medium">{jeWoche ? "Woche bis" : "bis"}</th>
-                                        {saisons.map((s) => <th key={s.ID} className="py-1 pl-4 text-right font-medium">{s.Name}</th>)}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {wochen.map((woche, nr) => (
-                                        <tr key={nr} className="border-b last:border-0">
-                                            <td className="py-1 pr-4">{woche}</td>
-                                            {saisons.map((s, i) => <td key={s.ID} className="py-1 pl-4 text-right tabular-nums">{wertText(werte[i][nr], true)}</td>)}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+    // Kreis: dieselbe Farbe je Monat auf beiden Seiten, in der Reihenfolge der Saison
+    const monate = REIHENFOLGE.filter((m) => seiten.some((s) => s.saison.monate.some((e) => e.monat === m)));
+    function stuecke(s: Seite) {
+        const teile = s.saison.monate.map((m) => ({ name: m.monat, wert: wert(m) ?? 0 }));
+        return monate.length > MAX_SERIEN
+            ? kreisStuecke(teile, serienFarbe)
+            : teile.filter((t) => t.wert > 0).map((t) => ({ ...t, farbe: serienFarbe(monate.indexOf(t.name)) }));
+    }
+
+    return (
+        <section data-diagramm="verlauf" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">{titel} im Lauf der Saison</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                    {typ !== "kreis" && (
+                        <div className="flex gap-1" role="group" aria-label="Werte im Verlauf">
+                            <Button className="h-10" variant={jeWoche ? "outline" : "default"} aria-pressed={!jeWoche} onClick={() => jeWocheSetzen(false)}>Aufgelaufen</Button>
+                            <Button className="h-10" variant={jeWoche ? "default" : "outline"} aria-pressed={jeWoche} onClick={() => jeWocheSetzen(true)}>Je Woche</Button>
                         </div>
-                    </details>
-                </>
+                    )}
+                    <DiagrammTypWahl typ={gewaehlt} onTyp={typSetzen} />
+                </div>
+            </div>
+            {typ !== gewaehlt && <p className="text-sm text-muted-foreground">{typHinweis(titel, addierbar)}</p>}
+
+            {wochen.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Noch keine Vorgänge in diesen Saisons.</p> : (
+                <Paar links={links} rechts={rechts}>
+                    {(s) => typ === "kreis" ? <KreisDiagramm format={format} stuecke={stuecke(s)} /> : (
+                        <>
+                            <ReihenDiagramm typ={typ} format={format} zeitachse skala={skala} gruppen={daten.get(s) ?? []} reihen={reihen(s)} />
+                            <details className="text-sm">
+                                <summary className="cursor-pointer text-muted-foreground">Als Tabelle</summary>
+                                <div className="mt-2 max-h-72 overflow-auto">
+                                    <table className="w-full">
+                                        <thead>
+                                            <tr className="border-b text-left">
+                                                <th className="py-1 pr-4 font-medium">{jeWoche ? "Woche bis" : "bis"}</th>
+                                                {reihen(s).map((r) => <th key={r.schluessel} className="py-1 pl-4 text-right font-medium">{gestapelt ? r.name : titel}</th>)}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {(daten.get(s) ?? []).map((g, nr) => (
+                                                <tr key={nr} className="border-b last:border-0">
+                                                    <td className="py-1 pr-4">{g.titel}</td>
+                                                    {reihen(s).map((r) => <td key={r.schluessel} className="py-1 pl-4 text-right tabular-nums">{wertText(g[r.schluessel] as number | null, format)}</td>)}
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        </>
+                    )}
+                </Paar>
             )}
+            {typ === "kreis" && <p className="text-sm text-muted-foreground">Anteil der Monate an der jeweiligen Saison.</p>}
+            {typ !== "kreis" && jeWoche && <p className="text-sm text-muted-foreground">Die letzte Woche einer Saison kann angebrochen und deshalb niedriger sein.</p>}
         </section>
     );
 }
+
+// Eine Saison geht über den Jahreswechsel
+const REIHENFOLGE = ["Juli", "August", "September", "Oktober", "November", "Dezember", "Januar", "Februar", "März", "April", "Mai", "Juni"];

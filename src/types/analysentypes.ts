@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const MAX_ZEILENFELDER = 3;
 export const MAX_SPALTENFELDER = 2;
-export const MAX_VERGLEICH = 5;
 
 export const FeldSchema = z.enum([
     "saison", "monat", "woche", "wochentag", "bereich", "leistung", "status", "bezahlstatus", "zahlungsart",
@@ -10,12 +9,12 @@ export const FeldSchema = z.enum([
 ]);
 export type Feld = z.infer<typeof FeldSchema>;
 
-export const KennzahlSchema = z.enum(["umsatz", "positionen", "vorgaenge", "kunden", "durchschnitt"]);
+export const KennzahlSchema = z.enum(["umsatz", "positionen", "vorgaenge", "kunden", "durchschnitt", "je_position", "ski", "ski_je_auftrag"]);
 export type Kennzahl = z.infer<typeof KennzahlSchema>;
 
 export const AnalyseKatalogSchema = z.object({
     felder: z.array(z.object({ schluessel: FeldSchema, titel: z.string(), gruppe: z.string() })),
-    kennzahlen: z.array(z.object({ schluessel: KennzahlSchema, titel: z.string(), euro: z.boolean() })),
+    kennzahlen: z.array(z.object({ schluessel: KennzahlSchema, titel: z.string(), euro: z.boolean(), stellen: z.number().int() })),
 });
 export type AnalyseKatalog = z.infer<typeof AnalyseKatalogSchema>;
 
@@ -44,6 +43,8 @@ export const AnalyseKonfigurationSchema = PivotAnfrageSchema.extend({
     anzeige: AnzeigeSchema.default("wert"),
     ansicht: z.enum(["tabelle", "diagramm"]).default("tabelle"),
     diagramm: DiagrammTypSchema.default("saeulen"),
+    // Im Diagramm gezeigter Wert, null = der erste aus kennzahlen
+    diagramm_kennzahl: KennzahlSchema.nullable().default(null),
 });
 export type AnalyseKonfiguration = z.infer<typeof AnalyseKonfigurationSchema>;
 
@@ -68,13 +69,19 @@ export const PivotErgebnisSchema = z.object({
 });
 export type PivotErgebnis = z.infer<typeof PivotErgebnisSchema>;
 
-const VergleichWerteSchema = z.object({
+// Werte, die sich über Wochen, Monate und Bereiche addieren lassen
+const ZeitraumWerteSchema = z.object({
     umsatz: z.number(),
     positionen: z.number().int(),
     vorgaenge: z.number().int(),
-    kunden: z.number().int(),
-    durchschnitt: z.number().nullable(),
+    // Verschiedene Ski und Aufträge, nur Skiservice
+    ski: z.number().int(),
+    auftraege: z.number().int(),
 });
+export type ZeitraumWerte = z.infer<typeof ZeitraumWerteSchema>;
+
+// Durchschnitte rechnet vergleich/groesse.ts, damit sie überall gleich gerundet sind
+const VergleichWerteSchema = ZeitraumWerteSchema.extend({ kunden: z.number().int() });
 export type VergleichWerte = z.infer<typeof VergleichWerteSchema>;
 
 const VergleichZeileSchema = z.object({
@@ -92,7 +99,9 @@ export const SaisonVergleichSchema = z.object({
         // Nur bis zu diesem Tag ausgewertet
         bis: z.string().nullable(),
         gesamt: VergleichWerteSchema,
-        verlauf: z.array(z.number().nullable()),
+        // Je Woche die Bereiche mit Vorgängen, null = liegt noch in der Zukunft
+        verlauf: z.array(z.array(ZeitraumWerteSchema.extend({ bereich: z.string() })).nullable()),
+        monate: z.array(ZeitraumWerteSchema.extend({ monat: z.string() })),
     })),
     wochen: z.array(z.string()),
     bereiche: z.array(VergleichZeileSchema),
@@ -100,6 +109,7 @@ export const SaisonVergleichSchema = z.object({
     ohne_datum: z.number().int(),
 });
 export type SaisonVergleich = z.infer<typeof SaisonVergleichSchema>;
+export type VergleichSaison = SaisonVergleich["saisons"][number];
 
 export const GespeicherteAnalyseSchema = z.object({
     ID: z.number().int(),

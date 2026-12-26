@@ -5,54 +5,59 @@ import { useState } from "react";
 import { type DiagrammTyp, type SaisonVergleich, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
 import DiagrammTypWahl from "../DiagrammTypWahl";
 import { bereichFarbe } from "../farben";
-import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
-import ReihenDiagramm from "../ReihenDiagramm";
+import KreisDiagramm from "../KreisDiagramm";
+import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
+import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
+import { GROESSE, type Groesse } from "./groesse";
+import Paar, { type Seite } from "./Paar";
+import { typHinweis, zeigbarerTyp } from "./typ";
 
-// Umsatz je Bereich. Gestapelt und im Kreis steht jede Saison für sich, geteilt nach Bereichen: Saisons addiert man nicht
-export default function BereichDiagramm({ vergleich, farben, anfangTyp }: {
+// Die gewählte Größe je Bereich, links und rechts mit derselben Skala
+export default function BereichDiagramm({ vergleich, links, rechts, groesse, anfangTyp }: {
     vergleich: SaisonVergleich;
-    farben: Map<number, string>;
+    links: Seite | null;
+    rechts: Seite;
+    groesse: Groesse;
     anfangTyp: DiagrammTyp;
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangTyp);
-    const { saisons, bereiche } = vergleich;
-    const negativ = bereiche.some((b) => b.werte.some((w) => w.umsatz < 0));
-    const typ = gewaehlt === "kreis" && negativ ? "saeulen" : gewaehlt;
+    const { titel, format, addierbar, wert } = GROESSE[groesse];
+    const seiten = links ? [links, rechts] : [rechts];
+    // Ski je Auftrag gibt es nur im Skiservice
+    const bereiche = vergleich.bereiche.filter((b) => seiten.some((s) => wert(b.werte[s.nr]) !== null));
+    const typ = zeigbarerTyp(gewaehlt, addierbar, bereiche.some((b) => seiten.some((s) => (wert(b.werte[s.nr]) ?? 0) < 0)));
 
     function setzen(neu: DiagrammTyp) {
         setGewaehlt(neu);
         urlSetzen({ diagramm: neu === "saeulen" ? null : neu });
     }
 
+    const gestapelt = typ === "gestapelt";
+    const reihen = (s: Seite): Reihe[] => gestapelt
+        ? bereiche.map((b) => ({ schluessel: b.bereich, name: b.bereich, farbe: bereichFarbe(b.bereich) }))
+        : [{ schluessel: "wert", name: s.saison.Name, farbe: s.farbe }];
+    const gruppen = (s: Seite): Gruppe[] => gestapelt
+        ? [{ titel: s.saison.Name, ...Object.fromEntries(bereiche.map((b) => [b.bereich, wert(b.werte[s.nr])])) }]
+        : bereiche.map((b) => ({ titel: b.bereich, wert: wert(b.werte[s.nr]) }));
+    const skala = gemeinsameSkala(seiten.flatMap(gruppen), reihen(rechts), gestapelt, format);
+
     return (
-        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
+        <section data-diagramm="bereich" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">Umsatz je Bereich</h2>
+                <h2 className="font-semibold">{titel} je Bereich</h2>
                 <DiagrammTypWahl typ={gewaehlt} typen={VERGLEICH_DIAGRAMME} onTyp={setzen} />
             </div>
-            {typ !== gewaehlt && <p className="text-sm text-muted-foreground">Negative Beträge lassen sich nicht als Kreis zeigen, deshalb Säulen.</p>}
-            {typ === "kreis" ? (
-                <div className="flex flex-wrap gap-6">
-                    {saisons.map((s, nr) => (
+            {typ !== gewaehlt && <p className="text-sm text-muted-foreground">{typHinweis(titel, addierbar)}</p>}
+            {bereiche.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Keine Werte in diesen Saisons.</p> : (
+                <Paar links={links} rechts={rechts}>
+                    {(s) => typ === "kreis" ? (
                         <KreisDiagramm
-                            key={s.ID} euro titel={s.Name}
-                            stuecke={kreisStuecke(bereiche.map((b) => ({ name: b.bereich, wert: b.werte[nr].umsatz })), (_, name) => bereichFarbe(name))}
+                            format={format}
+                            stuecke={bereiche.map((b) => ({ name: b.bereich, wert: wert(b.werte[s.nr]) ?? 0, farbe: bereichFarbe(b.bereich) })).filter((b) => b.wert > 0)}
                         />
-                    ))}
-                </div>
-            ) : typ === "gestapelt" ? (
-                <ReihenDiagramm
-                    typ={typ} euro
-                    gruppen={saisons.map((s, nr) => ({ titel: s.Name, ...Object.fromEntries(bereiche.map((b) => [b.bereich, b.werte[nr].umsatz])) }))}
-                    reihen={bereiche.map((b) => ({ schluessel: b.bereich, name: b.bereich, farbe: bereichFarbe(b.bereich) }))}
-                />
-            ) : (
-                <ReihenDiagramm
-                    typ={typ} euro
-                    gruppen={bereiche.map((b) => ({ titel: b.bereich, ...Object.fromEntries(saisons.map((s, nr) => [`s${s.ID}`, b.werte[nr].umsatz])) }))}
-                    reihen={saisons.map((s) => ({ schluessel: `s${s.ID}`, name: s.Name, farbe: farben.get(s.ID) ?? "" }))}
-                />
+                    ) : <ReihenDiagramm typ={typ} format={format} skala={skala} gruppen={gruppen(s)} reihen={reihen(s)} />}
+                </Paar>
             )}
         </section>
     );
