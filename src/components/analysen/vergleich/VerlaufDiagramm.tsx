@@ -88,7 +88,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
                 <div className="flex flex-wrap items-center gap-2">
                     {typ !== "kreis" && (
                         <div className="flex gap-1" role="group" aria-label="Werte im Verlauf">
-                            <Button className="h-10" variant={jeWoche ? "outline" : "default"} aria-pressed={!jeWoche} onClick={() => jeWocheSetzen(false)}>Aufgelaufen</Button>
+                            <Button className="h-10" variant={jeWoche ? "outline" : "default"} aria-pressed={!jeWoche} onClick={() => jeWocheSetzen(false)}>Seit Saisonbeginn</Button>
                             <Button className="h-10" variant={jeWoche ? "default" : "outline"} aria-pressed={jeWoche} onClick={() => jeWocheSetzen(true)}>Je Woche</Button>
                         </div>
                     )}
@@ -108,7 +108,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
                                     <table className="w-full">
                                         <thead>
                                             <tr className="border-b text-left">
-                                                <th className="py-1 pr-4 font-medium">{jeWoche ? "Woche bis" : "bis"}</th>
+                                                <th className="py-1 pr-4 font-medium">{jeWoche ? "Woche bis" : "Seit Saisonbeginn bis"}</th>
                                                 {reihen(s).map((r) => <th key={r.schluessel} className="py-1 pl-4 text-right font-medium">{gestapelt ? r.name : titel}</th>)}
                                             </tr>
                                         </thead>
@@ -127,8 +127,12 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
                     )}
                 </Paar>
             )}
-            {typ === "kreis" && <p className="text-sm text-muted-foreground">Anteil der Monate an der jeweiligen Saison.</p>}
-            {typ !== "kreis" && jeWoche && <p className="text-sm text-muted-foreground">Die letzte Woche einer Saison kann angebrochen und deshalb niedriger sein.</p>}
+            <p className="text-sm text-muted-foreground">
+                {typ === "kreis" ? "Anteil der Monate an der jeweiligen Saison."
+                    : jeWoche ? "Jede Woche für sich: zeigt, wann viel los war. Die letzte Woche kann angebrochen und deshalb niedriger sein."
+                    : addierbar ? "Jede Woche zählt alles seit Saisonbeginn zusammen: zeigt, welche Saison insgesamt weiter vorne liegt."
+                    : "Durchschnitt von Saisonbeginn bis zur jeweiligen Woche."}
+            </p>
         </section>
     );
 }
