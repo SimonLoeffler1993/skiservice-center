@@ -28,12 +28,14 @@ const KACHELN: { feld: keyof VergleichWerte; titel: string; icon: LucideIcon; eu
     { feld: "durchschnitt", titel: "Ø je Vorgang", icon: Sigma, euro: true },
 ];
 
-export default function Saisonvergleich({ saisons, anfangSaisons, anfangStichtag, anfangDiagramm }: {
+export default function Saisonvergleich({ saisons, anfangSaisons, anfangStichtag, anfangDiagramm, anfangVerlauf, anfangJeWoche }: {
     saisons: SaisonsNamenListe;
     // Leer: aktuelle und Vorsaison
     anfangSaisons: number[];
     anfangStichtag: boolean;
     anfangDiagramm: DiagrammTyp;
+    anfangVerlauf: DiagrammTyp;
+    anfangJeWoche: boolean;
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangSaisons);
     const [stichtag, setStichtag] = useState(anfangStichtag);
@@ -101,10 +103,7 @@ export default function Saisonvergleich({ saisons, anfangSaisons, anfangStichtag
                         ))}
                     </div>
                     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
-                            <h2 className="font-semibold">Umsatz im Lauf der Saison</h2>
-                            <VerlaufDiagramm vergleich={data} farben={farben} />
-                        </section>
+                        <VerlaufDiagramm vergleich={data} farben={farben} anfangTyp={anfangVerlauf} anfangJeWoche={anfangJeWoche} />
                         <BereichDiagramm vergleich={data} farben={farben} anfangTyp={anfangDiagramm} />
                     </div>
                     <LeistungTabelle vergleich={data} />

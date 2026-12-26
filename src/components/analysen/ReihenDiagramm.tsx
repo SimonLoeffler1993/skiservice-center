@@ -16,23 +16,27 @@ const RAND = { top: 8, right: 28, bottom: 0, left: 8 };
 const gekuerzt = (laenge: number) => (text: string) => (text.length > laenge ? `${text.slice(0, laenge - 1)}…` : text);
 
 // Säulen, waagerechte Balken, gestapelte Säulen oder Linien: je Gruppe ein Wert je Reihe
-export default function ReihenDiagramm({ typ, gruppen, reihen, euro }: {
+export default function ReihenDiagramm({ typ, gruppen, reihen, euro, zeitachse = false }: {
     typ: Exclude<DiagrammTyp, "kreis">;
     gruppen: Gruppe[];
     reihen: Reihe[];
     euro: boolean;
+    // Viele Wochen mit dem letzten Tag als Titel: nicht jede beschriften, Linien ohne Punkte
+    zeitachse?: boolean;
 }) {
     const waagerecht = typ === "balken";
-    const schraeg = gruppen.length > 6;
+    const schraeg = !zeitachse && gruppen.length > 6;
+    const beschriftung = zeitachse ? { interval: "preserveStartEnd" as const, minTickGap: 24 } : { interval: 0 as const };
     const stelle = (schluessel: unknown) => reihen.findIndex((r) => r.schluessel === schluessel);
 
     const teile = [
         <CartesianGrid key="raster" vertical={waagerecht} horizontal={!waagerecht} stroke="var(--border)" />,
         waagerecht
-            ? <XAxis key="x" type="number" tickFormatter={(wert: number) => achsenText(wert, euro)} tickLine={false} axisLine={false} tick={SCHRIFT} />
+            // Lange Zeitachsen scrollen: die Werteachse steht dort oben und ist gleich zu sehen
+            ? <XAxis key="x" type="number" orientation={zeitachse ? "top" : "bottom"} tickFormatter={(wert: number) => achsenText(wert, euro)} tickLine={false} axisLine={false} tick={SCHRIFT} />
             : (
                 <XAxis
-                    key="x" dataKey="titel" tickLine={false} axisLine={false} interval={0}
+                    key="x" dataKey="titel" tickLine={false} axisLine={false} {...beschriftung}
                     angle={schraeg ? -35 : 0} textAnchor={schraeg ? "end" : "middle"} height={schraeg ? 90 : 30}
                     tickFormatter={gekuerzt(18)} tick={SCHRIFT}
                 />
@@ -45,7 +49,7 @@ export default function ReihenDiagramm({ typ, gruppen, reihen, euro }: {
             // Sonst alphabetisch statt in der Reihenfolge der Reihen
             itemSorter={(eintrag) => stelle(eintrag.dataKey)}
             content={({ active, payload, label }) => (
-                <DiagrammTooltip active={active} titel={String(label ?? "")} eintraege={payload ?? []} euro={euro} mitSumme={typ === "gestapelt" && reihen.length > 1} />
+                <DiagrammTooltip active={active} titel={`${zeitachse ? "bis " : ""}${label ?? ""}`} eintraege={payload ?? []} euro={euro} mitSumme={typ === "gestapelt" && reihen.length > 1} />
             )}
         />,
         reihen.length > 1 && (
@@ -60,10 +64,10 @@ export default function ReihenDiagramm({ typ, gruppen, reihen, euro }: {
     const schluessel = `${typ}:${reihen.map((r) => r.schluessel).join()}`;
 
     return (
-        <div className="overflow-x-auto">
+        <div className="max-h-[32rem] overflow-auto">
             <div style={waagerecht
                 ? { height: Math.max(220, 80 + gruppen.length * (14 + reihen.length * 16)) }
-                : { height: 320, minWidth: Math.min(2400, gruppen.length * Math.max(40, typ === "saeulen" ? reihen.length * 14 : 0)) }}
+                : { height: 320, minWidth: Math.min(2400, gruppen.length * (zeitachse ? (typ === "saeulen" ? reihen.length * 10 : 0) : Math.max(40, typ === "saeulen" ? reihen.length * 14 : 0))) }}
             >
                 <ResponsiveContainer width="100%" height="100%">
                     {typ === "linie" ? (
@@ -72,14 +76,14 @@ export default function ReihenDiagramm({ typ, gruppen, reihen, euro }: {
                             {reihen.map((reihe) => (
                                 <Line
                                     key={reihe.schluessel} dataKey={reihe.schluessel} name={reihe.name} stroke={reihe.farbe} strokeWidth={2}
-                                    dot={{ r: 3, fill: reihe.farbe }} activeDot={{ r: 5 }} isAnimationActive={false}
+                                    dot={zeitachse && gruppen.length > 1 ? false : { r: 3, fill: reihe.farbe }} activeDot={{ r: 5 }} isAnimationActive={false}
                                 />
                             ))}
                         </LineChart>
                     ) : (
                         <BarChart
                             key={schluessel} data={gruppen} layout={waagerecht ? "vertical" : "horizontal"} margin={RAND}
-                            barGap={2} barCategoryGap="20%" stackOffset="sign" accessibilityLayer
+                            barGap={zeitachse && !waagerecht ? 0 : 2} barCategoryGap={zeitachse && !waagerecht ? "12%" : "20%"} stackOffset="sign" accessibilityLayer
                         >
                             {teile}
                             {reihen.map((reihe) => (
