@@ -1,3 +1,4 @@
+import { EINE_STUNDE_BEHALTEN } from "@/lib/cachezeit";
 import { getSkiserviceListe } from "@/lib/auftragaction";
 import { ListenSortierung } from "@/types/liste";
 import { ServiceListenFilter } from "@/types/skiservicetypes";
@@ -25,6 +26,6 @@ export const serviceListeOptions = (saisonID: number, sortierung: ListenSortieru
             return lastPage.at(-1)?.id
         },
 
-        gcTime: 1000 * 60 * 60,
+        gcTime: EINE_STUNDE_BEHALTEN,
         staleTime: 1000 * 60 * 5,
     })

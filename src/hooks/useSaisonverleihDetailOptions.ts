@@ -1,3 +1,4 @@
+import { EINE_STUNDE_BEHALTEN } from "@/lib/cachezeit";
 import { queryOptions } from "@tanstack/react-query";
 
 import { getSaisonVerleihById } from "@/lib/saisonverleihactions";
@@ -11,6 +12,6 @@ export const saisonverleihDetailsOptions = (saisonverleihID: number) => queryOpt
         if (!verleih) throw new Error("Saisonverleih konnte nicht geladen werden");
         return verleih;
     },
-    gcTime: 1000 * 60 * 60,
+    gcTime: EINE_STUNDE_BEHALTEN,
     staleTime: 1000 * 60 * 5,
 });

@@ -1,3 +1,4 @@
+import { EINE_STUNDE_BEHALTEN } from "@/lib/cachezeit";
 import { getAuftragLesen } from "@/lib/auftragaction";
 import { queryOptions } from "@tanstack/react-query";
 
@@ -9,6 +10,6 @@ export const auftragDetailsOptions = (serviceAuftragID: number) => queryOptions(
         if (!antwort.success) throw new Error(antwort.error ?? "Auftrag konnte nicht geladen werden");
         return antwort;
     },
-    gcTime: 1000 * 60 * 60,
+    gcTime: EINE_STUNDE_BEHALTEN,
     staleTime: 1000 * 60 * 5,
 })

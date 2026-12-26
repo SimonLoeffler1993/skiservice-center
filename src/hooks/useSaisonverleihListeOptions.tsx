@@ -1,3 +1,4 @@
+import { EINE_STUNDE_BEHALTEN } from "@/lib/cachezeit";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import { getSaisonVerleihList } from "@/lib/saisonverleihactions";
 import { ListenSortierung } from "@/types/liste";
@@ -25,6 +26,6 @@ export const saisonverleihListOptions = (saisonID: number, art?: VerleihArt, sor
             return lastPage.at(-1)?.ID
         },
 
-        gcTime: 1000 * 60 * 60,
+        gcTime: EINE_STUNDE_BEHALTEN,
         staleTime: 1000 * 60 * 5,
     });
