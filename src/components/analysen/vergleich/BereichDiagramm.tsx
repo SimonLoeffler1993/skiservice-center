@@ -15,7 +15,7 @@ import { type Groesse, groessenInfo, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 import { typHinweis, zeigbarerTyp } from "./typ";
 
-// Die gewählte Größe je Bereich, links und rechts mit derselben Skala
+// Die gewählte Größe je Bereich (Saison- und Tagesverleih), links und rechts mit derselben Skala
 export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag, anfangTyp }: {
     vergleich: SaisonVergleich;
     links: Seite | null;
@@ -27,7 +27,6 @@ export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag
     const [gewaehlt, setGewaehlt] = useState(anfangTyp);
     const { titel, format, addierbar, wert } = groessenInfo(groesse, tag);
     const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
-    // Aufträge gibt es z.B. nur im Skiservice
     const bereiche = vergleich.bereiche.filter((b) => seiten.some((s) => wert(b.werte[s.nr])));
     const typ = zeigbarerTyp(gewaehlt, addierbar, bereiche.some((b) => seiten.some((s) => (wert(b.werte[s.nr]) ?? 0) < 0)));
 

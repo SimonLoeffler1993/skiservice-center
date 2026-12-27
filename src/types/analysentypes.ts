@@ -9,7 +9,7 @@ export const FeldSchema = z.enum([
 ]);
 export type Feld = z.infer<typeof FeldSchema>;
 
-export const KennzahlSchema = z.enum(["umsatz", "positionen", "vorgaenge", "verleihe", "kunden", "durchschnitt", "je_position", "ski", "ski_je_auftrag", "tage_bis_fertig"]);
+export const KennzahlSchema = z.enum(["umsatz", "positionen", "bindungschecks", "leihski_services", "vorgaenge", "verleihe", "material", "kunden", "durchschnitt", "je_position", "ski", "ski_je_auftrag", "tage_bis_fertig"]);
 export type Kennzahl = z.infer<typeof KennzahlSchema>;
 
 export const AnalyseKatalogSchema = z.object({
@@ -71,19 +71,30 @@ export const PivotErgebnisSchema = z.object({
 });
 export type PivotErgebnis = z.infer<typeof PivotErgebnisSchema>;
 
+// Der Saisonvergleich zeigt immer nur einen Teil
+export const TeilSchema = z.enum(["skiservice", "verleih"]);
+export type Teil = z.infer<typeof TeilSchema>;
+
 // Werte, die sich über Wochen, Monate und Bereiche addieren lassen
 const ZeitraumWerteSchema = z.object({
     umsatz: z.number(),
-    // Services, am Tag der Annahme und am Tag der Fertigstellung gezählt
+    // Alles zusammen, für die Zeilen je Bereich und Leistung. Ohne _fertig am Tag der Annahme gezählt
     positionen: z.number().int(),
     positionen_fertig: z.number().int(),
-    // Services, die Umsatz bringen können (ohne Leihski-Service)
-    positionen_umsatz: z.number().int(),
-    // Aufträge mit ihrem Umsatz und ihre Ski, nur Skiservice
+    // Services an Kundenski und Bindungschecks getrennt
+    services: z.number().int(),
+    services_fertig: z.number().int(),
+    umsatz_services: z.number(),
+    bindungschecks: z.number().int(),
+    bindungschecks_fertig: z.number().int(),
+    umsatz_bindungschecks: z.number(),
+    leihski_services: z.number().int(),
+    // Aufträge und ihre Ski, nur Skiservice
     vorgaenge: z.number().int(),
-    umsatz_auftraege: z.number(),
     ski: z.number().int(),
     verleihe: z.number().int(),
+    // Materialzeilen der Verleihe
+    material: z.number().int(),
     // Fertige Ski und ihre Tage von der Annahme bis zur Fertigstellung
     dauer_ski: z.number().int(),
     dauer_tage: z.number().int(),
@@ -95,6 +106,8 @@ const VergleichWerteSchema = ZeitraumWerteSchema.extend({
     kunden: z.number().int(),
     // Angenommen, aber noch nicht fertig
     offen: z.number().int(),
+    services_offen: z.number().int(),
+    bindungschecks_offen: z.number().int(),
     dauer_max: z.number().int().nullable(),
     // Ski je Dauer, in der Reihenfolge von dauer_stufen
     dauer_stufen: z.array(z.number().int()),
@@ -109,6 +122,7 @@ const VergleichZeileSchema = z.object({
 export type VergleichZeile = z.infer<typeof VergleichZeileSchema>;
 
 export const SaisonVergleichSchema = z.object({
+    teil: TeilSchema,
     dauer_stufen: z.array(z.string()),
     // Älteste zuerst
     saisons: z.array(z.object({

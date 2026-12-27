@@ -7,7 +7,7 @@ import { berichtSeite, useBerichtAbschnitt, veraenderungZelle } from "../bericht
 import { veraenderung, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
 import { offeneSeiten, useEinklappen } from "./einklappen";
-import { type Groesse, groessenInfo, type Zaehltag } from "./groesse";
+import { type Groesse, type Zaehltag, zeilenInfo } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 
 // Bereiche mit ihren Leistungen, links und rechts dieselben Zeilen; rechts dazu die Veränderung zu links
@@ -18,9 +18,9 @@ export default function LeistungTabelle({ vergleich, links, rechts, groesse, tag
     groesse: Groesse;
     tag: Zaehltag;
 }) {
-    const { titel, format, wert, addierbar, wenigerIstBesser } = groessenInfo(groesse, tag);
+    const { titel, format, wert, addierbar, wenigerIstBesser } = zeilenInfo(groesse, tag);
     // Neben den Anzahlen steht der Umsatz, wenn Platz ist
-    const mitUmsatz = addierbar && groesse !== "umsatz";
+    const mitUmsatz = addierbar && format !== "euro";
     const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
     const haupt = seiten[seiten.length - 1];
     const zeilen = vergleich.bereiche

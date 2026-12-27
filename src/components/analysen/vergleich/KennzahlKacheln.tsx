@@ -1,9 +1,9 @@
 "use client";
 
-import { CalendarDays, Clock, Euro, FileText, type LucideIcon, MountainSnow, Users, Wrench } from "lucide-react";
+import { CalendarDays, Clock, Euro, FileText, Gauge, type LucideIcon, MountainSnow, Package, Snowflake, Users, Wrench } from "lucide-react";
 
 import KennzahlKachel from "@/components/werkstatt/KennzahlKachel";
-import type { VergleichWerte } from "@/types/analysentypes";
+import type { Teil, VergleichWerte } from "@/types/analysentypes";
 import { berichtSeite, useBerichtAbschnitt, veraenderungZelle } from "../bericht";
 import { type Format, veraenderung, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
@@ -21,23 +21,34 @@ type Kachel = {
     zusatz?: (werte: VergleichWerte) => string;
 };
 
-const kacheln = (tag: Zaehltag): Kachel[] => [
-    {
-        ...groessenInfo("services", tag), icon: Wrench,
-        zusatz: (w) => `${tag === "fertig" ? "fertig, " : "angenommen, davon "}${w.offen} noch offen`,
-    },
-    { ...groessenInfo("auftraege", tag), icon: FileText },
-    { ...groessenInfo("ski_je_auftrag", tag), icon: MountainSnow },
-    { ...groessenInfo("tage_bis_fertig", tag), icon: Clock, zusatz: (w) => (w.dauer_max === null ? "noch keine fertig" : `längster Fall: ${w.dauer_max} ${w.dauer_max === 1 ? "Tag" : "Tage"}`) },
-    { ...groessenInfo("verleihe", tag), icon: CalendarDays },
-    { titel: "Kunden", icon: Users, format: "zahl", wert: (w) => w.kunden },
-    { ...groessenInfo("umsatz", tag), icon: Euro },
-];
+const KUNDEN: Kachel = { titel: "Kunden", icon: Users, format: "zahl", wert: (w) => w.kunden };
+const offenText = (tag: Zaehltag, offen: number) => `${tag === "fertig" ? "fertig, " : "angenommen, davon "}${offen} noch offen`;
+
+const KACHELN: Record<Teil, (tag: Zaehltag) => Kachel[]> = {
+    skiservice: (tag) => [
+        { ...groessenInfo("services", tag), icon: Wrench, zusatz: (w) => offenText(tag, w.services_offen) },
+        { ...groessenInfo("bindungschecks", tag), icon: Gauge, zusatz: (w) => offenText(tag, w.bindungschecks_offen) },
+        { ...groessenInfo("umsatz_services", tag), icon: Euro },
+        { ...groessenInfo("umsatz_bindungschecks", tag), icon: Euro },
+        { ...groessenInfo("leihski_services", tag), icon: Snowflake },
+        { ...groessenInfo("auftraege", tag), icon: FileText },
+        { ...groessenInfo("ski_je_auftrag", tag), icon: MountainSnow },
+        { ...groessenInfo("tage_bis_fertig", tag), icon: Clock, zusatz: (w) => (w.dauer_max === null ? "noch keine fertig" : `längster Fall: ${w.dauer_max} ${w.dauer_max === 1 ? "Tag" : "Tage"}`) },
+        KUNDEN,
+    ],
+    verleih: (tag) => [
+        { ...groessenInfo("verleihe", tag), icon: CalendarDays },
+        { ...groessenInfo("material", tag), icon: Package },
+        KUNDEN,
+        { ...groessenInfo("umsatz", tag), icon: Euro },
+        { ...groessenInfo("je_verleih", tag), icon: Euro },
+    ],
+};
 
 // Die wichtigsten Zahlen je Saison, rechts mit der Veränderung zu links
-export default function KennzahlKacheln({ links, rechts, tag }: { links: Seite | null; rechts: Seite; tag: Zaehltag }) {
+export default function KennzahlKacheln({ teil, links, rechts, tag }: { teil: Teil; links: Seite | null; rechts: Seite; tag: Zaehltag }) {
     const { eingeklappt } = useEinklappen();
-    const liste = kacheln(tag);
+    const liste = KACHELN[teil](tag);
 
     useBerichtAbschnitt(0, () => ({
         seiten: offeneSeiten(links, rechts, eingeklappt).map((s) => berichtSeite(s, [{

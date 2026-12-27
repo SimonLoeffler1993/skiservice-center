@@ -12,7 +12,7 @@ import { gemeinsameSkala } from "../skala";
 
 const MAX_GRUPPEN = 40;
 // Nur diese ergeben zusammengezählt wieder das Ganze. Aufträge und Kunden kommen in mehreren Zeilen vor
-const ADDIERBAR: Kennzahl[] = ["umsatz", "positionen"];
+const ADDIERBAR: Kennzahl[] = ["umsatz", "positionen", "bindungschecks", "leihski_services", "material"];
 
 // Eine laufende Saison endet als Linie beim letzten Wert, statt in künftigen Monaten auf 0 zu fallen
 function ohneNullenAmEnde(gruppen: Gruppe[], schluessel: string[]): Gruppe[] {
