@@ -1,53 +1,30 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Clock, Euro, FileText, type LucideIcon, MountainSnow, Users, Wrench } from "lucide-react";
 import { useState } from "react";
 
 import { ListenFehler, ListenSkeleton } from "@/components/liste/ListenTeile";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import KennzahlKachel from "@/components/werkstatt/KennzahlKachel";
 import { saisonVergleichOptions } from "@/hooks/useAnalysenOptions";
 import { cn } from "@/lib/utils";
-import type { DiagrammTyp, SaisonVergleich, VergleichSaison, VergleichWerte } from "@/types/analysentypes";
+import type { DiagrammTyp, SaisonVergleich, VergleichSaison } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
+import type { Bericht, BerichtAbschnitt } from "../bericht";
+import ExportKnoepfe from "../ExportKnoepfe";
 import { saisonFarben } from "../farben";
-import { datumText, type Format, veraenderung, wertText } from "../format";
+import { datumText } from "../format";
 import { urlSetzen } from "../url";
-import Veraenderung from "../Veraenderung";
 import BereichDiagramm from "./BereichDiagramm";
 import DauerDiagramm from "./DauerDiagramm";
-import { EinklappenContext, kopfId, SEITEN, type SeitenName, spalten, Streifen } from "./einklappen";
+import { EinklappenContext, kopfId, offeneSeiten, SEITEN, type SeitenName, spalten, Streifen } from "./einklappen";
 import { type Groesse, groessenInfo, GROESSEN, type Zaehltag } from "./groesse";
+import KennzahlKacheln from "./KennzahlKacheln";
 import LeistungTabelle from "./LeistungTabelle";
-import Paar, { type Seite } from "./Paar";
+import type { Seite } from "./Paar";
 import SaisonWahl from "./SaisonWahl";
 import VerlaufDiagramm from "./VerlaufDiagramm";
-
-type Kachel = {
-    titel: string;
-    icon: LucideIcon;
-    format: Format;
-    wenigerIstBesser?: boolean;
-    wert: (werte: VergleichWerte) => number | null;
-    // Kleine Angabe unter der Zahl
-    zusatz?: (werte: VergleichWerte) => string;
-};
-
-const kacheln = (tag: Zaehltag): Kachel[] => [
-    {
-        ...groessenInfo("services", tag), icon: Wrench,
-        zusatz: (w) => `${tag === "fertig" ? "fertig, " : "angenommen, davon "}${w.offen} noch offen`,
-    },
-    { ...groessenInfo("auftraege", tag), icon: FileText },
-    { ...groessenInfo("ski_je_auftrag", tag), icon: MountainSnow },
-    { ...groessenInfo("tage_bis_fertig", tag), icon: Clock, zusatz: (w) => (w.dauer_max === null ? "noch keine fertig" : `längster Fall: ${w.dauer_max} ${w.dauer_max === 1 ? "Tag" : "Tage"}`) },
-    { ...groessenInfo("verleihe", tag), icon: CalendarDays },
-    { titel: "Kunden", icon: Users, format: "zahl", wert: (w) => w.kunden },
-    { ...groessenInfo("umsatz", tag), icon: Euro },
-];
 
 export type Paarung = { links: number; rechts: number };
 
@@ -132,6 +109,24 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
     const rechts = seite(gezeigt?.rechts);
     const stand = (s: Seite | null) => (!s || isPlaceholderData ? undefined : s.saison.bis ? `bis ${datumText(s.saison.bis)}` : "ganze Saison");
 
+    const fussnote = "Services sind alle einzelnen Leistungen, auch Bindungschecks, Verleih-Material und Handware. Für die Auslastung der Maschinen zählen die Bereiche "
+        + "Skiservice (ohne die Bindungschecks) und Leihski-Service. Aufträge gibt es nur im Skiservice."
+        + (data?.ohne_datum ? ` ${data.ohne_datum} Services haben kein Datum. Sie zählen in den Summen mit, fehlen aber im Verlauf.` : "");
+
+    function bericht(abschnitte: BerichtAbschnitt[]): Bericht {
+        const offen = rechts ? offeneSeiten(links, rechts, eingeklappt) : [];
+        return {
+            art: "saisonvergleich",
+            titel: offen.length > 1 ? "Saisonvergleich" : `Saison ${offen[0]?.saison.Name ?? ""}`,
+            saisons: offen.map((s) => s.saison.Name),
+            angaben: [
+                offen.map((s) => `${s.saison.Name}: ${stand(s)}`).join(" · "),
+                `Services gezählt nach ${tag === "fertig" ? "Fertigstellung" : "Annahme"}. Umsatz ist der Auftragswert, auch noch nicht bezahlt.`,
+            ],
+            abschnitte, fussnote,
+        };
+    }
+
     return (
         <EinklappenContext value={{ eingeklappt, umschalten }}>
             <div className="space-y-4">
@@ -153,6 +148,12 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
                         <Checkbox checked={stichtag} onCheckedChange={(wert) => stichtagSetzen(wert === true)} />
                         Gleicher Stichtag (beide Saisons nur bis zum selben Kalendertag)
                     </Label>
+                    {links && rechts && (
+                        <ExportKnoepfe
+                            excelUrl={`/api/export/analysen/vergleich?saisons=${links.saison.ID},${rechts.saison.ID}&stichtag=${stichtag ? 1 : 0}`}
+                            bericht={bericht} gesperrt={isPlaceholderData}
+                        />
+                    )}
                 </div>
                 <div className={cn("grid gap-4", spalten(eingeklappt))}>
                     {SEITEN.map((name) => name === eingeklappt ? (
@@ -169,32 +170,12 @@ export default function Saisonvergleich({ saisons, anfangPaar, anfangStichtag, a
                     <ListenFehler titel={error?.message ?? "Der Saisonvergleich konnte nicht geladen werden."} laedt={isFetching} nochmal={refetch} />
                 ) : !rechts ? <p className="text-muted-foreground">Noch keine Saison vorhanden.</p> : (
                     <div className={cn("space-y-4 transition-opacity", isPlaceholderData && "opacity-60")}>
-                        <Paar links={links} rechts={rechts}>
-                            {(s, istRechts) => (
-                                <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
-                                    {kacheln(tag).map(({ titel, icon, format, wert, zusatz, wenigerIstBesser }) => (
-                                        <KennzahlKachel key={titel} titel={titel} icon={icon} wert={wertText(wert(s.saison.gesamt), format)}>
-                                            {zusatz && <p>{zusatz(s.saison.gesamt)}</p>}
-                                            {links && (istRechts ? (
-                                                <p className="flex items-center gap-2">
-                                                    <Veraenderung wenigerIstBesser={wenigerIstBesser} anteil={veraenderung(wert(s.saison.gesamt), wert(links.saison.gesamt))} />
-                                                    <span>zu {links.saison.Name}</span>
-                                                </p>
-                                            ) : !eingeklappt && <p>Vergleichswert</p>)}
-                                        </KennzahlKachel>
-                                    ))}
-                                </div>
-                            )}
-                        </Paar>
+                        <KennzahlKacheln links={links} rechts={rechts} tag={tag} />
                         <VerlaufDiagramm vergleich={data} links={links} rechts={rechts} groesse={groesse} tag={tag} anfangTyp={anfangVerlauf} anfangJeWoche={anfangJeWoche} />
                         <BereichDiagramm vergleich={data} links={links} rechts={rechts} groesse={groesse} tag={tag} anfangTyp={anfangDiagramm} />
                         <DauerDiagramm vergleich={data} links={links} rechts={rechts} anfangTyp={anfangDauer} />
                         <LeistungTabelle vergleich={data} links={links} rechts={rechts} groesse={groesse} tag={tag} />
-                        <p className="text-sm text-muted-foreground">
-                            Services sind alle einzelnen Leistungen, auch Bindungschecks, Verleih-Material und Handware. Für die Auslastung der Maschinen zählen die Bereiche
-                            Skiservice (ohne die Bindungschecks) und Leihski-Service. Aufträge gibt es nur im Skiservice.
-                            {data.ohne_datum > 0 && ` ${data.ohne_datum} Services haben kein Datum. Sie zählen in den Summen mit, fehlen aber im Verlauf.`}
-                        </p>
+                        <p className="text-sm text-muted-foreground">{fussnote}</p>
                     </div>
                 )}
             </div>

@@ -2,7 +2,8 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import type { SaisonVergleich } from "@/types/analysentypes";
+import type { SaisonVergleich, VergleichZeile } from "@/types/analysentypes";
+import { berichtSeite, useBerichtAbschnitt, veraenderungZelle } from "../bericht";
 import { veraenderung, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
 import { offeneSeiten, useEinklappen } from "./einklappen";
@@ -29,6 +30,30 @@ export default function LeistungTabelle({ vergleich, links, rechts, groesse, tag
             .sort((a, c) => (wert(c.werte[haupt.nr]) ?? 0) - (wert(a.werte[haupt.nr]) ?? 0))])
         .filter((z) => seiten.some((s) => (addierbar ? wert(z.werte[s.nr]) : wert(z.werte[s.nr]) !== null)));
 
+    // Ohne eine einzige Position gab es die Leistung in dieser Saison nicht
+    const von = (z: VergleichZeile, seite: Seite) => (z.werte[seite.nr].positionen === 0 ? null : wert(z.werte[seite.nr]));
+    const umsatz = (z: VergleichZeile, seite: Seite) => wertText(von(z, seite) === null ? null : z.werte[seite.nr].umsatz, "euro");
+
+    useBerichtAbschnitt(4, () => ({
+        titel: `${titel} je Leistung`,
+        seiten: seiten.map((s) => {
+            const vergleichswert = s === rechts ? links : null;
+            return berichtSeite(s, [{
+                art: "tabelle",
+                titel: "Leistung",
+                kopf: [titel, ...(mitUmsatz ? ["Umsatz"] : []), ...(vergleichswert ? [`zu ${vergleichswert.saison.Name}`] : [])],
+                zeilen: zeilen.map((z) => ({
+                    titel: z.leistung ?? z.bereich, ebene: z.leistung === null ? 0 : 1, fett: z.leistung === null,
+                    zellen: [
+                        { text: wertText(von(z, s), format) },
+                        ...(mitUmsatz ? [{ text: umsatz(z, s) }] : []),
+                        ...(vergleichswert ? [veraenderungZelle(veraenderung(von(z, s), von(z, vergleichswert)), wenigerIstBesser)] : []),
+                    ],
+                })),
+            }]);
+        }),
+    }));
+
     return (
         <section data-diagramm="leistungen" className="space-y-3 rounded-xl border bg-card p-4">
             <h2 className="font-semibold">{titel} je Leistung</h2>
@@ -45,16 +70,14 @@ export default function LeistungTabelle({ vergleich, links, rechts, groesse, tag
                         </TableHeader>
                         <TableBody>
                             {zeilen.map((z) => {
-                                // Ohne eine einzige Position gab es die Leistung in dieser Saison nicht
-                                const von = (seite: Seite) => (z.werte[seite.nr].positionen === 0 ? null : wert(z.werte[seite.nr]));
                                 const name = z.leistung ?? z.bereich;
                                 return (
                                     // Gleiche Höhe, damit die Zeilen links und rechts nebeneinander stehen
                                     <TableRow key={`${z.bereich}|${z.leistung ?? ""}`} className={cn("h-10", z.leistung === null && "bg-muted/50 font-semibold")}>
                                         <TableCell title={name} className={cn("w-full max-w-0 truncate", z.leistung !== null && "pl-6")}>{name}</TableCell>
-                                        <TableCell className="text-right tabular-nums">{wertText(von(s), format)}</TableCell>
-                                        {mitUmsatz && <TableCell className="hidden text-right tabular-nums @lg:table-cell">{wertText(von(s) === null ? null : z.werte[s.nr].umsatz, "euro")}</TableCell>}
-                                        {istRechts && links && <TableCell className="text-right"><Veraenderung wenigerIstBesser={wenigerIstBesser} anteil={veraenderung(von(s), von(links))} /></TableCell>}
+                                        <TableCell className="text-right tabular-nums">{wertText(von(z, s), format)}</TableCell>
+                                        {mitUmsatz && <TableCell className="hidden text-right tabular-nums @lg:table-cell">{umsatz(z, s)}</TableCell>}
+                                        {istRechts && links && <TableCell className="text-right"><Veraenderung wenigerIstBesser={wenigerIstBesser} anteil={veraenderung(von(z, s), von(z, links))} /></TableCell>}
                                     </TableRow>
                                 );
                             })}

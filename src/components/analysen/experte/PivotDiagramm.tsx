@@ -3,10 +3,12 @@
 import { Button } from "@/components/ui/button";
 import type { AnalyseKatalog, AnalyseKonfiguration, DiagrammTyp, Kennzahl, PivotErgebnis } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
+import { kreisTeil, reihenTeil, useBerichtAbschnitt } from "../bericht";
 import { MAX_SERIEN, saisonFarben, serienFarbe } from "../farben";
 import { kennzahlFormat } from "../format";
 import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe } from "../ReihenDiagramm";
+import { gemeinsameSkala } from "../skala";
 
 const MAX_GRUPPEN = 40;
 // Nur diese ergeben zusammengezählt wieder das Ganze. Aufträge und Kunden kommen in mehreren Zeilen vor
@@ -67,6 +69,29 @@ export default function PivotDiagramm({ ergebnis, konfiguration: k, katalog, sai
     }));
     const zeitachse = k.zeilen[0] === "monat" || k.zeilen[0] === "woche";
 
+    const gezeichnet = typ === "linie" && zeitachse ? ohneNullenAmEnde(gruppen, reihen.map((r) => r.schluessel)) : gruppen;
+    const stuecke = kreisStuecke(anteile, serienFarbe);
+    const zuViele = `Dieses Diagramm zeigt höchstens ${MAX_SERIEN} Spalten, hier sind es ${ergebnis.spalten.length}. Bitte filtern oder die Tabelle verwenden.`;
+    const erklaerung = [
+        hinweis.trim(),
+        k.zeilen.length > 1 && "Das Diagramm zeigt nur das erste Zeilenfeld.",
+        typ === "kreis" && k.zeilen.length > 0 && ergebnis.spalten.length > 0 && "Der Kreis zeigt die Summe über alle Spalten.",
+        gekuerzt && `Zu sehen sind die ersten ${MAX_GRUPPEN} von ${alleZeilen.length} Zeilen, alle stehen in der Tabelle.`,
+    ].filter(Boolean).join(" ");
+
+    useBerichtAbschnitt(0, () => {
+        const feld = katalog.felder.find((e) => e.schluessel === (typ === "kreis" ? k.zeilen[0] ?? k.spalten[0] : k.zeilen[0]))?.titel;
+        return {
+            titel: feld ? `${titel(kennzahl)} je ${feld}` : titel(kennzahl),
+            seiten: [{ teile: [
+                zuVieleSpalten ? { art: "text", text: zuViele }
+                    : typ === "kreis" ? kreisTeil(stuecke, format)
+                    : reihenTeil({ typ, format, reihen, gruppen: gezeichnet, skala: gemeinsameSkala(gezeichnet, reihen, typ === "gestapelt", format) }),
+            ] }],
+            hinweise: erklaerung ? [erklaerung] : [],
+        };
+    });
+
     return (
         <div className="space-y-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Angezeigter Wert">
@@ -78,24 +103,14 @@ export default function PivotDiagramm({ ergebnis, konfiguration: k, katalog, sai
             </div>
             {zuVieleSpalten ? (
                 <p className="px-6 py-10 text-center text-muted-foreground">
-                    Dieses Diagramm zeigt höchstens {MAX_SERIEN} Spalten, hier sind es {ergebnis.spalten.length}. Bitte filtern oder die Tabelle verwenden.
+                    {zuViele}
                 </p>
             ) : typ === "kreis"
-                ? <KreisDiagramm stuecke={kreisStuecke(anteile, serienFarbe)} format={format} />
+                ? <KreisDiagramm stuecke={stuecke} format={format} />
                 : (
-                    <ReihenDiagramm
-                        typ={typ} reihen={reihen} format={format}
-                        gruppen={typ === "linie" && zeitachse ? ohneNullenAmEnde(gruppen, reihen.map((r) => r.schluessel)) : gruppen}
-                    />
+                    <ReihenDiagramm typ={typ} reihen={reihen} format={format} gruppen={gezeichnet} />
                 )}
-            {(hinweis || k.zeilen.length > 1 || gekuerzt || (typ === "kreis" && k.zeilen.length > 0 && ergebnis.spalten.length > 0)) && (
-                <p className="text-sm text-muted-foreground">
-                    {hinweis}
-                    {k.zeilen.length > 1 && "Das Diagramm zeigt nur das erste Zeilenfeld. "}
-                    {typ === "kreis" && k.zeilen.length > 0 && ergebnis.spalten.length > 0 && "Der Kreis zeigt die Summe über alle Spalten. "}
-                    {gekuerzt && `Zu sehen sind die ersten ${MAX_GRUPPEN} von ${alleZeilen.length} Zeilen, alle stehen in der Tabelle.`}
-                </p>
-            )}
+            {erklaerung && <p className="text-sm text-muted-foreground">{erklaerung}</p>}
         </div>
     );
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 import type { AnalyseKatalog, AnalyseKonfiguration, Kennzahl, PivotErgebnis, PivotZeile } from "@/types/analysentypes";
+import { type BerichtZelle, useBerichtAbschnitt, veraenderungZelle } from "../bericht";
 import { kennzahlFormat, prozentText, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
 import { anteil, sortiere, type Sortierung, vorsaisonSpalten } from "./pivotRechnen";
@@ -36,18 +37,50 @@ export default function PivotTabelle({ ergebnis, konfiguration: k, katalog }: {
         });
     }
 
-    function zelle(zeile: PivotZeile, spalte: number | "gesamt", nr: number) {
+    const wenigerIstBesser = (nr: number) => kennzahlen[nr].schluessel === "tage_bis_fertig";
+
+    // veraenderung: undefined = hier gibt es keine, null = nicht berechenbar
+    function inhalt(zeile: PivotZeile, spalte: number | "gesamt", nr: number): { text: string; veraenderung?: number | null } {
         const wert = (spalte === "gesamt" ? zeile.gesamt : zeile.zellen[spalte])[nr];
         const { schluessel } = kennzahlen[nr];
         const text = wertText(wert, kennzahlFormat(kennzahlen[nr]));
-        if (anzeige === "wert") return text;
+        if (anzeige === "wert") return { text };
         const prozent = anteil(anzeige, zeile, ergebnis.gesamt, spalte, nr, vorsaison);
         if (anzeige === "vorsaison") {
-            return <>{text}{spalte !== "gesamt" && vorsaison[spalte] !== null && <Veraenderung wenigerIstBesser={schluessel === "tage_bis_fertig"} anteil={prozent} className="flex justify-end text-xs font-normal" />}</>;
+            return { text, veraenderung: spalte !== "gesamt" && vorsaison[spalte] !== null ? prozent : undefined };
         }
         // Ein Durchschnitt hat keinen Anteil am Ganzen
-        return DURCHSCHNITTE.includes(schluessel) ? text : prozentText(prozent);
+        return { text: DURCHSCHNITTE.includes(schluessel) ? text : prozentText(prozent) };
     }
+
+    function zelle(zeile: PivotZeile, spalte: number | "gesamt", nr: number) {
+        const { text, veraenderung } = inhalt(zeile, spalte, nr);
+        return <>{text}{veraenderung !== undefined && <Veraenderung wenigerIstBesser={wenigerIstBesser(nr)} anteil={veraenderung} className="flex justify-end text-xs font-normal" />}</>;
+    }
+
+    const zeilen = sortiere(ergebnis.zeilen, sortierung);
+    const spaltenTitel = (spalte: number | "gesamt") => (spalte === "gesamt" ? "Gesamt" : ergebnis.spalten[spalte].join(" · "));
+
+    useBerichtAbschnitt(0, () => {
+        const zellen = (zeile: PivotZeile) => spalten.flatMap((spalte) => kennzahlen.map((_, nr): BerichtZelle => {
+            const { text, veraenderung } = inhalt(zeile, spalte, nr);
+            if (veraenderung === undefined) return { text };
+            const zusatz = veraenderungZelle(veraenderung, wenigerIstBesser(nr));
+            return { text, zusatz: zusatz.text, ton: zusatz.ton };
+        }));
+        return {
+            seiten: [{ teile: [{
+                art: "tabelle",
+                titel: zeilenTitel,
+                kopf: spalten.flatMap(() => kennzahlen.map((kz) => kz.titel)),
+                gruppen: ergebnis.spalten.length ? spalten.map(spaltenTitel) : [],
+                zeilen: [
+                    ...zeilen.map((z) => ({ titel: z.pfad.at(-1) ?? "", ebene: z.pfad.length - 1, fett: z.pfad.length < k.zeilen.length, zellen: zellen(z) })),
+                    { titel: "Gesamt", ebene: 0, fett: true, zellen: zellen(ergebnis.gesamt) },
+                ],
+            }] }],
+        };
+    });
 
     const zellenKlasse = (spalte: number | "gesamt", nr: number) => cn(
         "whitespace-nowrap px-3 py-1.5 text-right align-top tabular-nums",
@@ -67,7 +100,7 @@ export default function PivotTabelle({ ergebnis, konfiguration: k, katalog }: {
                             <th className="sticky left-0 z-10 bg-card" />
                             {spalten.map((spalte) => (
                                 <th key={spalte} colSpan={kennzahlen.length} className="whitespace-nowrap border-l px-3 pt-2 text-center font-semibold">
-                                    {spalte === "gesamt" ? "Gesamt" : ergebnis.spalten[spalte].join(" · ")}
+                                    {spaltenTitel(spalte)}
                                 </th>
                             ))}
                         </tr>
@@ -92,7 +125,7 @@ export default function PivotTabelle({ ergebnis, konfiguration: k, katalog }: {
                     </tr>
                 </thead>
                 <tbody>
-                    {sortiere(ergebnis.zeilen, sortierung).map((zeile) => {
+                    {zeilen.map((zeile) => {
                         const tiefe = zeile.pfad.length;
                         const summe = tiefe < k.zeilen.length;
                         return (

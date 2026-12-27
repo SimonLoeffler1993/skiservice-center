@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FileDown } from "lucide-react";
 import { useState } from "react";
 
 import { ListenFehler, ListenSkeleton } from "@/components/liste/ListenTeile";
@@ -9,15 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { analyseKatalogOptions, pivotOptions } from "@/hooks/useAnalysenOptions";
-import { type AnalyseKonfiguration, AnzeigeSchema } from "@/types/analysentypes";
+import { type AnalyseKonfiguration, type Anzeige, AnzeigeSchema } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
+import type { Bericht, BerichtAbschnitt } from "../bericht";
 import DiagrammTypWahl from "../DiagrammTypWahl";
+import ExportKnoepfe from "../ExportKnoepfe";
 import { urlSetzen } from "../url";
 import Baukasten from "./Baukasten";
 import Gespeicherte from "./Gespeicherte";
 import { alsAnfrage } from "./konfiguration";
 import PivotDiagramm from "./PivotDiagramm";
 import PivotTabelle from "./PivotTabelle";
+
+const ANZEIGE_TEXT: Record<Anzeige, string> = { wert: "", zeile: "% der Zeile", spalte: "% der Spalte", vorsaison: "mit Veränderung zur Vorsaison" };
 
 // Expertenmodus: Auswertung wie eine Pivot-Tabelle zusammenstellen. Der Stand steht als ?k= in der Adresse
 export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenListe; anfang: AnalyseKonfiguration }) {
@@ -36,6 +39,26 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
 
     const mitSaison = k.spalten.includes("saison");
     const schluessel = JSON.stringify(anfrage);
+
+    const fussnote = "Aufträge, Verleihe, Kunden und Ski zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen."
+        + (pivot.data?.ohne_datum ? ` ${pivot.data.ohne_datum} Services haben kein Datum.` : "");
+
+    function bericht(abschnitte: BerichtAbschnitt[]): Bericht {
+        const namen = pivot.data?.saisons ?? [];
+        const filter = anfrage.filter.map((f) => `${katalog.data?.felder.find((e) => e.schluessel === f.feld)?.titel ?? f.feld}: ${f.werte.join(", ")}`);
+        return {
+            art: "analyse", titel: "Analyse", saisons: namen,
+            angaben: [
+                `Saisons: ${namen.join(", ") || "keine"}${k.stichtag ? " (Vorsaisons nur bis zum selben Kalendertag)" : ""}`,
+                `Tag im Skiservice: ${k.datum === "fertig" ? "Fertigstellung" : "Annahme"}`,
+                ...(filter.length ? [`Filter: ${filter.join("; ")}`] : []),
+                ...(k.ansicht === "tabelle" && ANZEIGE_TEXT[k.anzeige] && (k.anzeige !== "vorsaison" || mitSaison) ? [`Anzeige: ${ANZEIGE_TEXT[k.anzeige]}`] : []),
+            ],
+            // Ohne Ergebnis gibt es weder Tabelle noch Diagramm
+            abschnitte: abschnitte.length ? abschnitte : [{ seiten: [{ teile: [{ art: "text", text: "Für diese Auswahl gibt es keine Daten." }] }] }],
+            fussnote,
+        };
+    }
 
     return (
         <div className="space-y-4">
@@ -63,9 +86,7 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
                     </div>
                 )}
                 {pivot.data && (
-                    <Button asChild variant="outline" className="h-10 sm:ml-auto">
-                        <a href={`/api/export/analysen?k=${encodeURIComponent(schluessel)}`}><FileDown /> Excel (Werte)</a>
-                    </Button>
+                    <ExportKnoepfe excelUrl={`/api/export/analysen?k=${encodeURIComponent(schluessel)}`} excelText="Excel (Werte)" bericht={bericht} />
                 )}
             </div>
 
@@ -86,8 +107,7 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
                         : <PivotTabelle key={schluessel} ergebnis={pivot.data} konfiguration={k} katalog={katalog.data} />}
             {pivot.data && (
                 <p className="text-sm text-muted-foreground">
-                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. Aufträge, Verleihe, Kunden und Ski zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen.
-                    {pivot.data.ohne_datum > 0 && ` ${pivot.data.ohne_datum} Services haben kein Datum.`}
+                    Saisons: {pivot.data.saisons.join(", ") || "keine"}. {fussnote}
                 </p>
             )}
         </div>

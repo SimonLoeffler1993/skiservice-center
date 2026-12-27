@@ -3,6 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { AnalyseKonfiguration, DiagrammTyp } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
+import { BerichtProvider } from "./bericht";
 import Experte from "./experte/Experte";
 import { urlSetzen } from "./url";
 import type { Groesse, Zaehltag } from "./vergleich/groesse";
@@ -31,13 +32,15 @@ export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStic
             </TabsList>
             {/* Beim Wechsel eingehängt lassen, damit die Einstellungen beider Reiter bleiben */}
             <TabsContent value="vergleich" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">
-                <Saisonvergleich
-                    saisons={saisons} anfangPaar={anfangPaar} anfangStichtag={anfangStichtag} anfangGroesse={anfangGroesse} anfangTag={anfangTag}
-                    anfangDiagramm={anfangDiagramm} anfangDauer={anfangDauer} anfangVerlauf={anfangVerlauf} anfangJeWoche={anfangJeWoche} anfangEingeklappt={anfangEingeklappt}
-                />
+                <BerichtProvider>
+                    <Saisonvergleich
+                        saisons={saisons} anfangPaar={anfangPaar} anfangStichtag={anfangStichtag} anfangGroesse={anfangGroesse} anfangTag={anfangTag}
+                        anfangDiagramm={anfangDiagramm} anfangDauer={anfangDauer} anfangVerlauf={anfangVerlauf} anfangJeWoche={anfangJeWoche} anfangEingeklappt={anfangEingeklappt}
+                    />
+                </BerichtProvider>
             </TabsContent>
             <TabsContent value="experte" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">
-                <Experte saisons={saisons} anfang={anfangKonfiguration} />
+                <BerichtProvider><Experte saisons={saisons} anfang={anfangKonfiguration} /></BerichtProvider>
             </TabsContent>
         </Tabs>
     );

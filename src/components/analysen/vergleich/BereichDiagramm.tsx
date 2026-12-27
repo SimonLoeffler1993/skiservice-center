@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { type DiagrammTyp, type SaisonVergleich, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
+import { berichtSeite, kreisTeil, reihenTeil, useBerichtAbschnitt } from "../bericht";
 import DiagrammTypWahl from "../DiagrammTypWahl";
 import { bereichFarbe } from "../farben";
 import KreisDiagramm from "../KreisDiagramm";
@@ -44,6 +45,18 @@ export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag
         : bereiche.map((b) => ({ titel: b.bereich, wert: wert(b.werte[s.nr]) }));
     const skala = gemeinsameSkala(seiten.flatMap(gruppen), reihen(seiten[0]), gestapelt, format);
 
+    const stuecke = (s: Seite) => bereiche.map((b) => ({ name: b.bereich, wert: wert(b.werte[s.nr]) ?? 0, farbe: bereichFarbe(b.bereich) })).filter((b) => b.wert > 0);
+
+    useBerichtAbschnitt(2, () => ({
+        titel: `${titel} je Bereich`,
+        seiten: seiten.map((s) => berichtSeite(s, [
+            bereiche.length === 0 ? { art: "text", text: "Keine Werte in diesen Saisons." }
+                : typ === "kreis" ? kreisTeil(stuecke(s), format)
+                : reihenTeil({ typ, format, reihen: reihen(s), gruppen: gruppen(s), skala }),
+        ])),
+        hinweise: typ !== gewaehlt ? [typHinweis(titel, addierbar)] : [],
+    }));
+
     return (
         <section data-diagramm="bereich" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -54,10 +67,7 @@ export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag
             {bereiche.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Keine Werte in diesen Saisons.</p> : (
                 <Paar links={links} rechts={rechts}>
                     {(s) => typ === "kreis" ? (
-                        <KreisDiagramm
-                            format={format}
-                            stuecke={bereiche.map((b) => ({ name: b.bereich, wert: wert(b.werte[s.nr]) ?? 0, farbe: bereichFarbe(b.bereich) })).filter((b) => b.wert > 0)}
-                        />
+                        <KreisDiagramm format={format} stuecke={stuecke(s)} />
                     ) : <ReihenDiagramm typ={typ} format={format} skala={skala} gruppen={gruppen(s)} reihen={reihen(s)} />}
                 </Paar>
             )}

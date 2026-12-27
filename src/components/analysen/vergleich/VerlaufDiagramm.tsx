@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { DiagrammTyp, SaisonVergleich, VergleichSaison, ZeitraumWerte } from "@/types/analysentypes";
+import { berichtSeite, kreisTeil, reihenTeil, useBerichtAbschnitt } from "../bericht";
 import DiagrammTypWahl from "../DiagrammTypWahl";
 import { bereichFarbe, MAX_SERIEN, serienFarbe } from "../farben";
 import { wertText } from "../format";
@@ -82,10 +83,25 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
             : teile.filter((t) => t.wert > 0).map((t) => ({ ...t, farbe: serienFarbe(monate.indexOf(t.name)) }));
     }
 
+    const hinweis = typ === "kreis" ? "Anteil der Monate an der jeweiligen Saison."
+        : jeWoche ? "Jede Woche für sich: zeigt, wann viel los war. Die letzte Woche kann angebrochen und deshalb niedriger sein."
+        : addierbar ? "Jede Woche zählt alles seit Saisonbeginn zusammen: zeigt, welche Saison insgesamt weiter vorne liegt."
+        : "Durchschnitt von Saisonbeginn bis zur jeweiligen Woche.";
+    const ueberschrift = `${titel} im Lauf der Saison`;
+    useBerichtAbschnitt(1, () => ({
+        titel: typ === "kreis" ? ueberschrift : `${ueberschrift} (${jeWoche ? "je Woche" : "seit Saisonbeginn"})`,
+        seiten: seiten.map((s) => berichtSeite(s, [
+            wochen.length === 0 ? { art: "text", text: "Noch nichts in diesen Saisons." }
+                : typ === "kreis" ? kreisTeil(stuecke(s), format)
+                : reihenTeil({ typ, format, reihen: reihen(s), gruppen: daten.get(s) ?? [], skala, zeitachse: true }),
+        ])),
+        hinweise: [...(typ !== gewaehlt ? [typHinweis(titel, addierbar)] : []), hinweis],
+    }));
+
     return (
         <section data-diagramm="verlauf" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">{titel} im Lauf der Saison</h2>
+                <h2 className="font-semibold">{ueberschrift}</h2>
                 <div className="flex flex-wrap items-center gap-2">
                     {typ !== "kreis" && (
                         <div className="flex gap-1" role="group" aria-label="Werte im Verlauf">
@@ -128,12 +144,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
                     )}
                 </Paar>
             )}
-            <p className="text-sm text-muted-foreground">
-                {typ === "kreis" ? "Anteil der Monate an der jeweiligen Saison."
-                    : jeWoche ? "Jede Woche für sich: zeigt, wann viel los war. Die letzte Woche kann angebrochen und deshalb niedriger sein."
-                    : addierbar ? "Jede Woche zählt alles seit Saisonbeginn zusammen: zeigt, welche Saison insgesamt weiter vorne liegt."
-                    : "Durchschnitt von Saisonbeginn bis zur jeweiligen Woche."}
-            </p>
+            <p className="text-sm text-muted-foreground">{hinweis}</p>
         </section>
     );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { type DiagrammTyp, type SaisonVergleich, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
+import { berichtSeite, kreisTeil, reihenTeil, useBerichtAbschnitt } from "../bericht";
 import DiagrammTypWahl from "../DiagrammTypWahl";
 import { serienFarbe } from "../farben";
 import { prozentText } from "../format";
@@ -12,6 +13,9 @@ import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
 import { offeneSeiten, useEinklappen } from "./einklappen";
 import Paar, { type Seite } from "./Paar";
+
+const TITEL = "Wie lange dauert es von der Annahme bis fertig?";
+const HINWEIS = "Anteil der fertigen Ski in Kalendertagen. Ski ohne eingetragenes Fertigdatum fehlen.";
 
 // Wie viele Ski nach wie vielen Tagen fertig waren. Als Anteil, damit eine laufende Saison mit einer ganzen vergleichbar ist
 export default function DauerDiagramm({ vergleich, links, rechts, anfangTyp }: {
@@ -40,17 +44,29 @@ export default function DauerDiagramm({ vergleich, links, rechts, anfangTyp }: {
     // Zusammen immer 100 %, auch wenn die Anteile gerundet etwas darüber liegen
     const skala = gestapelt ? [0, 0.2, 0.4, 0.6, 0.8, 1] : gemeinsameSkala(seiten.flatMap(gruppen), reihen(seiten[0]), false, "prozent");
 
+    const stuecke = (s: Seite) => stufen.map((name, nr) => ({ name, wert: s.saison.gesamt.dauer_stufen[nr], farbe: serienFarbe(nr) })).filter((e) => e.wert > 0);
+
+    useBerichtAbschnitt(3, () => ({
+        titel: TITEL,
+        seiten: seiten.map((s) => berichtSeite(s, [
+            s.saison.gesamt.dauer_ski === 0 ? { art: "text", text: "Noch keine fertigen Ski in dieser Saison." }
+                : typ === "kreis" ? kreisTeil(stuecke(s), "zahl")
+                : reihenTeil({ typ, format: "prozent", reihen: reihen(s), gruppen: gruppen(s), skala }),
+        ])),
+        hinweise: [HINWEIS],
+    }));
+
     return (
         <section data-diagramm="dauer" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold">Wie lange dauert es von der Annahme bis fertig?</h2>
+                <h2 className="font-semibold">{TITEL}</h2>
                 <DiagrammTypWahl typ={typ} typen={VERGLEICH_DIAGRAMME} onTyp={setzen} />
             </div>
             <Paar links={links} rechts={rechts}>
                 {(s) => s.saison.gesamt.dauer_ski === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Noch keine fertigen Ski in dieser Saison.</p> : (
                     <>
                         {typ === "kreis" ? (
-                            <KreisDiagramm format="zahl" stuecke={stufen.map((name, nr) => ({ name, wert: s.saison.gesamt.dauer_stufen[nr], farbe: serienFarbe(nr) })).filter((e) => e.wert > 0)} />
+                            <KreisDiagramm format="zahl" stuecke={stuecke(s)} />
                         ) : <ReihenDiagramm typ={typ} format="prozent" skala={skala} gruppen={gruppen(s)} reihen={reihen(s)} />}
                         {typ !== "kreis" && (
                             <details className="text-sm">
@@ -72,7 +88,7 @@ export default function DauerDiagramm({ vergleich, links, rechts, anfangTyp }: {
                     </>
                 )}
             </Paar>
-            <p className="text-sm text-muted-foreground">Anteil der fertigen Ski in Kalendertagen. Ski ohne eingetragenes Fertigdatum fehlen.</p>
+            <p className="text-sm text-muted-foreground">{HINWEIS}</p>
         </section>
     );
 }

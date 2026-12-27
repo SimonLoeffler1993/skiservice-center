@@ -36,6 +36,11 @@ export function veraenderungText(anteil: number): string {
     return VERAENDERUNG.format(anteil);
 }
 
+// Farbe einer Veränderung, null bei 0. wenigerIstBesser: ein Rückgang ist gut
+export function veraenderungTon(anteil: number, wenigerIstBesser = false): "gut" | "schlecht" | null {
+    return anteil === 0 ? null : anteil > 0 !== wenigerIstBesser ? "gut" : "schlecht";
+}
+
 export function datumText(datum: string): string {
     const [jahr, monat, tag] = datum.split("-");
     return `${tag}.${monat}.${jahr}`;
