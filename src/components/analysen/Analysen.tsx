@@ -6,9 +6,10 @@ import type { SaisonsNamenListe } from "@/types/saison";
 import Experte from "./experte/Experte";
 import { urlSetzen } from "./url";
 import type { Groesse, Zaehltag } from "./vergleich/groesse";
+import type { SeitenName } from "./vergleich/einklappen";
 import Saisonvergleich, { type Paarung } from "./vergleich/Saisonvergleich";
 
-export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStichtag, anfangGroesse, anfangTag, anfangDiagramm, anfangDauer, anfangVerlauf, anfangJeWoche, anfangKonfiguration }: {
+export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStichtag, anfangGroesse, anfangTag, anfangDiagramm, anfangDauer, anfangVerlauf, anfangJeWoche, anfangEingeklappt, anfangKonfiguration }: {
     saisons: SaisonsNamenListe;
     anfangReiter: "vergleich" | "experte";
     anfangPaar: Paarung | null;
@@ -19,6 +20,7 @@ export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStic
     anfangDauer: DiagrammTyp;
     anfangVerlauf: DiagrammTyp;
     anfangJeWoche: boolean;
+    anfangEingeklappt: SeitenName | null;
     anfangKonfiguration: AnalyseKonfiguration;
 }) {
     return (
@@ -31,7 +33,7 @@ export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStic
             <TabsContent value="vergleich" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">
                 <Saisonvergleich
                     saisons={saisons} anfangPaar={anfangPaar} anfangStichtag={anfangStichtag} anfangGroesse={anfangGroesse} anfangTag={anfangTag}
-                    anfangDiagramm={anfangDiagramm} anfangDauer={anfangDauer} anfangVerlauf={anfangVerlauf} anfangJeWoche={anfangJeWoche}
+                    anfangDiagramm={anfangDiagramm} anfangDauer={anfangDauer} anfangVerlauf={anfangVerlauf} anfangJeWoche={anfangJeWoche} anfangEingeklappt={anfangEingeklappt}
                 />
             </TabsContent>
             <TabsContent value="experte" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">

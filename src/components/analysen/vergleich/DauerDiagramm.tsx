@@ -10,6 +10,7 @@ import KreisDiagramm from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
 import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
+import { offeneSeiten, useEinklappen } from "./einklappen";
 import Paar, { type Seite } from "./Paar";
 
 // Wie viele Ski nach wie vielen Tagen fertig waren. Als Anteil, damit eine laufende Saison mit einer ganzen vergleichbar ist
@@ -21,7 +22,7 @@ export default function DauerDiagramm({ vergleich, links, rechts, anfangTyp }: {
 }) {
     const [typ, setTyp] = useState(anfangTyp);
     const stufen = vergleich.dauer_stufen;
-    const seiten = links ? [links, rechts] : [rechts];
+    const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
     const anteil = (s: Seite, nr: number) => (s.saison.gesamt.dauer_ski ? s.saison.gesamt.dauer_stufen[nr] / s.saison.gesamt.dauer_ski : 0);
 
     function setzen(neu: DiagrammTyp) {
@@ -37,7 +38,7 @@ export default function DauerDiagramm({ vergleich, links, rechts, anfangTyp }: {
         ? [{ titel: s.saison.Name, ...Object.fromEntries(stufen.map((_, nr) => [`d${nr}`, anteil(s, nr)])) }]
         : stufen.map((stufe, nr) => ({ titel: stufe, zusatz: `${s.saison.gesamt.dauer_stufen[nr]} Ski`, wert: anteil(s, nr) }));
     // Zusammen immer 100 %, auch wenn die Anteile gerundet etwas darüber liegen
-    const skala = gestapelt ? [0, 0.2, 0.4, 0.6, 0.8, 1] : gemeinsameSkala(seiten.flatMap(gruppen), reihen(rechts), false, "prozent");
+    const skala = gestapelt ? [0, 0.2, 0.4, 0.6, 0.8, 1] : gemeinsameSkala(seiten.flatMap(gruppen), reihen(seiten[0]), false, "prozent");
 
     return (
         <section data-diagramm="dauer" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">

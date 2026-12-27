@@ -9,8 +9,8 @@ import { rechtSeite } from "@/lib/seitenschutz";
 import { DiagrammTypSchema, VERGLEICH_DIAGRAMME } from "@/types/analysentypes";
 
 type AnalysenSeiteProps = {
-    // reiter=experte; links=1, rechts=2 (früher saisons=1,2), stichtag=0, groesse=umsatz, tag=annahme, diagramm=kreis, dauer=kreis, verlauf=linie und werte=aufgelaufen (Vergleich); k = Konfiguration des Expertenmodus als JSON
-    searchParams: Promise<Partial<Record<"reiter" | "links" | "rechts" | "saisons" | "stichtag" | "groesse" | "tag" | "diagramm" | "dauer" | "verlauf" | "werte" | "k", string | string[]>>>;
+    // reiter=experte; links=1, rechts=2 (früher saisons=1,2), stichtag=0, groesse=umsatz, tag=annahme, diagramm=kreis, dauer=kreis, verlauf=linie und werte=aufgelaufen, eingeklappt=links|rechts (Vergleich); k = Konfiguration des Expertenmodus als JSON
+    searchParams: Promise<Partial<Record<"reiter" | "links" | "rechts" | "saisons" | "stichtag" | "groesse" | "tag" | "diagramm" | "dauer" | "verlauf" | "werte" | "eingeklappt" | "k", string | string[]>>>;
 };
 
 export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps) {
@@ -18,7 +18,7 @@ export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps
     const saisonDaten = await getSaisonDaten(true);
     if (!saisonDaten.success) return <BackendFehler meldung={saisonDaten.error} />;
 
-    const { reiter, links, rechts, saisons, stichtag, groesse, tag, diagramm, dauer, verlauf, werte, k } = await searchParams;
+    const { reiter, links, rechts, saisons, stichtag, groesse, tag, diagramm, dauer, verlauf, werte, eingeklappt, k } = await searchParams;
     const bekannt = saisonDaten.data.saisons.map((s) => s.ID);
     // Alte Links nannten bis zu fünf Saisons, davon die ersten beiden
     const [idLinks, idRechts] = (links || rechts ? [links, rechts] : typeof saisons === "string" ? saisons.split(",") : [])
@@ -47,6 +47,7 @@ export default async function AnalysenSeite({ searchParams }: AnalysenSeiteProps
                 anfangVerlauf={DiagrammTypSchema.safeParse(verlauf).data ?? "saeulen"}
                 anfangDauer={VERGLEICH_DIAGRAMME.find((typ) => typ === dauer) ?? "saeulen"}
                 anfangJeWoche={werte !== "aufgelaufen"}
+                anfangEingeklappt={eingeklappt === "links" || eingeklappt === "rechts" ? eingeklappt : null}
                 anfangKonfiguration={leseKonfiguration(typeof k === "string" ? k : null)}
             />
         </section>

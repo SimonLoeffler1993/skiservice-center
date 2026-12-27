@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import type { SaisonVergleich } from "@/types/analysentypes";
 import { veraenderung, wertText } from "../format";
 import Veraenderung from "../Veraenderung";
+import { offeneSeiten, useEinklappen } from "./einklappen";
 import { type Groesse, groessenInfo, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 
@@ -19,12 +20,13 @@ export default function LeistungTabelle({ vergleich, links, rechts, groesse, tag
     const { titel, format, wert, addierbar, wenigerIstBesser } = groessenInfo(groesse, tag);
     // Neben den Anzahlen steht der Umsatz, wenn Platz ist
     const mitUmsatz = addierbar && groesse !== "umsatz";
-    const seiten = links ? [links, rechts] : [rechts];
+    const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
+    const haupt = seiten[seiten.length - 1];
     const zeilen = vergleich.bereiche
         .flatMap((b) => [b, ...vergleich.leistungen
             .filter((l) => l.bereich === b.bereich)
-            // Größte zuerst, nach der rechten Saison
-            .sort((a, c) => (wert(c.werte[rechts.nr]) ?? 0) - (wert(a.werte[rechts.nr]) ?? 0))])
+            // Größte zuerst, nach der rechten Saison (eingeklappt nach der linken)
+            .sort((a, c) => (wert(c.werte[haupt.nr]) ?? 0) - (wert(a.werte[haupt.nr]) ?? 0))])
         .filter((z) => seiten.some((s) => (addierbar ? wert(z.werte[s.nr]) : wert(z.werte[s.nr]) !== null)));
 
     return (

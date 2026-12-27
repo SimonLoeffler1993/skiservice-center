@@ -9,6 +9,7 @@ import KreisDiagramm from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
 import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
+import { offeneSeiten, useEinklappen } from "./einklappen";
 import { type Groesse, groessenInfo, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 import { typHinweis, zeigbarerTyp } from "./typ";
@@ -24,7 +25,7 @@ export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag
 }) {
     const [gewaehlt, setGewaehlt] = useState(anfangTyp);
     const { titel, format, addierbar, wert } = groessenInfo(groesse, tag);
-    const seiten = links ? [links, rechts] : [rechts];
+    const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
     // Aufträge gibt es z.B. nur im Skiservice
     const bereiche = vergleich.bereiche.filter((b) => seiten.some((s) => wert(b.werte[s.nr])));
     const typ = zeigbarerTyp(gewaehlt, addierbar, bereiche.some((b) => seiten.some((s) => (wert(b.werte[s.nr]) ?? 0) < 0)));
@@ -41,7 +42,7 @@ export default function BereichDiagramm({ vergleich, links, rechts, groesse, tag
     const gruppen = (s: Seite): Gruppe[] => gestapelt
         ? [{ titel: s.saison.Name, ...Object.fromEntries(bereiche.map((b) => [b.bereich, wert(b.werte[s.nr])])) }]
         : bereiche.map((b) => ({ titel: b.bereich, wert: wert(b.werte[s.nr]) }));
-    const skala = gemeinsameSkala(seiten.flatMap(gruppen), reihen(rechts), gestapelt, format);
+    const skala = gemeinsameSkala(seiten.flatMap(gruppen), reihen(seiten[0]), gestapelt, format);
 
     return (
         <section data-diagramm="bereich" className="min-w-0 space-y-3 rounded-xl border bg-card p-4">

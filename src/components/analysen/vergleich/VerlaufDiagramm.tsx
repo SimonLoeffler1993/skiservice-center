@@ -11,6 +11,7 @@ import KreisDiagramm, { kreisStuecke } from "../KreisDiagramm";
 import ReihenDiagramm, { type Gruppe, type Reihe } from "../ReihenDiagramm";
 import { gemeinsameSkala } from "../skala";
 import { urlSetzen } from "../url";
+import { offeneSeiten, useEinklappen } from "./einklappen";
 import { type Groesse, groessenInfo, summe, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 import { typHinweis, zeigbarerTyp } from "./typ";
@@ -41,7 +42,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
     const [jeWoche, setJeWoche] = useState(anfangJeWoche);
     const { titel, format, addierbar, wert } = groessenInfo(groesse, tag);
     const { wochen } = vergleich;
-    const seiten = links ? [links, rechts] : [rechts];
+    const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
     const typ = zeigbarerTyp(gewaehlt, addierbar, seiten.some((s) => s.saison.monate.some((m) => (wert(m) ?? 0) < 0)));
 
     function typSetzen(neu: DiagrammTyp) {
@@ -70,7 +71,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
         }));
     }
     const daten = new Map(seiten.map((s) => [s, gruppen(s)]));
-    const skala = gemeinsameSkala([...daten.values()].flat(), reihen(rechts), gestapelt, format);
+    const skala = gemeinsameSkala([...daten.values()].flat(), reihen(seiten[0]), gestapelt, format);
 
     // Kreis: dieselbe Farbe je Monat auf beiden Seiten, in der Reihenfolge der Saison
     const monate = REIHENFOLGE.filter((m) => seiten.some((s) => s.saison.monate.some((e) => e.monat === m)));
