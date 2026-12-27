@@ -41,7 +41,7 @@ export default function Experte({ saisons, anfang }: { saisons: SaisonsNamenList
     const schluessel = JSON.stringify(anfrage);
 
     const fussnote = "Aufträge, Verleihe, Kunden und Ski zählen in Summen nur einmal, deshalb kann eine Summe kleiner sein als ihre Einzelwerte zusammen."
-        + (pivot.data?.ohne_datum ? ` ${pivot.data.ohne_datum} Services haben kein Datum.` : "");
+        + (pivot.data?.ohne_datum ? ` ${pivot.data.ohne_datum} Einträge haben kein Datum.` : "");
 
     function bericht(abschnitte: BerichtAbschnitt[]): Bericht {
         const namen = pivot.data?.saisons ?? [];

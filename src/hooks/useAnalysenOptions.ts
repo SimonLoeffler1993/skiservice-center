@@ -1,8 +1,8 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
 import { holeAnalyseKatalog, holeFeldWerte, holeGespeicherteAnalysen, holePivot, holeSaisonVergleich } from "@/lib/analysenactions";
 import type { ApiAntwort } from "@/types/actiontypes";
-import type { Feld, PivotAnfrage } from "@/types/analysentypes";
+import type { Feld, PivotAnfrage, Teil } from "@/types/analysentypes";
 
 // Fehler werfen, damit TanStack Query den Fehlerzustand setzt
 async function daten<T>(antwort: Promise<ApiAntwort<T>>): Promise<T> {
@@ -22,11 +22,11 @@ export const feldWerteOptions = (feld: Feld) => queryOptions({
     queryFn: () => daten(holeFeldWerte(feld)),
 });
 
-export const saisonVergleichOptions = (saisons: number[], stichtag: boolean) => queryOptions({
-    queryKey: ["analysen", "vergleich", saisons, stichtag],
-    queryFn: () => daten(holeSaisonVergleich(saisons, stichtag)),
-    // Beim Umschalten das Bisherige stehen lassen
-    placeholderData: keepPreviousData,
+export const saisonVergleichOptions = (teil: Teil, saisons: number[], stichtag: boolean) => queryOptions({
+    queryKey: ["analysen", "vergleich", teil, saisons, stichtag],
+    queryFn: () => daten(holeSaisonVergleich(teil, saisons, stichtag)),
+    // Bei anderer Saison oder anderem Stichtag das Bisherige stehen lassen, der andere Teil hat andere Werte
+    placeholderData: (bisher) => (bisher?.teil === teil ? bisher : undefined),
 });
 
 export const pivotOptions = (anfrage: PivotAnfrage) => queryOptions({

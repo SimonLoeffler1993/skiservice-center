@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { AnalyseKonfiguration, DiagrammTyp } from "@/types/analysentypes";
+import type { AnalyseKonfiguration, DiagrammTyp, Teil } from "@/types/analysentypes";
 import type { SaisonsNamenListe } from "@/types/saison";
 import { BerichtProvider } from "./bericht";
 import Experte from "./experte/Experte";
@@ -10,9 +10,10 @@ import type { Groesse, Zaehltag } from "./vergleich/groesse";
 import type { SeitenName } from "./vergleich/einklappen";
 import Saisonvergleich, { type Paarung } from "./vergleich/Saisonvergleich";
 
-export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStichtag, anfangGroesse, anfangTag, anfangDiagramm, anfangDauer, anfangVerlauf, anfangJeWoche, anfangEingeklappt, anfangKonfiguration }: {
+export default function Analysen({ saisons, anfangReiter, anfangTeil, anfangPaar, anfangStichtag, anfangGroesse, anfangTag, anfangDiagramm, anfangDauer, anfangVerlauf, anfangJeWoche, anfangEingeklappt, anfangKonfiguration }: {
     saisons: SaisonsNamenListe;
     anfangReiter: "vergleich" | "experte";
+    anfangTeil: Teil;
     anfangPaar: Paarung | null;
     anfangStichtag: boolean;
     anfangGroesse: Groesse;
@@ -34,7 +35,7 @@ export default function Analysen({ saisons, anfangReiter, anfangPaar, anfangStic
             <TabsContent value="vergleich" forceMount className="min-w-0 pt-2 data-[state=inactive]:hidden">
                 <BerichtProvider>
                     <Saisonvergleich
-                        saisons={saisons} anfangPaar={anfangPaar} anfangStichtag={anfangStichtag} anfangGroesse={anfangGroesse} anfangTag={anfangTag}
+                        saisons={saisons} anfangTeil={anfangTeil} anfangPaar={anfangPaar} anfangStichtag={anfangStichtag} anfangGroesse={anfangGroesse} anfangTag={anfangTag}
                         anfangDiagramm={anfangDiagramm} anfangDauer={anfangDauer} anfangVerlauf={anfangVerlauf} anfangJeWoche={anfangJeWoche} anfangEingeklappt={anfangEingeklappt}
                     />
                 </BerichtProvider>

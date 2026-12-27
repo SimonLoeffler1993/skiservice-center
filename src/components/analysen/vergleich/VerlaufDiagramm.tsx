@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { DiagrammTyp, SaisonVergleich, VergleichSaison, ZeitraumWerte } from "@/types/analysentypes";
+import { type DiagrammTyp, DiagrammTypSchema, type SaisonVergleich, type VergleichSaison, type ZeitraumWerte } from "@/types/analysentypes";
 import { berichtSeite, kreisTeil, reihenTeil, useBerichtAbschnitt } from "../bericht";
 import DiagrammTypWahl from "../DiagrammTypWahl";
 import { bereichFarbe, MAX_SERIEN, serienFarbe } from "../farben";
@@ -16,6 +16,9 @@ import { offeneSeiten, useEinklappen } from "./einklappen";
 import { type Groesse, groessenInfo, summe, type Zaehltag } from "./groesse";
 import Paar, { type Seite } from "./Paar";
 import { typHinweis, zeigbarerTyp } from "./typ";
+
+// Im Skiservice haben Services und Bindungschecks eigene Größen, zu stapeln gibt es dort nichts
+const OHNE_STAPEL = DiagrammTypSchema.options.filter((typ) => typ !== "gestapelt");
 
 // Werte je Woche, aufgelaufen seit Saisonbeginn oder nur diese Woche. null = liegt noch in der Zukunft
 function wochenWerte(saison: VergleichSaison, jeWoche: boolean, bereich?: string): (ZeitraumWerte | null)[] {
@@ -39,15 +42,17 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
     anfangTyp: DiagrammTyp;
     anfangJeWoche: boolean;
 }) {
-    const [gewaehlt, setGewaehlt] = useState(anfangTyp);
+    const [gemerkt, setGemerkt] = useState(anfangTyp);
     const [jeWoche, setJeWoche] = useState(anfangJeWoche);
     const { titel, format, addierbar, wert } = groessenInfo(groesse, tag);
     const { wochen } = vergleich;
+    const typen = vergleich.teil === "verleih" ? DiagrammTypSchema.options : OHNE_STAPEL;
+    const gewaehlt = typen.includes(gemerkt) ? gemerkt : "saeulen";
     const seiten = offeneSeiten(links, rechts, useEinklappen().eingeklappt);
     const typ = zeigbarerTyp(gewaehlt, addierbar, seiten.some((s) => s.saison.monate.some((m) => (wert(m) ?? 0) < 0)));
 
     function typSetzen(neu: DiagrammTyp) {
-        setGewaehlt(neu);
+        setGemerkt(neu);
         urlSetzen({ verlauf: neu === "saeulen" ? null : neu });
     }
 
@@ -109,7 +114,7 @@ export default function VerlaufDiagramm({ vergleich, links, rechts, groesse, tag
                             <Button className="h-10" variant={jeWoche ? "default" : "outline"} aria-pressed={jeWoche} onClick={() => jeWocheSetzen(true)}>Je Woche</Button>
                         </div>
                     )}
-                    <DiagrammTypWahl typ={gewaehlt} onTyp={typSetzen} />
+                    <DiagrammTypWahl typ={gewaehlt} typen={typen} onTyp={typSetzen} />
                 </div>
             </div>
             {typ !== gewaehlt && <p className="text-sm text-muted-foreground">{typHinweis(titel, addierbar)}</p>}

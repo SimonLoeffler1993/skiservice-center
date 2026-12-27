@@ -5,7 +5,7 @@ import { z } from "zod";
 import { ApiAntwort } from "@/types/actiontypes";
 import {
     AnalyseKatalog, AnalyseKatalogSchema, AnalyseKonfiguration, Feld, GespeicherteAnalyse, GespeicherteAnalyseSchema,
-    PivotAnfrage, PivotErgebnis, PivotErgebnisSchema, SaisonVergleich, SaisonVergleichSchema,
+    PivotAnfrage, PivotErgebnis, PivotErgebnisSchema, SaisonVergleich, SaisonVergleichSchema, Teil,
 } from "@/types/analysentypes";
 import { anfrage, LoeschenSchema } from "./apianfrage";
 
@@ -18,8 +18,8 @@ export async function holeFeldWerte(feld: Feld): Promise<ApiAntwort<string[]>> {
 }
 
 // Ohne Saisons vergleicht die API die aktuelle mit der Vorsaison
-export async function holeSaisonVergleich(saisons: number[], stichtag: boolean): Promise<ApiAntwort<SaisonVergleich>> {
-    const abfrage = new URLSearchParams({ stichtag: String(stichtag) });
+export async function holeSaisonVergleich(teil: Teil, saisons: number[], stichtag: boolean): Promise<ApiAntwort<SaisonVergleich>> {
+    const abfrage = new URLSearchParams({ teil, stichtag: String(stichtag) });
     for (const saison of saisons) abfrage.append("saison", String(saison));
     return anfrage(`/analysen/vergleich?${abfrage}`, "GET", SaisonVergleichSchema, "Der Saisonvergleich konnte nicht geladen werden.");
 }
