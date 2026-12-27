@@ -5,7 +5,7 @@ import { CalendarDays, Snowflake } from "lucide-react";
 
 import { useListenAnsicht } from "@/components/liste/listenAnsicht";
 import ListenKopf from "@/components/liste/ListenKopf";
-import { LISTEN_RASTER, ListenFuss, ListenLeer, ListenSkeleton } from "@/components/liste/ListenTeile";
+import { LISTEN_RASTER, ListenFehler, ListenFuss, ListenLeer, ListenSkeleton } from "@/components/liste/ListenTeile";
 import { saisonverleihListOptions } from "@/hooks/useSaisonverleihListeOptions";
 import { useVorausLaden } from "@/hooks/useVorausLaden";
 import { ListenSortierung } from "@/types/liste";
@@ -33,12 +33,12 @@ const KOPF: Record<VerleihArt | "alle", { titel: string; neuHref: string; neuTex
 };
 
 export default function SaisonverleihListe({ saisonID, art, sortierung, suche, listenFilter, filter }: SaisonverleihListeProps) {
-    const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(saisonverleihListOptions(saisonID, art, sortierung, suche, listenFilter));
+    const { data, isPending, isLoadingError, isFetching, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery(saisonverleihListOptions(saisonID, art, sortierung, suche, listenFilter));
     const gefiltert = Object.values(listenFilter).some(Boolean);
     // Kacheln oder Liste, aus der URL oder im Browser gemerkt
     const ansicht = useListenAnsicht();
     // Immer eine Seite voraus laden, damit das Scrollen ohne Pause läuft
-    const { items, ref, laedt, alleGeladen } = useVorausLaden({ seiten: data?.pages, hasNextPage, isFetchingNextPage, fetchNextPage, neuBeginnenBei: suche });
+    const { items, ref, laedt, alleGeladen } = useVorausLaden({ seiten: data?.pages, hasNextPage, isFetchingNextPage, fetchNextPage, nachladenFehler: isFetchNextPageError, neuBeginnenBei: suche });
     const kopf = KOPF[art ?? "alle"];
     const icon = art === "tag" ? CalendarDays : Snowflake;
 
@@ -47,7 +47,7 @@ export default function SaisonverleihListe({ saisonID, art, sortierung, suche, l
             <ListenKopf
                 titel={kopf.titel}
                 icon={icon}
-                unterzeile={isPending ? "Verleihe werden geladen..." : `${items.length}${alleGeladen ? "" : "+"} Verleihe`}
+                unterzeile={isPending ? "Verleihe werden geladen..." : isLoadingError ? "Nicht geladen" : `${items.length}${alleGeladen ? "" : "+"} Verleihe`}
                 neuHref={kopf.neuHref}
                 neuText={kopf.neuText}
             >
@@ -56,6 +56,8 @@ export default function SaisonverleihListe({ saisonID, art, sortierung, suche, l
 
             {isPending ? (
                 <ListenSkeleton ansicht={ansicht} />
+            ) : isLoadingError ? (
+                <ListenFehler titel="Verleihe konnten nicht geladen werden" laedt={isFetching} nochmal={refetch} />
             ) : items.length === 0 ? (
                 <ListenLeer icon={icon} titel={suche ? `Keine Treffer für „${suche}“` : gefiltert ? "Keine Verleihe passend zum Filter" : "Keine Verleihe in dieser Saison"} neuHref={kopf.neuHref} neuText={kopf.neuText} />
             ) : ansicht === "liste" ? (
@@ -67,7 +69,7 @@ export default function SaisonverleihListe({ saisonID, art, sortierung, suche, l
                     ))}
                 </div>
             )}
-            <ListenFuss sentinel={ref} laedt={laedt} alleGeladen={alleGeladen} anzahl={items.length} einheit="Verleihe" />
+            <ListenFuss sentinel={ref} laedt={laedt} alleGeladen={alleGeladen} anzahl={items.length} einheit="Verleihe" fehler={isFetchNextPageError} nochmal={fetchNextPage} />
         </section>
     );
 }

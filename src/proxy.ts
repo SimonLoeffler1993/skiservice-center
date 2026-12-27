@@ -2,7 +2,7 @@
 // Geprüft wird nur, ob die Cookies da sind; ob sie gültig sind, entscheidet die API bei jedem Aufruf.
 //
 // - mit Bediener-Cookie: durch
-// - nur Geräte-Cookie (Bediener abgemeldet oder abgelaufen): Bedienerauswahl
+// - nur Geräte-Cookie (Bediener abgemeldet oder abgelaufen): Bedienerauswahl, im Übergang ohne Pflicht durch
 // - ohne Cookies: Einrichtung (noch kein Benutzer), Anmeldung (Pflicht an und Ansehen ohne Anmeldung nicht
 //   freigegeben) oder durch (Übergang bzw. Gruppe "Ohne Anmeldung" mit "Alles ansehen")
 
@@ -46,9 +46,13 @@ export async function proxy(request: NextRequest) {
     if (request.method !== "GET" || request.headers.get("next-action")) return NextResponse.next();
 
     if (request.cookies.get(COOKIE_BEDIENER)?.value) return NextResponse.next();
-    if (request.cookies.get(COOKIE_GERAET)?.value) return weiterleiten(request, "/anmelden/bediener");
 
     const status = await holeStatus();
+    if (request.cookies.get(COOKIE_GERAET)?.value) {
+        // Nur wenn die Pflicht sicher aus ist, gilt das Gerät wie ohne Anmeldung
+        if (status && !status.anmeldung_erzwungen) return NextResponse.next();
+        return weiterleiten(request, "/anmelden/bediener");
+    }
     if (status?.einrichtung_noetig) return weiterleiten(request, "/einrichtung");
     // Mit "Alles ansehen" der Gruppe "Ohne Anmeldung" bleibt das Center ohne Anmeldung nutzbar
     if (status?.anmeldung_erzwungen && !status.ohne_anmeldung?.lesen) return weiterleiten(request, "/anmelden");

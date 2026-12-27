@@ -1,5 +1,5 @@
 import {
-    CalendarDays, ClipboardList, Euro, Gauge, Info, KeyRound, List, type LucideIcon, Mail, Package, Receipt, ScanLine, Settings, ShoppingBag, Snowflake, UserCog, Users, Wrench,
+    CalendarDays, ChartColumn, ClipboardList, Euro, Gauge, Info, KeyRound, List, type LucideIcon, Mail, Package, Receipt, ScanLine, Settings, ShoppingBag, Snowflake, UserCog, Users, Wrench,
 } from "lucide-react";
 
 export type MenueLink = {
@@ -61,6 +61,7 @@ export const MENUE_GRUPPEN: MenueGruppe[] = [
             { titel: "Preise", recht: "preise.verwalten", href: "/verwalten/preise", icon: Euro, kachelTitel: "Preise", beschreibung: "Preise für Skiservice und Saisonverleih." },
             { titel: "Handware", recht: "preise.verwalten", href: "/verwalten/handware", icon: ShoppingBag, kachelTitel: "Handware", beschreibung: "Artikel für den Verkauf in der Kasse." },
             { titel: "Quittungen", href: "/verwalten/quittungen", icon: Receipt, kachelTitel: "Quittungen", beschreibung: "Alle Quittungen einer Saison." },
+            { titel: "Analysen", recht: "analysen.ansehen", href: "/verwalten/analysen", icon: ChartColumn, kachelTitel: "Analysen", beschreibung: "Saisons vergleichen und eigene Auswertungen zusammenstellen." },
             { titel: "Vorlagen", recht: "vorlagen.verwalten", href: "/verwalten/vorlagen", icon: Mail, kachelTitel: "Vorlagen", beschreibung: "Texte der E-Mails an die Kunden." },
             { titel: "Hardware-Geräte", recht: "geraete.verwalten", href: "/verwalten/scanner", icon: ScanLine, kachelTitel: "Hardware-Geräte", beschreibung: "Scanner und POS-Connectoren mit Firmware und Verbindungsstatus, Connectoren registrieren, Firmware aktualisieren." },
             { titel: "Benutzer", recht: "benutzer.verwalten", href: "/verwalten/benutzer", icon: UserCog, kachelTitel: "Benutzer", beschreibung: "Benutzer, Gruppen und Rollen mit ihren Rechten, Freigaben für die OIDC-Anmeldung." },

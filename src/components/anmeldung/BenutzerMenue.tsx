@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { LogIn, LogOut, MonitorSmartphone, UserRound, UserRoundCog, Users } from "lucide-react";
+import { LogIn, LogOut, MonitorSmartphone, WifiOff, UserRound, UserRoundCog, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +19,20 @@ import GeraetAnmeldenDialog from "./GeraetAnmeldenDialog";
  * Persönliche Anmeldung: Abmelden und, mit Recht, „Gerät anmelden“.
  */
 export default function BenutzerMenue() {
-    const { benutzer, geraet, darf } = useBenutzer();
+    const { benutzer, geraet, unklar, darf } = useBenutzer();
     const [dialog, setDialog] = useState(false);
     const dauerhaft = Boolean(geraet?.dauerhaft);
     const kannAnmelden = Boolean(benutzer && geraet && !dauerhaft && darf("geraete.anmelden"));
     const { data: status } = useQuery({ queryKey: ["authStatus"], queryFn: holeStatus, staleTime: 60_000, enabled: kannAnmelden });
+
+    // Die Anmeldung besteht weiter, "Anmelden" wäre hier falsch
+    if (unklar) {
+        return (
+            <span className="flex items-center gap-2 px-3 text-sm text-muted-foreground">
+                <WifiOff className="h-4 w-4" /> Keine Verbindung
+            </span>
+        );
+    }
 
     if (!benutzer) {
         return (

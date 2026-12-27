@@ -9,12 +9,13 @@ import { BackendUrlProvider } from "@/context/backend-context"
 import { BenutzerProvider } from "@/context/benutzer-context"
 import type { Ich } from "@/types/anmeldung"
 
-export function Providers({ children, backendUrl, ich, sitzung, gastRechte }: {
+export function Providers({ children, backendUrl, ich, sitzung, gastRechte, anmeldungErzwungen }: {
     children: React.ReactNode;
     backendUrl: string;
     ich: Ich;
     sitzung: { geraet: boolean; bediener: boolean };
     gastRechte: string[];
+    anmeldungErzwungen: boolean;
 }) {
     // Daten 1min im Cache behalten, damit nicht bei jedem Seitenwechsel neu geladen werden muss
     const [queryClient] = useState(() => new QueryClient({
@@ -27,7 +28,7 @@ export function Providers({ children, backendUrl, ich, sitzung, gastRechte }: {
     return (
         <QueryClientProvider client={queryClient}>
             <BackendUrlProvider backendUrl={backendUrl}>
-                <BenutzerProvider anfang={ich} sitzung={sitzung} gastRechte={gastRechte}>
+                <BenutzerProvider anfang={ich} sitzung={sitzung} gastRechte={gastRechte} anmeldungErzwungen={anmeldungErzwungen}>
                     {children}
                 </BenutzerProvider>
             </BackendUrlProvider>

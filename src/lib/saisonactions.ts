@@ -8,31 +8,30 @@ import { SaisonDaten, SaisonsNamen, SaisonsNamenListeSchema, SaisonsNamenSchema 
 
 const SAISON_TAG = "saison";
 
+async function ladeSaisons() {
+    const response = await fetch(`${config.backendUrl}/api/v1/saison/alle`, { cache: "no-store" });
+    if (!response.ok) {
+        throw new Error(`Backend antwortet mit ${response.status}`);
+    }
+    const parsedData = SaisonsNamenListeSchema.safeParse(await response.json());
+    if (!parsedData.success) {
+        throw new Error("Saisons haben ein ungültiges Format");
+    }
+    return parsedData.data;
+}
+
 // Saisons ändern sich selten, daher 5 Minuten im Server Cache halten.
 // Fehler werden geworfen und dadurch nicht gecacht.
-const ladeSaisonsGecacht = unstable_cache(
-    async () => {
-        const response = await fetch(`${config.backendUrl}/api/v1/saison/alle`, { cache: "no-store" });
-        if (!response.ok) {
-            throw new Error(`Backend antwortet mit ${response.status}`);
-        }
-        const parsedData = SaisonsNamenListeSchema.safeParse(await response.json());
-        if (!parsedData.success) {
-            throw new Error("Saisons haben ein ungültiges Format");
-        }
-        return parsedData.data;
-    },
-    ["saisons-alle"],
-    { revalidate: 300, tags: [SAISON_TAG] }
-);
+const ladeSaisonsGecacht = unstable_cache(ladeSaisons, ["saisons-alle"], { revalidate: 300, tags: [SAISON_TAG] });
 
 /**
  * Lädt alle Saisons und ermittelt die aktuelle Saison.
  * Unterscheidet "Backend nicht erreichbar" (success: false) von "keine Saison vorhanden" (aktuelle: undefined).
+ * Mit frisch am Cache vorbei, für Seiten, die mit einer veralteten Saison-ID einen Fehler bekämen.
  */
-export async function getSaisonDaten(): Promise<ApiAntwort<SaisonDaten>> {
+export async function getSaisonDaten(frisch = false): Promise<ApiAntwort<SaisonDaten>> {
     try {
-        const saisons = await ladeSaisonsGecacht();
+        const saisons = await (frisch ? ladeSaisons() : ladeSaisonsGecacht());
         return {
             success: true,
             data: {

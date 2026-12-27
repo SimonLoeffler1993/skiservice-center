@@ -80,6 +80,12 @@ export default function AnmeldeFormular({ status, zurueck, fehler: anfangsFehler
                     </Button>
                 </>
             )}
+            {status && !status.anmeldung_erzwungen && (
+                // Voller Seitenwechsel wie nach dem Anmelden
+                <Button variant="ghost" className="w-full" asChild>
+                    <a href={sicheresZiel(zurueck)}>Ohne Anmeldung weiter</a>
+                </Button>
+            )}
         </div>
     );
 }

@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 type KennzahlKachelProps = {
     titel: string;
     icon: LucideIcon;
-    // Große Zahl
-    wert: number;
+    // Große Zahl, als Text schon formatiert (z.B. Euro)
+    wert: number | string;
     // Text hinter der Zahl, z.B. "heute"
     einheit?: string;
     // Fortschritt erledigt / gesamt als Balken

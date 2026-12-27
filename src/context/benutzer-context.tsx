@@ -9,13 +9,15 @@ import type { Ich, IchBenutzer, IchGeraet } from "@/types/anmeldung";
 type BenutzerKontext = {
     benutzer: IchBenutzer | null;
     geraet: IchGeraet | null;
+    // Angemeldet, die API konnte die Sitzung beim Laden der Seite aber noch nicht prüfen
+    unklar: boolean;
     // Recht vorhanden? Ohne Anmeldung zählen die Rechte der Gruppe "Ohne Anmeldung" (im Übergang alles)
     darf: (recht: string) => boolean;
     aktualisieren: () => Promise<void>;
 };
 
 const Kontext = createContext<BenutzerKontext>({
-    benutzer: null, geraet: null, darf: () => true, aktualisieren: async () => {},
+    benutzer: null, geraet: null, unklar: false, darf: () => true, aktualisieren: async () => {},
 });
 
 export function useBenutzer() {
@@ -29,12 +31,16 @@ function istAnmeldeSeite(pfad: string) {
 
 // Prüft regelmäßig, ob die Sitzung in der API noch gilt (z.B. vom Admin abgemeldet)
 const PRUEF_MS = 60_000;
+// Solange die API beim Laden der Seite nicht prüfen konnte, schneller nachfragen
+const PRUEF_UNKLAR_MS = 5_000;
 const AKTIVITAET = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
 
-export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
+export function BenutzerProvider({ anfang, sitzung, gastRechte, anmeldungErzwungen, children }: {
     anfang: Ich;
     // Rechte ohne Anmeldung (Gruppe "Ohne Anmeldung"), im Übergang ["*"]
     gastRechte: string[];
+    // false = Übergang: ohne Bediener geht es ohne Anmeldung weiter
+    anmeldungErzwungen: boolean;
     // Welche Anmelde-Cookies der Browser mitgeschickt hat
     sitzung: { geraet: boolean; bediener: boolean };
     children: React.ReactNode;
@@ -53,28 +59,50 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
 
     const aktualisieren = useCallback(async () => {
         const neu = await holeIch();
+        // API gerade nicht erreichbar oder überlastet: niemanden abmelden, die nächste Prüfung entscheidet
+        if (neu.unklar) return;
         setIch((alt) => {
             if (!istAnmeldeSeite(pfadRef.current)) {
                 // Bediener weg (Timeout in der API, anderes Gerät, deaktiviert): zur Auswahl bzw. Anmeldung
-                if (alt.benutzer && !neu.benutzer) {
-                    if (neu.geraet?.dauerhaft) zurBedienerauswahl();
+                if ((alt.benutzer || (alt.unklar && sitzung.bediener)) && !neu.benutzer) {
+                    if (!anmeldungErzwungen) window.location.reload();
+                    else if (neu.geraet?.dauerhaft) zurBedienerauswahl();
                     else window.location.href = "/anmelden";
                 }
             }
             return neu;
         });
-    }, [zurBedienerauswahl]);
+    }, [zurBedienerauswahl, sitzung.bediener, anmeldungErzwungen]);
 
     // Cookies, die die API nicht mehr kennt (Gerät vom Admin abgemeldet, Bediener abgelaufen)
     useEffect(() => {
-        if (istAnmeldeSeite(pfadRef.current)) return;
+        if (anfang.unklar || istAnmeldeSeite(pfadRef.current)) return;
         const zurueck = encodeURIComponent(window.location.pathname + window.location.search);
         if ((sitzung.geraet || sitzung.bediener) && !anfang.geraet) {
             window.location.href = `/anmelden/abmelden?zurueck=${zurueck}`;
         } else if (sitzung.bediener && !anfang.benutzer) {
-            window.location.href = `/anmelden/bediener?zurueck=${zurueck}`;
+            // Löscht nur den abgelaufenen Bediener: danach Bedienerauswahl bzw. im Übergang zurück auf diese Seite
+            window.location.href = `/anmelden/abmelden?nur=bediener&zurueck=${zurueck}`;
         }
-    }, [sitzung.geraet, sitzung.bediener, anfang.geraet, anfang.benutzer]);
+    }, [sitzung.geraet, sitzung.bediener, anfang.geraet, anfang.benutzer, anfang.unklar]);
+
+    // Beim Laden der Seite nicht prüfbar: wiederholen, bis die API antwortet
+    useEffect(() => {
+        if (!ich.unklar) return;
+        let aktiv = true;
+        let timer = 0;
+        const spaeter = () => {
+            timer = window.setTimeout(async () => {
+                await aktualisieren().catch(() => {});
+                if (aktiv) spaeter();
+            }, PRUEF_UNKLAR_MS);
+        };
+        spaeter();
+        return () => {
+            aktiv = false;
+            window.clearTimeout(timer);
+        };
+    }, [ich.unklar, aktualisieren]);
 
     // Regelmäßig und beim Zurückkehren zum Tab prüfen
     useEffect(() => {
@@ -110,7 +138,10 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
             if (Date.now() - letzte >= minuten * 60_000) {
                 window.clearInterval(timer);
                 // Persönliche Anmeldung: wieder Benutzername und Passwort, sonst Bedienerauswahl
-                if (await bedienerAbmelden()) window.location.href = "/anmelden";
+                // Ohne Pflicht: dieselbe Seite ohne Bediener
+                const geraetWeg = await bedienerAbmelden();
+                if (!anmeldungErzwungen) window.location.reload();
+                else if (geraetWeg) window.location.href = "/anmelden";
                 else zurBedienerauswahl();
             }
         }, 5_000);
@@ -118,12 +149,15 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
             window.clearInterval(timer);
             AKTIVITAET.forEach((art) => window.removeEventListener(art, aktiv));
         };
-    }, [minuten, pfad, zurBedienerauswahl]);
+    }, [minuten, pfad, zurBedienerauswahl, anmeldungErzwungen]);
 
     const wert: BenutzerKontext = {
         benutzer: ich.benutzer,
         geraet: ich.geraet,
+        unklar: Boolean(ich.unklar),
         darf: (recht: string) => {
+            // Nicht prüfbar: alles zeigen, die API prüft jedes Recht selbst
+            if (ich.unklar) return true;
             const rechte = ich.benutzer ? ich.benutzer.rechte : gastRechte;
             return rechte.includes("*") || rechte.includes(recht);
         },
