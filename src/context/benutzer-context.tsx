@@ -35,10 +35,12 @@ const PRUEF_MS = 60_000;
 const PRUEF_UNKLAR_MS = 5_000;
 const AKTIVITAET = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
 
-export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
+export function BenutzerProvider({ anfang, sitzung, gastRechte, anmeldungErzwungen, children }: {
     anfang: Ich;
     // Rechte ohne Anmeldung (Gruppe "Ohne Anmeldung"), im Übergang ["*"]
     gastRechte: string[];
+    // false = Übergang: ohne Bediener geht es ohne Anmeldung weiter
+    anmeldungErzwungen: boolean;
     // Welche Anmelde-Cookies der Browser mitgeschickt hat
     sitzung: { geraet: boolean; bediener: boolean };
     children: React.ReactNode;
@@ -63,13 +65,14 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
             if (!istAnmeldeSeite(pfadRef.current)) {
                 // Bediener weg (Timeout in der API, anderes Gerät, deaktiviert): zur Auswahl bzw. Anmeldung
                 if ((alt.benutzer || (alt.unklar && sitzung.bediener)) && !neu.benutzer) {
-                    if (neu.geraet?.dauerhaft) zurBedienerauswahl();
+                    if (!anmeldungErzwungen) window.location.reload();
+                    else if (neu.geraet?.dauerhaft) zurBedienerauswahl();
                     else window.location.href = "/anmelden";
                 }
             }
             return neu;
         });
-    }, [zurBedienerauswahl, sitzung.bediener]);
+    }, [zurBedienerauswahl, sitzung.bediener, anmeldungErzwungen]);
 
     // Cookies, die die API nicht mehr kennt (Gerät vom Admin abgemeldet, Bediener abgelaufen)
     useEffect(() => {
@@ -78,7 +81,8 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
         if ((sitzung.geraet || sitzung.bediener) && !anfang.geraet) {
             window.location.href = `/anmelden/abmelden?zurueck=${zurueck}`;
         } else if (sitzung.bediener && !anfang.benutzer) {
-            window.location.href = `/anmelden/bediener?zurueck=${zurueck}`;
+            // Löscht nur den abgelaufenen Bediener: danach Bedienerauswahl bzw. im Übergang zurück auf diese Seite
+            window.location.href = `/anmelden/abmelden?nur=bediener&zurueck=${zurueck}`;
         }
     }, [sitzung.geraet, sitzung.bediener, anfang.geraet, anfang.benutzer, anfang.unklar]);
 
@@ -134,7 +138,10 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
             if (Date.now() - letzte >= minuten * 60_000) {
                 window.clearInterval(timer);
                 // Persönliche Anmeldung: wieder Benutzername und Passwort, sonst Bedienerauswahl
-                if (await bedienerAbmelden()) window.location.href = "/anmelden";
+                // Ohne Pflicht: dieselbe Seite ohne Bediener
+                const geraetWeg = await bedienerAbmelden();
+                if (!anmeldungErzwungen) window.location.reload();
+                else if (geraetWeg) window.location.href = "/anmelden";
                 else zurBedienerauswahl();
             }
         }, 5_000);
@@ -142,7 +149,7 @@ export function BenutzerProvider({ anfang, sitzung, gastRechte, children }: {
             window.clearInterval(timer);
             AKTIVITAET.forEach((art) => window.removeEventListener(art, aktiv));
         };
-    }, [minuten, pfad, zurBedienerauswahl]);
+    }, [minuten, pfad, zurBedienerauswahl, anmeldungErzwungen]);
 
     const wert: BenutzerKontext = {
         benutzer: ich.benutzer,
